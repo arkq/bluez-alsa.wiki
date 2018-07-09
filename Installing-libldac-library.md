@@ -31,7 +31,7 @@ make && make install
 
 Add local overlay by creating `/etc/portage/repos.conf/arkq-overlay.conf` with the content as follows:
 ```ini
-[arkq-overlay]
+[arkq]
 location = /usr/local/portage/arkq-overlay
 sync-type = git
 sync-uri = https://github.com/Arkq/arkq-overlay.git
