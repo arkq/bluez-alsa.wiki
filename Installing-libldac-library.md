@@ -19,6 +19,16 @@ wget \
   https://github.com/Arkq/arkq-overlay/raw/master/media-libs/libldac/files/libldacBT_abr.pc.in
 ```
 
+libldacBT:
+
+```
+gcc -shared -fPIC -Wl,-soname,libldac.so.1 -o libldac.so.1.0.0 -Iinc src/ldaclib.c src/ldacBT.c
+ln -fs libldac.so.1.0.0 libldac.so.1
+ln -fs libldac.so.1.0.0 libldac.so
+ln -s $(pwd)/inc/ldacBT.h /usr/include/
+ln -s $(pwd)/libldac.so* /usr/lib/
+```
+
 Compile and install:
 
 ```sh
