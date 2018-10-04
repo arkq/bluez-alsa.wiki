@@ -9,6 +9,8 @@ git clone https://android.googlesource.com/platform/external/libldac
 cd libldac
 ```
 
+#### a) Using autotools (recommended method):
+
 Patch source tree with [autotools](https://en.wikipedia.org/wiki/GNU_Build_System) files:
 
 ```sh
@@ -19,22 +21,22 @@ wget \
   https://github.com/Arkq/arkq-overlay/raw/master/media-libs/libldac/files/libldacBT_abr.pc.in
 ```
 
-libldacBT:
-
-```
-gcc -shared -fPIC -Wl,-soname,libldac.so.1 -o libldac.so.1.0.0 -Iinc src/ldaclib.c src/ldacBT.c
-ln -fs libldac.so.1.0.0 libldac.so.1
-ln -fs libldac.so.1.0.0 libldac.so
-ln -s $(pwd)/inc/ldacBT.h /usr/include/
-ln -s $(pwd)/libldac.so* /usr/lib/
-```
-
 Compile and install:
 
 ```sh
 autoreconf --install
 ./configure
 make && make install
+```
+
+#### b) Using gcc only (simplified method):
+
+```sh
+gcc -shared -fPIC -Wl,-soname,libldacBT.so.1 -o libldacBT.so.1.0.0 -Iinc src/ldaclib.c src/ldacBT.c
+ln -fs libldacBT.so.1.0.0 libldacBT.so.1
+ln -fs libldacBT.so.1.0.0 libldacBT.so
+ln -s $(pwd)/inc/ldacBT.h /usr/include/
+ln -s $(pwd)/libldacBT.so* /usr/lib/
 ```
 
 ### Gentoo linux
