@@ -10,14 +10,26 @@ Description=Bluealsa daemon
 Documentation=https://github.com/Arkq/bluez-alsa/
 After=dbus-org.bluez.service
 Requires=dbus-org.bluez.service
+StopWhenUnneeded=true
 
 [Service]
 Type=dbus
 BusName=org.bluealsa
 EnvironmentFile=-/etc/default/bluealsa
+; alsa fix
+;Environment="LIBASOUND_THREAD_SAFE=0"
 ExecStart=/usr/bin/bluealsa $OPTIONS
 Restart=on-failure
-ProtectSystem=yes
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RemoveIPC=true
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+; Also non-provileged user be used
+;User=bluealsa
+;Group=audio
+;NoNewPrivileges=true
 
 [Install]
 WantedBy=bluetooth.target
@@ -63,3 +75,23 @@ Notes
 1. If the bluealsa daemon is not running when a client attempts to connect, then dbus will start it automatically.
 However, in this case no bluetooth audio devices will yet be connected, so the client request will fail.
 2. The use of "dbus-org.bluez.service" and "bluetooth.target" in the systemd unit file above should work in the majority of cases; but note that a particular distribution may choose to use different names, and in that case you would have to consult the documentation for your distribution.
+3. If you want the bluealsa daemon run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Create file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
+
+```
+<!DOCTYPE busconfig PUBLIC
+ "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+
+    <policy user="bluealsa">
+        <allow own_prefix="org.bluealsa"/>
+        <allow send_destination="org.bluealsa"/>
+        <allow send_destination="org.bluez"/>
+    </policy>
+
+    <policy group="audio">
+        <allow send_destination="org.bluealsa"/>
+    </policy>
+
+</busconfig>
+```
