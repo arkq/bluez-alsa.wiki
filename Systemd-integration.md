@@ -24,7 +24,7 @@ PrivateTmp=true
 PrivateDevices=true
 RemoveIPC=true
 RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
-; Also non-provileged user be used
+; Also non-privileged can user be used
 ;User=bluealsa
 ;Group=audio
 ;NoNewPrivileges=true
@@ -64,7 +64,7 @@ On some systems the dbus change can be made effective by:
 However, on my Ubuntu system this has no effect on dbus and it appears to be necessary
 to reboot in order to change the dbus configuration.
 
-If bluealsa is not enabled at boot, you can start it with:
+If you choose not to enable bluealsa at boot, you can start it with:
 
 `$ sudo systemctl start bluealsa.service`
 
@@ -73,7 +73,7 @@ Notes
 1. If the bluealsa daemon is not running when a client attempts to connect, then dbus will start it automatically.
 However, in this case no bluetooth audio devices will yet be connected, so the client request will fail.
 2. The use of "dbus-org.bluez.service" and "bluetooth.target" in the systemd unit file above should work in the majority of cases; but note that a particular distribution may choose to use different names, and in that case you would have to consult the documentation for your distribution.
-3. If you want the bluealsa daemon run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Create file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
+3. If you want the bluealsa daemon to run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Modify the file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
 
 ```
 <!DOCTYPE busconfig PUBLIC
