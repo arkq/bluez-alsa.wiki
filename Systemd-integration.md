@@ -16,8 +16,6 @@ StopWhenUnneeded=true
 Type=dbus
 BusName=org.bluealsa
 EnvironmentFile=-/etc/default/bluealsa
-; alsa fix
-;Environment="LIBASOUND_THREAD_SAFE=0"
 ExecStart=/usr/bin/bluealsa $OPTIONS
 Restart=on-failure
 ProtectSystem=strict
