@@ -1,4 +1,4 @@
-This page shows step by step the installation process of `bluez-alsa` from the source code for various Linux distributions. Note that, if possible, it is highly recommended to install `bluez-alsa` from a dedicated distribution repository. Also, this installation manual does not cover `bluealsa` daemon automatic startup, because it is out of the scope of the `bluez-alsa` repository. E.g. for systemd integration please look at the [systemd integration](https://github.com/Arkq/bluez-alsa/wiki/Systemd-integration) wiki page.
+This page shows step by step the installation process of `bluez-alsa` from the source code for various Linux distributions. Note that, if possible, it is highly recommended to install `bluez-alsa` from a dedicated distribution repository. Also, this installation manual does not cover `bluealsa` daemon automatic startup, because it is out of the scope of the `bluez-alsa` repository. E.g. for systemd integration please look at the [systemd integration](./Systemd-integration) wiki page.
 
 ### 1. Debian/Ubuntu
 
