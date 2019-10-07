@@ -1,4 +1,5 @@
 Welcome to the bluez-alsa wiki!
 
+* [Installation from source](./Installation-from-source)
 * [Systemd integration](./Systemd-integration)
-* [Yocto/OE recipe](https://github.com/Arkq/bluez-alsa/wiki/Yocto-OE-recipe)
+* [Yocto/OE recipe](./Yocto-OE-recipe)
