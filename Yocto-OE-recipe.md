@@ -5,22 +5,19 @@ HOMEPAGE = "https://github.com/Arkq/bluez-alsa"
 SECTION = "devel"
 
 LICENSE = "MIT"
-LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=bb3e99e80c5d718213f35ae1def4c106"
+LIC_FILES_CHKSUM = "file://LICENSE;md5=3d7d6ac7e2dbd2505652dceb3acdf1fe"
 
-DEPENDS = "libortp alsa-lib bluez5 glib-2.0 sbc"
+DEPENDS = "alsa-lib bluez5 dbus glib-2.0 sbc systemd"
 
-SRCREV = "414c5575e76c827d36a020e065d54aa2a1f41ba1"
+SRCREV = "master"
 SRC_URI = "git://github.com/Arkq/bluez-alsa.git;branch=master;protocol=https \
            file://bluez-alsa.service"
 
-FILESEXTRAPATHS_append := "${THISDIR}/files:"
-           
 S = "${WORKDIR}/git"
 
 inherit systemd pkgconfig autotools
 
-do_install () {
-    autotools_do_install
+do_install_append () {
     install -d ${D}${systemd_unitdir}/system
     install -m 0644 ${WORKDIR}/bluez-alsa.service ${D}${systemd_unitdir}/system
 }
