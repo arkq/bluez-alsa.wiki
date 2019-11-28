@@ -1,24 +1,205 @@
+> @borine wrote: This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
+
 This page shows step by step the installation process of `bluez-alsa` from the source code for various Linux distributions. Note that, if possible, it is highly recommended to install `bluez-alsa` from a dedicated distribution repository. Also, this installation manual does not cover `bluealsa` daemon automatic startup, because it is out of the scope of the `bluez-alsa` repository. E.g. for systemd integration please look at the [systemd integration](./Systemd-integration) wiki page.
 
-### 1. Debian/Ubuntu
+## 1. Install Required Tools and Essential Development Libraries
 
-Firstly make sure that all essential requirements are installed by running:
+Firstly make sure that all essential build tools are installed. These are:\
+`git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.`
 
-    sudo apt-get install automake build-essential libtool pkg-config
-    sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
+Also required are the third-party libraries on which bluealsa depends. The essential ones required by the bluealsa core functions are:\
+`libasound, libbluetooth, libglib2.0, libsbc`
 
-Then (it is very important to do this step after essential requirements installation), in the `bluez-alsa` directory run the automatic reconfiguration as follows:
+If building `bluealsa-aplay` (which is enabled by default) then there is an additional dependency on:\
+`libdbus`
 
-    autoreconf --install
+Here are some example install instructions for a few linux distributions; in each the first line installs the tools and the second installs the libraries:
 
-Finally, create build directory, configure project, compile and install:
+### Debian/Raspbian/Ubuntu
 
-    mkdir build && cd build
-    ../configure --enable-debug
-    make && sudo make install
+	sudo apt-get install git automake build-essential libtool pkg-config
+	sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 
-In order to compile additional codecs and utils, one must install additional dependencies:
+### Fedora
 
-    sudo apt-get install libfdk-aac-dev libmp3lame-dev libmpg123-dev libreadline-dev ofono
-    ../configure --enable-aac --enable-mp3lame --enable-mpg123 --enable-ofono --enable-rfcomm
-    make && sudo make install
+	sudo dnf install git automake libtool pkgconfig gcc
+	sudo dnf install alsalib-devel bluez-libs-devel dbus-glib-devel sbc-devel
+
+### Arch
+
+	sudo pacman -S git base-devel
+	sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
+
+## 2. Obtain The Latest Source Code and Prepare For Build
+
+Clone the bluealsa source code from Github into your workarea:
+
+	git clone https://github.com/Arkq/bluez-alsa.git
+	cd bluez-alsa
+
+Prepare the auto configuration tools to use your development environment. It is very important to do this step *after* essential requirements installation. In the `bluez-alsa` directory run the automatic reconfiguration as follows:
+
+	autoreconf --install
+
+Create a new directory in which to perfom the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
+
+	mkdir build
+	cd build
+
+## 3. Configure The Build Directory
+
+At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies, which are noted below.
+
+The bluealsa configure script offers all the standard autoconf options, and in addition the following options are available:
+
+### Debugging options
+
++ `--enable-debug`\
+   enable debugging support (a *lot* of debug text will be written to the stderr of both the daemon and the alsa client).
+
++ `--enable-debug-time`\
+   enable debug timing support
+
+### A2DP options
+
+By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 2.0.0 are:
+
++ `--enable-aac`\
+   enable AAC support - requires `fdk-aac` development headers and libraries
+
++ `--enable-aptx`\
+   enable apt-X encoding support - requires `openaptx` development headers and libraries
+
++ `--enable-aptx-hd`\
+   enable apt-X HD encoding support - requires `openaptx` development headers and libraries
+
++ `--enable-ldac`\
+   enable LDAC encoding support - requires `ldacBT` development headers and libraries
+
++ `--enable-mp3lame`\
+   enable MP3 support - requires `mp3lame` development headers and libraries
+
++ `--enable-mpg123`\
+   enable MPG123 decoding support - requires `mpg123` development headers and libraries
+
+
+### HSP/HFP options
+
+By default, the bluealsa `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec by explicitly enabling it on the `configure` command line:
+
++ `--enable-msbc`\
+   enable mSBC support - requires no extra libraries at build time.
+
+
+### Compatibility options
+
+Bluealsa can be built with additional features to improve compatibility with some other applications by enabling some or all of these features on the `configure` command line:
+
++ `--enable-ofono`\
+   enable HFP over oFono - requires no extra libraries at build time.
+   Including this option will disable bluealsa's internal HSP/HFP and instead defer all telephone integration to oFono
+ 
++ `--enable-upower`\
+   enable UPower integration - requires no extra libraries at build time.
+   When built with this option, bluealsa will advertise support for a battery level indicator to bluetooth devices.
+
++ `--disable-payloadcheck`\
+   disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0)
+   Earlier releases of pulseaudio set a non-compliant value in the payload type field of RTP packets, meaning that bluetooth standard compliant devices and applications (such as bluealsa) would reject those packets. This option disables that check in bluealsa, permitting a computer running PulseAudio to use another computer running bluealsa as an audio sink. This bug in PulseAudio was fixed in release 13.0.
+
+
+### Utility options
+
+A number of utility applications are included in the bluealsa sources. These options determine whether they are built or not.
+
++ `--disable-aplay`\
+   disable building of bluealsa-aplay tool\
+   bluealsa-aplay is built by default - this option removes it from the build.
+
++ `--enable-rfcomm `\
+   enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries
+
++ `--enable-hcitop`\
+   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries
+
+
+### Testing options
+
++ `--enable-test`\
+   build the unit test programs
+
+
+### Installation options
+
++ `--with-dbusconfdir=dir`\
+   path to D-Bus system bus configuration files
+
++ `--with-alsaplugindir=dir`\
+   path where ALSA plugin files are stored
+
++ `--with-alsaconfdir=dir`\
+   path to ALSA add-on configuration files
+
+### Environment Settings
+
+If necessary, it is possible to set various environment variables to alter choices made by the configure script - particularly fine-tuning the search paths for various components. To see a list of the variables that can be used, and a complete list of all command line options, in the build directory type:
+
+```../configure --help```
+
+### Additional Dependencies
+
+In order to compile additional codecs and utils, one must install additional dependencies as noted against the options above. These must be installed before running the configure script. Example package names for some distributions:
+
+| Dependency | Debian / Raspbian / Ubuntu | Fedora | Arch |
+| ---------- | ------ | ---- | ------ |
+| fdk-aac | libfdk-aac-dev | fdk-aac-devel | libfdk-aac |
+| libbsd | libbsd-dev | libbsd-devel | libbsd |
+| mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
+| mp3lame | libmp3lame-dev | lame-devel | lame |
+| ncurses | libncurses5-dev | ncurses-devel | ncurses |
+| readline | libreadline-dev | readline-devel | readline |
+
+Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
++ [openaptx](https://github.com/Arkq/openaptx)
++ [ldacBT](https://github.com/EHfive/ldacBT)
+
+Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type `../configure <options ...>`.
+
+Some examples:
+
+* To generate a simple debug build, with no additional options:\
+```../configure --enable-debug```
+
+* To generate a debug build with support for aac and compatible with older PulseAudio releases:\
+```../configure --enable-debug --enable-aac --disable-payloadcheck```
+
+* To generate a release build with support for aac, aptx, ofono and mSBC:\
+```../configure --enable-aac --enable-aptx --enable-ofono --enable-msbc```
+
+## 4. Finally, Compile and Install:
+
+In the build directory:
+
+	make
+	sudo make install
+
+It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed.
+
+| Dependency | Debian / Raspbian / Ubuntu | Fedora |
+| ---------- | ------ | ---- |
+| fdk-aac | libfdk-aac1 | fdk-aac |
+| libbsd | libbsd0 | libbsd |
+| mpg123 | libmpg123-0 | mpg123 |
+| mp3lame | libmp3lame0 | lame |
+| ncurses | libncurses5 | ncurses |
+| readline | libreadline7 | readline |
+
+The alsa project team changed the default directory structure for config files with release 1.1.8. In order to ease the transition when upgrading to this release, some distributions (e.g. Debian buster) support both structures by placing config files in the old structure, and creating symlinks to the files from the new structure (or vice-versa). The bluealsa `make install` does not create these sym links. Therefore, to make sure that all applications obtain the correct alsa configuration, it may be advisable to manually create the symlink for the bluealsa config (`20-bluealsa.conf`) on such distributions.
+
+The "old" directory for alsa config files before 1.1.8 was:
+
+`/usr/share/alsa/alsa.conf.d/`
+
+and the "new" directory in alsa 1.1.8 and later is:
+
+`/etc/alsa/conf.d/`
