@@ -163,7 +163,8 @@ Some dependencies are not available in the distributions' repositories, and must
 + [openaptx](https://github.com/Arkq/openaptx)
 + [ldacBT](https://github.com/EHfive/ldacBT)
 
-Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type `../configure <options ...>`.
+Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type :\
+```../configure --option1 --option2 ...```
 
 Some examples:
 
