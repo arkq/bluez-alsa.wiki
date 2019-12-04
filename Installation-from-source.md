@@ -138,7 +138,8 @@ A number of utility applications are included in the bluealsa sources. These opt
    path where ALSA plugin files are stored
 
 + `--with-alsaconfdir=dir`\
-   path to ALSA add-on configuration files
+   path to ALSA add-on configuration files.\
+   **Note** if configuring against alsa-lib 1.1.7 or later, it is currently necessary to explicitly define this option here, as from that version alsa-lib requires the absolute path `/etc/alsa/conf.d` - but the bluealsa configure script will use `${prefix}/etc/alsa/conf.d` which defaults to `/usr/etc/alsa/conf.d`.
 
 ### Environment Settings
 
