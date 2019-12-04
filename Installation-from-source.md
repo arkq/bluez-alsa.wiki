@@ -195,9 +195,9 @@ It is also necessary to install the runtime dependencies for all the libraries i
 | ncurses | libncurses5 | ncurses |
 | readline | libreadline7 | readline |
 
-The alsa project team changed the default directory structure for config files with release 1.1.8. In order to ease the transition when upgrading to this release, some distributions (e.g. Debian buster) support both structures by placing config files in the old structure, and creating symlinks to the files from the new structure (or vice-versa). The bluealsa `make install` does not create these sym links. Therefore, to make sure that all applications obtain the correct alsa configuration, it may be advisable to manually create the symlink for the bluealsa config (`20-bluealsa.conf`) on such distributions.
+The alsa project team changed the default directory structure for config files with release 1.1.7. In order to ease the transition when upgrading to this release, some distributions (e.g. Debian buster) support both structures by placing config files in the old structure, and creating symlinks to the files from the new structure (or vice-versa). The bluealsa `make install` does not create these sym links. Therefore, to make sure that all applications obtain the correct alsa configuration, it may be advisable to manually create the symlink for the bluealsa config (`20-bluealsa.conf`) on such distributions.
 
-The "old" directory for alsa config files before 1.1.8 was:
+The "old" directory for alsa config files before 1.1.7 was:
 
 `/usr/share/alsa/alsa.conf.d/`
 
