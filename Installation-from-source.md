@@ -131,6 +131,17 @@ A number of utility applications are included in the bluealsa sources. These opt
 
 ### Installation options
 
+By default, bluealsa will use the install prefix `/usr`. This is unusual for autoconf projects, which usually default to `/usr/local`. This choice was made because the alsa plugin modules **must** be installed in the same prefix as libasound, and most Linux distributions will have installed the alsa components in `/usr`.
+
+From alsa release 1.1.7, the main alsa runtime configuration file contains a hard-coded path to local configuration files:
+`/etc/alsa/conf.d`
+So, unless your distribution has patched that file, it is necessary to place the bluealsa local config file in that directory. The bluealsa installer will by default place it in `${prefix}/etc/alsa/conf.d`, which in general will not be found by alsa applications at run-time. Therefore it is strongly advised to explicity set a configure option to install the local alsa config file correctly. This can be done either with the standard option:
+`--with-sysconfdir=/etc`
+or with the bluealsa specific option:
+`--with-alsaconfdir=/etc/alsa/conf.d`
+
+For alsa release 1.1.6 and earlier, the above does not apply, and the bluealsa configure script will normally use the correct directory. The above options can still be used if necessary should the alsa installation be non-standard.
+
 + `--with-dbusconfdir=dir`\
    path to D-Bus system bus configuration files
 
@@ -139,7 +150,6 @@ A number of utility applications are included in the bluealsa sources. These opt
 
 + `--with-alsaconfdir=dir`\
    path to ALSA add-on configuration files.\
-   **Note** if configuring against alsa-lib 1.1.7 or later, it is currently necessary to explicitly define this option here, as from that version alsa-lib requires the absolute path `/etc/alsa/conf.d` - but the bluealsa configure script will use `${prefix}/etc/alsa/conf.d` which defaults to `/usr/etc/alsa/conf.d`.
 
 ### Environment Settings
 
