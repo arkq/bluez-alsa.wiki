@@ -136,7 +136,7 @@ By default, bluealsa will use the install prefix `/usr`. This is unusual for aut
 From alsa release 1.1.7, the main alsa runtime configuration file contains a hard-coded path to local configuration files:
 `/etc/alsa/conf.d`
 So, unless your distribution has patched that file, it is necessary to place the bluealsa local config file in that directory. The bluealsa installer will by default place it in `${prefix}/etc/alsa/conf.d`, which in general will not be found by alsa applications at run-time. Therefore it is strongly advised to explicity set a configure option to install the local alsa config file correctly. This can be done either with the standard option:
-`--with-sysconfdir=/etc`
+`--sysconfdir=/etc`
 or with the bluealsa specific option:
 `--with-alsaconfdir=/etc/alsa/conf.d`
 
