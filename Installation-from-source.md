@@ -212,6 +212,6 @@ The "old" directory for alsa config files before 1.1.7 was:
 
 `/usr/share/alsa/alsa.conf.d/`
 
-and the "new" directory in alsa 1.1.8 and later is:
+and the "new" directory in alsa 1.1.7 and later is:
 
 `/etc/alsa/conf.d/`
