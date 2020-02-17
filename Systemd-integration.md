@@ -10,7 +10,6 @@ Description=Bluealsa daemon
 Documentation=https://github.com/Arkq/bluez-alsa/
 After=dbus-org.bluez.service
 Requires=dbus-org.bluez.service
-StopWhenUnneeded=true
 
 [Service]
 Type=dbus
@@ -25,8 +24,9 @@ PrivateDevices=true
 RemoveIPC=true
 RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 ; Also non-privileged can user be used
+; this example assumes a user and group called 'bluealsa' exist
 ;User=bluealsa
-;Group=audio
+;Group=bluealsa
 ;NoNewPrivileges=true
 
 [Install]
