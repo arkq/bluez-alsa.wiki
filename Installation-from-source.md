@@ -126,7 +126,7 @@ A number of utility applications are included in the bluealsa sources. These opt
 ### Testing options
 
 + `--enable-test`\
-   build the unit test programs
+   build the unit test programs - requires `check` testing framework
 
 
 ### Installation options
@@ -149,7 +149,7 @@ For alsa release 1.1.6 and earlier, the above does not apply, and the bluealsa c
    path where ALSA plugin files are stored
 
 + `--with-alsaconfdir=dir`\
-   path to ALSA add-on configuration files.\
+   path to ALSA add-on configuration files.
 
 ### Environment Settings
 
@@ -169,6 +169,7 @@ In order to compile additional codecs and utils, one must install additional dep
 | mp3lame | libmp3lame-dev | lame-devel | lame |
 | ncurses | libncurses5-dev | ncurses-devel | ncurses |
 | readline | libreadline-dev | readline-devel | readline |
+| check | check | check | check |
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
