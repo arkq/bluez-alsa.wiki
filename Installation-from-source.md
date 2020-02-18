@@ -62,7 +62,7 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 ### A2DP options
 
-By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 2.0.0 are:
+By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 2.1.0 are:
 
 + `--enable-aac`\
    enable AAC support - requires `fdk-aac` development headers and libraries
@@ -133,14 +133,9 @@ A number of utility applications are included in the bluealsa sources. These opt
 
 By default, bluealsa will use the install prefix `/usr`. This is unusual for autoconf projects, which usually default to `/usr/local`. This choice was made because the alsa plugin modules **must** be installed in the same prefix as libasound, and most Linux distributions will have installed the alsa components in `/usr`.
 
-From alsa release 1.1.7, the main alsa runtime configuration file contains a hard-coded path to local configuration files:
-`/etc/alsa/conf.d`
-So, unless your distribution has patched that file, it is necessary to place the bluealsa local config file in that directory. The bluealsa installer will by default place it in `${prefix}/etc/alsa/conf.d`, which in general will not be found by alsa applications at run-time. Therefore it is strongly advised to explicity set a configure option to install the local alsa config file correctly. This can be done either with the standard option:
-`--sysconfdir=/etc`
-or with the bluealsa specific option:
-`--with-alsaconfdir=/etc/alsa/conf.d`
+From alsa release 1.1.7 or later, the main alsa runtime configuration file contains a hard-coded path to local configuration files: `/etc/alsa/conf.d` So, unless your distribution has patched that file, it is necessary to place the bluealsa local config file (`20-bluealsa.conf`) in that directory. The bluealsa installer will by default do so. This can be on overriden either with the standard option: `--sysconfdir=DIR` (to place the file in `DIR/alsa/conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`)
 
-For alsa release 1.1.6 and earlier, the above does not apply, and the bluealsa configure script will normally use the correct directory. The above options can still be used if necessary should the alsa installation be non-standard.
+For alsa release 1.1.6 and earlier, the bluealsa configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
 
 + `--with-dbusconfdir=dir`\
    path to D-Bus system bus configuration files
