@@ -97,7 +97,7 @@ Bluealsa can be built with additional features to improve compatibility with som
 
 + `--enable-ofono`\
    enable HFP over oFono - requires no extra libraries at build time.
-   Including this option will disable bluealsa's internal HSP/HFP and instead defer all telephone integration to oFono
+   Including this option will enable bluealsa's support for ofono. In this case bluealsa will defer all telephone integration to oFono if an ofono service is discovered at run-time. If no ofono service is available then bluealsa will fall back on its own internal HFP implementation.
  
 + `--enable-upower`\
    enable UPower integration - requires no extra libraries at build time.
