@@ -1,4 +1,4 @@
-For most usage cases, the build-in defaults for A2DP codecs encoders should produce good trade of between audio quality and connection stability. However, one can modify some of the encoders options (mostly affecting encoded audio bitrate) via `bluealsa` daemon command line options.
+For most usage cases, the build-in defaults for A2DP codecs encoders should produce good trade-off between audio quality and connection stability. However, one can modify some of the encoders options (mostly affecting encoded audio bitrate) via `bluealsa` daemon command line options.
 
 ### SBC
 
