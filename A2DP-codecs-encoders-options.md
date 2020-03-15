@@ -30,6 +30,12 @@ For most usage cases, the build-in defaults for A2DP codecs encoders should prod
 ### AAC (Fraunhofer FDK AAC)
 
 - `--aac-afterburner` enables Fraunhofer AAC afterburner feature, which is a type of analysis by synthesis algorithm. This feature increases the audio quality by the cost of increased processing power and overall memory consumption.
+
+- `--aac-latm-version=NB` allows to specify LATM syntax version used for AAC audio transport. The `NB` can be one of:
+
+  - `0` - LATM syntax specified by ISO-IEC 14496-3 (2001), should work with all older BT devices
+  - `1` - LATM syntax specified by ISO-IEC 14496-3 (2005), should work with newer BT devices (**default**)
+
 - `--aac-vbr-mode=NB` specifies encoder variable bit rate (VBR) quality, or disables it. The `NB` can be one of:
 
   - `0` - disables variable bit rate mode and uses constant bit rate specified by the A2DP AAC configuration
