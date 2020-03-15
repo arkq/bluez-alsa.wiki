@@ -120,7 +120,7 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:
 
 ### 3. Set an appropriate display icon
 
-It is also possible to set the display icon in the device properties - it will default to "alsa-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", or maybe just "bluetooth".
+It is also possible to set the display icon in the device properties - it will default to "audio-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", or maybe just "bluetooth".
 
 I could not get the load-module command to set more than one device property with PulseAudio version 11.1; but you can set the icon with a second command using the `pacmd` tool, for example:
 ```
@@ -181,17 +181,20 @@ get_devices() {
 	dbus-send --print-reply --system --dest=org.bluealsa \
 		/org/bluealsa org.bluealsa.Manager1.GetPCMs 2>/dev/null | awk '
 		addr && profile && mode {
-			printf("%s %s %s\n", addr, profile, mode)
-			addr = ""
-			profile = ""
-			mode = ""
+			if (m == 1)
+				printf("%s %s %s\n", addr, profile, mode)
+			else {
+				addr = ""
+				profile = ""
+				mode = ""
+			}
 		}
 		!/variant/ && /object path/ {
 			match($0, /dev_([[:xdigit:]_]+)\/(a2dp|sco|hfp|hsp)/, arr)
 			if (RSTART > 0) {
 				addr = arr[1]
 				profile = arr[2]
-				if (substr($0, length($0) - length(profile) + 1) == profile)
+				if (substr($0, length($0) - length(profile), length(profile)) == profile)
 					reverse_mode = 1
 				else
 					profile = ""
