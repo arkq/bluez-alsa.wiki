@@ -134,7 +134,6 @@ pacmd update-sink-proplist MyFriendlyName device.icon_name=audio-headset-bluetoo
 It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from bluealsa and invokes the above commands in response.
 
 This script is a simple example to demonstrate how that might be done:
-> Temporary note - the script will not work with current master branch until the version number is incremented above 2.1.0 as the d-bus API has changed since 2.1.0 was released. See below for edit required for current master.
 
 ```
 #!/bin/bash
@@ -259,7 +258,7 @@ add_initial_devices() {
 # bluealsa changed its d-bus api after version 2.1.0
 bluealsa_version=$(bluealsa --version)
 case "$bluealsa_version" in
-	0.*|1.*|2.0.*|2.1*)
+	0.*|1.*|2.0.*|2.1.0)
 	handle_add_event() {
 		args=( $(echo "$1" | sed -ne "s#.*/dev_\([^/]*\)/\([^'][^']*\)'.*'Modes': <\[\([^]]*\)\].*#\1 \2 \3#p") )
 		addr="${args[0]}"
@@ -345,17 +344,6 @@ do
 			;;
 	esac
 done  <&$FD
-```
-
-As a temporary hack for use with current master, edit the bluealsa version check from:
-```
-case "$bluealsa_version" in
-	0.*|1.*|2.0.*|2.1*)
-```
-to:
-```
-case "$bluealsa_version" in
-	0.*|1.*|2.0.*)
 ```
 
 ### 2. Run the D-Bus service whenever PulseAudio is running
