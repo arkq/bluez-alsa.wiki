@@ -105,7 +105,7 @@ It is necessary to explicitly set the "fragments" and "fragment_size" module arg
 
 To load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description, and record its allocated module index, type:
 ```
-MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='2' fragment_size='960' sink_name=MyFriendlyName sink_properties='device.description="My\ Friendly\ Description"')
+MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' sink_name=MyFriendlyName sink_properties='device.description="My\ Friendly\ Description"')
 ```
 (Note the use of "bluealsa_raw" as defined above in the device field, and the need to escape space characters with a backslash in the description field)
 
@@ -117,7 +117,7 @@ pactl unload-module $MODULE
 
 The procedure for a capture (source) device is the same, except to use 'source' in place of 'sink' in the commands:
 ```
-MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='2' fragment_size='960' source_name=MyFriendlyName source_properties='device.description="My\ Friendly\ Description"')
+MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' source_name=MyFriendlyName source_properties='device.description="My\ Friendly\ Description"')
 ```
 
 ### 3. Set an appropriate display icon
