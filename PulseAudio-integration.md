@@ -308,10 +308,10 @@ add_initial_devices() {
 
 # remove all devices if bluealsa service terminates
 handle_service_stopped_event() {
-	for module_id in "${modules[@]}" ; do
-		pactl unload-module $module_id 2>/dev/null
-		unset modules[$name]
-	done
+        for name in "${!modules[@]}" ; do
+                pactl unload-module ${modules[$name]} 2>/dev/null
+                unset modules[$name]
+        done
 }
 
 # create a temporary named pipe to communicate with dbus monitor
