@@ -101,7 +101,7 @@ The way to add a device is to use the `pactl` utility. In order to later remove 
 
 The device must first be connected before adding to PulseAudio.
 
-It is necessary to explicitly set the "fragments" and "fragment_size" module arguments because the defaults used by module-alsa-sink and module-alsa-source can cause PulseAudio to become unresponsive for many seconds at a time. I recommend to try `fragments=2` and `fragment_size=960` as a first guess, and experiment from there.
+It is necessary to explicitly set the "fragments" and "fragment_size" module arguments because the defaults used by module-alsa-sink and module-alsa-source can cause PulseAudio to become unresponsive for many seconds at a time. I recommend to try `fragments=1` and `fragment_size=960` as a first guess, and experiment from there.
 
 To load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description, and record its allocated module index, type:
 ```
@@ -140,7 +140,7 @@ This script is a simple example to demonstrate how that might be done:
 ```
 #!/bin/bash
 
-FRAGMENTS=2
+FRAGMENTS=1
 FRAGMENT_MSEC=5
 
 ICON_DEFAULT="bluetooth"
@@ -269,7 +269,7 @@ add_device() {
 
 	if [[ -n "$module_id" ]] ; then
 		modules[$name]=$module_id
-		pacmd update-${mode}-proplist $name device.icon_name=bluetooth
+		pacmd update-${mode}-proplist $name device.icon_name=$ICON_DEFAULT
 	fi
 }
 
