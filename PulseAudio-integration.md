@@ -97,18 +97,19 @@ pcm.bluealsa_raw {
 
 Each bluetooth device that you wish to use with PulseAudio needs to be added individually as a sink, source, or both as appropriate. If you wish to use both A2DP and SCO profiles for a single device, then they too will need to be added individually.
 
-The way to add a device is to use the `pactl` utility. In order to later remove a device, it is helpful to make a note of the module index allocated to it. The utility `pactl` returns that index on successful completion. It is also helpful to give the device a user-friendly name for use in the description displayed in graphical tools such as `pavucontrol` or other desktop sound control applications/widgets.
+The way to add a device is to use the `pactl` utility. In order to later remove a device, it is helpful to make a note of the module index allocated to it. The utility `pactl` returns that index on successful completion. It is also helpful to give the device a user-friendly description for use in the description displayed in graphical tools such as `pavucontrol` or other desktop sound control applications/widgets.
 
-The device must first be connected before adding to PulseAudio.
+It is also possible to set the display icon in the device properties - it will default to "audio-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", "phone-bluetooth", or maybe just "bluetooth".
 
 It is necessary to explicitly set the "fragments" and "fragment_size" module arguments because the defaults used by module-alsa-sink and module-alsa-source can cause PulseAudio to become unresponsive for many seconds at a time. I recommend to try `fragments=1` and `fragment_size=960` as a first guess, and experiment from there.
 
-To load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description, and record its allocated module index, type:
-```
-MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' sink_name=MyFriendlyName sink_properties='device.description="My\ Friendly\ Description"')
-```
-(Note the use of "bluealsa_raw" as defined above in the device field, and the need to escape space characters with a backslash in the description field)
+The device must first be connected before adding to PulseAudio.
 
+To load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description and icon, and record its allocated module index, type:
+```
+MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' sink_name=MyFriendlyName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=audio-speakers-bluetooth")
+```
+(Note the use of "bluealsa_raw" as defined above in the device field, and the need to escape space characters with a backslash in the description field. Do not leave any space between property settings)
 
 To remove the device from PulseAudio, type
 ```
@@ -117,16 +118,7 @@ pactl unload-module $MODULE
 
 The procedure for a capture (source) device is the same, except to use 'source' in place of 'sink' in the commands:
 ```
-MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' source_name=MyFriendlyName source_properties='device.description="My\ Friendly\ Description"')
-```
-
-### 3. Set an appropriate display icon
-
-It is also possible to set the display icon in the device properties - it will default to "audio-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", or maybe just "bluetooth".
-
-I could not get the load-module command to set more than one device property with PulseAudio version 11.1; but you can set the icon with a second command using the `pacmd` tool, for example:
-```
-pacmd update-sink-proplist MyFriendlyName device.icon_name=audio-headset-bluetooth
+MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=phone-bluetooth")
 ```
 
 ## Automating The Addition Of Bluealsa Devices to PulseAudio
@@ -265,12 +257,9 @@ add_device() {
 	rate=$6
 	fragment_size=$(( $FRAGMENT_MSEC * ${sample_size[$format]} * $channels * $rate / 1000 ))
 
-	module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "fragments='$FRAGMENTS'" "fragment_size='$fragment_size'" "fixed_latency_range='true'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'")
+	module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "fragments='$FRAGMENTS'" "fragment_size='$fragment_size'" "fixed_latency_range='true'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name=$ICON_DEFAULT")
 
-	if [[ -n "$module_id" ]] ; then
-		modules[$name]=$module_id
-		pacmd update-${mode}-proplist $name device.icon_name=$ICON_DEFAULT
-	fi
+	[[ -n "$module_id" ]] && modules[$name]=$module_id
 }
 
 # remove a device from PulseAudio
