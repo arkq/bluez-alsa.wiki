@@ -127,7 +127,9 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:
 
 It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from bluealsa and invokes the above commands in response.
 
-This script is a simple example to demonstrate how that might be done:
+The following script is provided as a simple example to demonstrate how that might be done. It should be run as a normal user, **not as root**.
+
+The script depends on GNU Awk (gawk) to parse the dbus messages. 
 
 ```
 #!/bin/bash
@@ -275,7 +277,7 @@ remove_device() {
 # get list of connected devices
 get_devices() {
 	dbus-send --print-reply --system --dest=org.bluealsa \
-		/org/bluealsa org.bluealsa.Manager1.GetPCMs 2>/dev/null | awk "$awk_parse_dbus_message"
+		/org/bluealsa org.bluealsa.Manager1.GetPCMs 2>/dev/null | gawk "$awk_parse_dbus_message"
 }
 
 handle_device_added_event() {
@@ -315,7 +317,7 @@ rm $PIPE
 trap "kill %1; exec {FD}>&-; handle_service_stopped_event; exit 0" INT TERM
 
 # start dbus monitor in background
-dbus-monitor --system "type='signal',sender='org.bluealsa',interface='org.bluealsa.Manager1'" "sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='org.bluealsa',arg2=''" 2>/dev/null | awk "$awk_parse_dbus_message" >&$FD &
+dbus-monitor --system "type='signal',sender='org.bluealsa',interface='org.bluealsa.Manager1'" "sender='org.freedesktop.DBus',member='NameOwnerChanged',arg0='org.bluealsa',arg2=''" 2>/dev/null | gawk "$awk_parse_dbus_message" >&$FD &
 
 # load initial set of connected devices
 add_initial_devices
