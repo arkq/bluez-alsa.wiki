@@ -338,6 +338,7 @@ do
 	esac
 done  <&$FD
 ```
+**Note that when switching a stream from an A2DP sink to a SCO sink on the same device, there my be up to 5 seconds of silence before the stream resumes.**
 
 ### 2. Run the D-Bus service whenever PulseAudio is running
 
