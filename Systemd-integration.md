@@ -113,3 +113,48 @@ SystemdService=bluealsa.service
 ```
 
 _Note that once started in this way, bluealsa will continue to run as D-Bus does not stop it when the client terminates._
+
+## Running bluealsa-aplay as a systemd service
+`bluealsa-aplay` can also be used as a systemd service. For example, create this systemd unit file:
+ 
+**/etc/systemd/system/bluealsa-aplay.service**
+```
+[Unit]
+Description=Bluealsa audio player
+Documentation=https://github.com/Arkq/bluez-alsa/
+Requires=bluealsa.service
+
+[Service]
+Type=simple
+;default to all devices - can be overridden in the EnvironmentFile
+Environment="BT_ADDR=00:00:00:00:00:00"
+EnvironmentFile=-/etc/default/bluealsa-aplay
+ExecStart=/usr/bin/bluealsa-aplay $OPTIONS $BT_ADDR
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RemoveIPC=true
+RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+; Also non-privileged can user be used
+; this example assumes a user called 'bluealsa' exists in the group 'audio'
+;User=bluealsa
+;Group=audio
+;NoNewPrivileges=true
+
+[Install]
+WantedBy=multiuser.target
+```
+If you wish to pass some command-line options to bluealsa-aplay when it starts, create the file:
+
+**/etc/default/bluealsa-aplay**
+
+In this file, define the environment variables `OPTIONS` to set non-default options and/or `BT_ADDR` to restrict the devices that will be accepted.
+ 
+For example:
+
+```
+OPTIONS="--profile-sco --pcm=plughw:1,0"
+BT_ADDR="01:02:03:04:05:06 A1:A2:A3:A4:A5:A6"
+```
