@@ -1,7 +1,13 @@
-Using bluealsa with systemd
-===========================
+# Using bluealsa with systemd
 
-To manage bluealsa with systemd, create the following two files:
+Systemd (https://www.freedesktop.org/wiki/Software/systemd/) is now the most common system and service manager on mainstream linux distributions. This article describes how to manage bluealsa with systemd.
+
+## Service unit file
+The bluealsa daemon should be managed as a service unit within systemd. It may be defined as type "simple" or type "dbus". The only difference is in the handling of consequent units by systemd (i.e. units that are set to start "After=bluealsa.service") - the choice does not affect the behaviour of bluealsa itself.
+
+For "simple" type, any unit that is set to start after bluealsa will be started as soon as the bluealsa daemon has been started. For "dbus" type, those units will not be started until bluealsa has acquired the D-Bus bus name set by "Busname=". Since bluealsa is unable to perform any useful function until that name is acquired, we recommend using type "dbus".
+
+To manage bluealsa with systemd, create the following unit file:
 
 **/etc/systemd/system/bluealsa.service**
 ```
@@ -33,47 +39,23 @@ RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 WantedBy=bluetooth.target
 ```
 
-**/usr/share/dbus-1/system-services/org.bluealsa.service**
-```
-[D-BUS Service]
-Name=org.bluealsa
-Exec=/bin/false
-User=root
-SystemdService=bluealsa.service
-```
-
 If you wish to pass some command-line options to bluealsa when it starts, define the environment variable OPTIONS in the file:
 
 **/etc/default/bluealsa**
 
-For example: `OPTIONS="-p a2dp-source -p a2dp-sink"`
+For example:
+
+```OPTIONS="-p a2dp-source -p a2dp-sink"```
 
 
 Inform systemd of the new service by:
 
 `$ sudo systemctl daemon-reload`
 
-... and if required enable it at boot with:
+### Notes:
+1. _The use of "dbus-org.bluez.service" and "bluetooth.target" in the systemd unit file above should work in the majority of cases; but note that a particular distribution may choose to use different names, and in that case you would have to consult the documentation for your distribution._
 
-`$ sudo systemctl enable bluealsa.service`
-
-On some systems the dbus change can be made effective by:
-
-`$ sudo systemctl reload dbus.service`
-
-However, on my Ubuntu system this has no effect on dbus and it appears to be necessary
-to reboot in order to change the dbus configuration.
-
-If you choose not to enable bluealsa at boot, you can start it with:
-
-`$ sudo systemctl start bluealsa.service`
-
-Notes
------
-1. If the bluealsa daemon is not running when a client attempts to connect, then dbus will start it automatically.
-However, in this case no bluetooth audio devices will yet be connected, so the client request will fail.
-2. The use of "dbus-org.bluez.service" and "bluetooth.target" in the systemd unit file above should work in the majority of cases; but note that a particular distribution may choose to use different names, and in that case you would have to consult the documentation for your distribution.
-3. If you want the bluealsa daemon to run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Modify the file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
+2. If you want the bluealsa daemon to run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Modify the file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
 
 ```
 <!DOCTYPE busconfig PUBLIC
@@ -93,3 +75,41 @@ However, in this case no bluetooth audio devices will yet be connected, so the c
 
 </busconfig>
 ```
+On some systems the dbus change can be made effective by:
+
+`$ sudo systemctl reload dbus.service`
+
+However, on my Ubuntu system this has no effect on D-Bus and it appears to be necessary
+to reboot in order to change the dbus configuration.
+
+## Starting (and stopping) bluealsa
+
+### start at boot
+Bluealsa is designed to use minimal system resources when idle, and so on most systems it is acceptable (and advisable) to start it at boot and leave it running. It can be set to start at boot with:
+
+`$ sudo systemctl enable bluealsa.service`
+
+To cancel this, so that bluealsa does not start on subsequent boots, use: 
+
+`$ sudo systemctl disable bluealsa.service`
+
+### start manually from the command line
+Bluealsa can be started, and stopped, using the commands:
+
+`$ sudo systemctl start bluealsa.service`
+
+`$ sudo systemctl stop bluealsa.service`
+
+### start on demand by a D-Bus client
+If bluealsa is only required when certain clients are running, D-Bus can be configured to start it automatically when a client requests it. This may be useful, for example, with `bluealsa-aplay`; however, for clients such as `aplay` or other alsa applications, in this case no bluetooth audio devices will yet be connected, so the client request will fail. To enable this feature, create the following file:
+
+**/usr/share/dbus-1/system-services/org.bluealsa.service**
+```
+[D-BUS Service]
+Name=org.bluealsa
+Exec=/bin/false
+User=root
+SystemdService=bluealsa.service
+```
+
+_Note that once started in this way, bluealsa will continue to run as D-Bus does not stop it when the client terminates._
