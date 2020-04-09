@@ -10,39 +10,69 @@ Bluez allows only one service to register as provider of a bluetooth profile, so
 
 ## Preparing PulseAudio for use with Bluealsa
 
+### Disable bluetooth modules
+
 There are three ways to disable the PulseAudio bluetooth modules.
 
 1. Uninstall the module packages
 
-Many distributions deliver the PulseAudio bluetooth modules as separate packages, and so for these the simplest solution is to uninstall those packages. For example, on Ubuntu
-```
-sudo apt purge pulseaudio-module-bluetooth
-```
+   Many distributions deliver the PulseAudio bluetooth modules as separate packages, and so for these the simplest solution is to uninstall those packages. For example, on Ubuntu
+   ```
+   sudo apt purge pulseaudio-module-bluetooth
+   ```
 
 2. Remove the modules from the PulseAudio configuration
 
-If the modules cannot be uninstalled, then they can still be disabled in the PulseAudio global configuration. This is achieved by editing the file **/etc/pulse/default.pa** to comment out the bluetooth module entries as shown here:
-```
-### Automatically load driver modules for Bluetooth hardware
-#.ifexists module-bluetooth-policy.so
-#load-module module-bluetooth-policy
-#.endif
-
-#.ifexists module-bluetooth-discover.so
-#load-module module-bluetooth-discover
-#.endif
-```
-Restart the PulseAudio service to read the new configuration. On most desktop systems this service is configured to automatically restart, so it is sufficient to type:
-```
-pulseaudio --kill
-```
+   If the modules cannot be uninstalled, then they can still be disabled in the PulseAudio global configuration. This is achieved by editing the file **/etc/pulse/default.pa** to comment out the bluetooth module entries as shown here:
+   ```
+   ### Automatically load driver modules for Bluetooth hardware
+   #.ifexists module-bluetooth-policy.so
+   #load-module module-bluetooth-policy
+   #.endif
+   
+   #.ifexists module-bluetooth-discover.so
+   #load-module module-bluetooth-discover
+   #.endif
+   ```
+   Restart the PulseAudio service to read the new configuration. On most desktop systems this service is configured to automatically restart, so it is sufficient to type:
+   ```
+   pulseaudio --kill
+   ```
 
 3. Unload the PulseAudio bluetooth modules at runtime
 
-It is possible to temporarily remove the modules at runtime with the commands:
+   It is possible to temporarily remove the modules at runtime with the commands:
+   ```
+   pactl unload-module module-bluetooth-policy
+   pactl unload-module module-bluetooth-discover
+   ```
+### Configure PulseAudio to suspend on idle
+
+_This step is only necessary if you wish to use a device that offers both A2DP and HFP/HSP sinks (or both A2DP and HFP/HSP sources)._
+
+Unless configured otherwise, PulseAudio will immediately open and hold each bluealsa PCM device that is loaded. This can cause problems for devices that support both A2DP and SCO PCMs. The only way to keep a PCM loaded but not open is to "suspend" it. However, most PulseAudio GUI tools (including `pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and sources. The workaround for this is to enable the "suspend-on-idle" feature, with a sufficiently low timeout. Some linux distributions enable this feature, others do not. To check if your PulseAudio instance has this module loaded, type:
 ```
-pactl unload-module module-bluetooth-policy
-pactl unload-module module-bluetooth-discover
+pactl list modules
+```
+and look for the module-suspend-on-idle entry:
+```
+Module #20
+	Name: module-suspend-on-idle
+	Argument: timeout=5
+	Usage counter: n/a
+	Properties:
+		module.author = "Lennart Poettering"
+		module.description = "When a sink/source is idle for too long, suspend it"
+		module.version = "11.1"
+```
+The Module number, and other parameter values, may differ.
+
+If the module is loaded, check the "Argument:" parameter. We need a low timeout value because there will be silence of that amount of time when switching from A2DP to SCO. If the Argument is blank, the default timeout is 5 seconds.
+
+If the module is not loaded or the timeout needs to be changed, we must edit the file **/etc/pulse/default.pa**. Add and entry (or edit an existing entry) as:
+```
+### Automatically suspend sinks/sources that become idle for too long
+load-module module-suspend-on-idle timeout=2
 ```
 
 ## Adding Bluealsa Devices as PulseAudio Sinks / Sources
@@ -97,15 +127,17 @@ pcm.bluealsa_raw {
 
 Each bluetooth device that you wish to use with PulseAudio needs to be added individually as a sink, source, or both as appropriate. If you wish to use both A2DP and SCO profiles for a single device, then they too will need to be added individually.
 
-The way to add a device is to use the `pactl` utility. In order to later remove a device, it is helpful to make a note of the module index allocated to it. The utility `pactl` returns that index on successful completion. It is also helpful to give the device a user-friendly description for use in the description displayed in graphical tools such as `pavucontrol` or other desktop sound control applications/widgets.
+The way to add a device is to load the `module-alsa-sink` or `module-alsa-source` modules with appropriate parameters. In order to later remove a device, it is helpful to make a note of the module index allocated to it. The utility `pactl` returns that index on successful completion. The complete list of parameters for these modules can be seen here: https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/Modules/
 
-It is also possible to set the display icon in the device properties - it will default to "audio-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", "phone-bluetooth", or maybe just "bluetooth".
+It is necessary to explicitly set the "fragments" and "fragment_size" module parameters because the defaults used by module-alsa-sink and module-alsa-source can cause PulseAudio to become unresponsive for many seconds at a time. I recommend to try `fragments=1` and `fragment_size=960` as a first guess, and experiment from there.
 
-It is necessary to explicitly set the "fragments" and "fragment_size" module arguments because the defaults used by module-alsa-sink and module-alsa-source can cause PulseAudio to become unresponsive for many seconds at a time. I recommend to try `fragments=1` and `fragment_size=960` as a first guess, and experiment from there.
+It is helpful to give the device a user-friendly description for use in the description displayed in graphical tools such as `pavucontrol` or other desktop sound control applications/widgets, by using the `sink_properties` or `source_properties` parameter as appropriate.
+
+It is also possible to set the display icon in the source_properties parameter - it will default to "audio-card" but you may prefer to use "audio-speakers-bluetooth", "audio-headphones-bluetooth", "audio-headset-bluetooth", "phone-bluetooth", or maybe just "bluetooth". The icons actually available will depend on your desktop distribution.
 
 The device must first be connected before adding to PulseAudio.
 
-To load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description and icon, and record its allocated module index, type:
+For example, to load a playback (sink) device, set its internal name (used by command line tools such as `pactl` and `pacmd`), set its user-friendly description and icon, and record its allocated module index, type:
 ```
 MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' sink_name=MyFriendlyName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=audio-speakers-bluetooth")
 ```
@@ -338,7 +370,7 @@ do
 	esac
 done  <&$FD
 ```
-**Note that when switching a stream from an A2DP sink to a SCO sink on the same device, there my be up to 5 seconds of silence before the stream resumes.**
+**Note that when switching a stream from an A2DP sink to a SCO sink on the same device, there will be several seconds of silence before the stream resumes, because SCO playback will only commence when the A2DP device is suspended by PulseAudio.**
 
 ### 2. Run the D-Bus service whenever PulseAudio is running
 
