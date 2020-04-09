@@ -69,11 +69,14 @@ The Module number, and other parameter values, may differ.
 
 If the module is loaded, check the "Argument:" parameter. We need a low timeout value because there will be silence of that amount of time when switching from A2DP to SCO. If the Argument is blank, the default timeout is 5 seconds.
 
-If the module is not loaded or the timeout needs to be changed, we must edit the file **/etc/pulse/default.pa**. Add and entry (or edit an existing entry) as:
+If the module is not loaded or the timeout needs to be changed, we must edit the file **/etc/pulse/default.pa**. Add an entry (or edit an existing entry) as:
 ```
 ### Automatically suspend sinks/sources that become idle for too long
 load-module module-suspend-on-idle timeout=2
 ```
+_**Important Note:**_
+
+`pavucontrol` _**appears to disable this auto suspend feature, even though the module is loaded. This means that it is impossible to switch a stream from A2DP to SCO if pavucontrol is used. The only workaround appears to be not to use**_ `pavucontrol`
 
 ## Adding Bluealsa Devices as PulseAudio Sinks / Sources
 
