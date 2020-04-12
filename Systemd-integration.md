@@ -39,6 +39,8 @@ RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 WantedBy=bluetooth.target
 ```
 
+**Download the file [bluealsa.service](files/Systemd-integration/bluealsa.service)**
+
 If you wish to pass some command-line options to bluealsa when it starts, define the environment variable OPTIONS in the file:
 
 **/etc/default/bluealsa**
@@ -112,6 +114,8 @@ User=root
 SystemdService=bluealsa.service
 ```
 
+**Download the file [org.bluealsa.service](files/Systemd-integration/org.bluealsa.service)**
+
 _Note that once started in this way, bluealsa will continue to run as D-Bus does not stop it when the client terminates._
 
 ## Running bluealsa-aplay as a systemd service
@@ -146,6 +150,9 @@ RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 [Install]
 WantedBy=multiuser.target
 ```
+
+**Download the file [bluealsa-aplay.service](files/Systemd-integration/bluealsa-aplay.service)**
+
 If you wish to pass some command-line options to bluealsa-aplay when it starts, create the file:
 
 **/etc/default/bluealsa-aplay**
