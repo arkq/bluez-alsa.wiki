@@ -118,7 +118,7 @@ SystemdService=bluealsa.service
 
 _Note that once started in this way, bluealsa will continue to run as D-Bus does not stop it when the client terminates._
 
-## Running bluealsa-aplay as a systemd service
+# Running bluealsa-aplay as a systemd service
 `bluealsa-aplay` can also be used as a systemd service. For example, create this systemd unit file:
  
 **/etc/systemd/system/bluealsa-aplay.service**
@@ -126,7 +126,7 @@ _Note that once started in this way, bluealsa will continue to run as D-Bus does
 [Unit]
 Description=Bluealsa audio player
 Documentation=https://github.com/Arkq/bluez-alsa/
-Requires=bluealsa.service
+Wants=bluealsa.service
 
 [Service]
 Type=simple
@@ -140,10 +140,10 @@ ProtectHome=true
 PrivateTmp=true
 PrivateDevices=true
 RemoveIPC=true
-RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+RestrictAddressFamilies=AF_UNIX
 ; Also non-privileged can user be used
-; this example assumes a user called 'bluealsa' exists in the group 'audio'
-;User=bluealsa
+; this example assumes a user called 'bluealsa-aplay' exists in the group 'audio'
+;User=bluealsa-aplay
 ;Group=audio
 ;NoNewPrivileges=true
 

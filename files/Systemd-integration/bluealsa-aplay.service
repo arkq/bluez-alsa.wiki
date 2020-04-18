@@ -1,7 +1,7 @@
 [Unit]
 Description=Bluealsa audio player
 Documentation=https://github.com/Arkq/bluez-alsa/
-Requires=bluealsa.service
+Wants=bluealsa.service
 
 [Service]
 Type=simple
@@ -15,10 +15,10 @@ ProtectHome=true
 PrivateTmp=true
 PrivateDevices=true
 RemoveIPC=true
-RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
+RestrictAddressFamilies=AF_UNIX
 ; Also non-privileged can user be used
-; this example assumes a user called 'bluealsa' exists in the group 'audio'
-;User=bluealsa
+; this example assumes a user called 'bluealsa-aplay' exists in the group 'audio'
+;User=bluealsa-aplay
 ;Group=audio
 ;NoNewPrivileges=true
 
