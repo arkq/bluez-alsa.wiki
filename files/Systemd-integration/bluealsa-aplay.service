@@ -13,7 +13,6 @@ Restart=on-failure
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
-PrivateDevices=true
 RemoveIPC=true
 RestrictAddressFamilies=AF_UNIX
 ; Also non-privileged can user be used
