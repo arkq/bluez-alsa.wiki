@@ -104,8 +104,8 @@ Bluealsa can be built with additional features to improve compatibility with som
    When built with this option, bluealsa will advertise support for a battery level indicator to bluetooth devices.
 
 + `--disable-payloadcheck`\
-   disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0)
-   Earlier releases of pulseaudio set a non-compliant value in the payload type field of RTP packets, meaning that bluetooth standard compliant devices and applications (such as bluealsa) would reject those packets. This option disables that check in bluealsa, permitting a computer running PulseAudio to use another computer running bluealsa as an audio sink. This bug in PulseAudio was fixed in release 13.0.
+   disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0, and some Android versions)
+   Earlier releases of Pulseaudio,  and also Android, set a non-compliant value in the payload type field of RTP packets, meaning that bluetooth standard compliant devices and applications (such as bluealsa) would reject those packets. This option disables that check in bluealsa, permitting a computer running PulseAudio to use another computer running bluealsa as an audio sink. This bug in PulseAudio was fixed in release 13.0; not sure which Android versions are affected.
 
 
 ### Utility options
