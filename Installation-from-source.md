@@ -23,7 +23,7 @@ Here are some example install instructions for a few linux distributions; in eac
 ### Fedora
 
 	sudo dnf install git automake libtool pkgconfig gcc
-	sudo dnf install alsalib-devel bluez-libs-devel dbus-glib-devel sbc-devel
+	sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 
 ### Arch
 
@@ -195,6 +195,10 @@ It is also necessary to install the runtime dependencies for all the libraries i
 
 | Dependency | Debian / Raspbian / Ubuntu | Fedora |
 | ---------- | ------ | ---- |
+| libasound | libasound2 | alsa-lib |
+| libbluetooth | libbluetooth3 | bluez-libs |
+| libglib2.0 | libglib2.0-0 | dbus-glib |
+| libsbc | libsbc1 | sbc |
 | fdk-aac | libfdk-aac1 | fdk-aac |
 | libbsd | libbsd0 | libbsd |
 | mpg123 | libmpg123-0 | mpg123 |
