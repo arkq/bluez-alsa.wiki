@@ -1,7 +1,7 @@
 
 # dmix: Using a bluealsa playback device with multiple applications
 
-__*Important note: this solution requires features of bluealsa that are not available in current releases (release 2.1.0 or earlier); those versions are not compatible with `alsaloop`. Please build from the current master branch or wait for release 3.0.0 before trying the method described here.*__
+__*Important note: this solution requires features of bluealsa introduced in release 3.0.0. It is not suitable for earlier releases (release 2.1.0 or earlier); those versions are not compatible with `alsaloop`.*__
 
 ## Introduction
 
@@ -170,7 +170,7 @@ Also create a data directory for use by this account:
 
 #### Static alsa configuration file
 
-To simplify the task of specifying the configuration of a dmix wrapper for bluealsa, and to guard against unnecessary audio format conversions, we install a file that defines parameterized pcm nodes into the alsa configuration directory.
+To simplify the task of specifying the configuration of a dmix wrapper for bluealsa, and to guard against unnecessary audio format conversions, we install a file into the alsa configuration directory to define parameterized pcm nodes.
 
 For alsa versions 1.1.7 and later, this file should be saved as:
 
@@ -185,14 +185,7 @@ The contents of this file is :
 
 ```
 pcm.bluealsa_raw {
-	@args [ SRV DEV PROFILE DELAY ]
-	@args.SRV {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.service
-		}
-	}
+	@args [ DEV PROFILE DELAY SRV ]
 	@args.DEV {
 		type string
 		default {
@@ -214,11 +207,18 @@ pcm.bluealsa_raw {
 			name defaults.bluealsa.delay
 		}
 	}
+	@args.SRV {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.service
+		}
+	}
 	type bluealsa
-	service $SRV
 	device $DEV
 	profile $PROFILE
 	delay $DELAY
+	service $SRV
 }
 
 defaults.bmix {
@@ -292,14 +292,7 @@ pcm.bmix {
 }
 
 ctl.bmix {
-	@args [ SRV BAT ]
-	@args.SRV {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.service
-		}
-	}
+	@args [ BAT SRV ]
 	@args.BAT {
 		type string
 		default {
@@ -307,9 +300,16 @@ ctl.bmix {
 			name defaults.bluealsa.battery
 		}
 	}
+	@args.SRV {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.service
+		}
+	}
 	type bluealsa
-	service $SRV
 	battery $BAT
+	service $SRV
 }
 
 </var/lib/bmix/bmix.conf>
@@ -333,7 +333,7 @@ Initially it should be empty, the bmix system will manage its contents.
 
 The bmix daemon needs to exchange messages via d-bus to both `org.bluealsa` and `org.bluez`. Membership of the `audio` group permits the `org.bluealsa` communication, but to permit the `org.bluez` messages we create a new D-Bus configuration file, saved as:
 
-`/etc/dbus-1/systemd/bmix.conf`
+`/etc/dbus-1/system.d/bmix.conf`
 
 ```
 <!-- This configuration file specifies the required security policies

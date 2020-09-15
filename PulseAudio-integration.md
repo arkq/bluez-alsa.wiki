@@ -94,14 +94,7 @@ It is recommended to allow PulseAudio to perform any necessary audio format conv
 Put the following into that file:
 ```
 pcm.bluealsa_raw {
-	@args [ SRV DEV PROFILE DELAY ]
-	@args.SRV {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.service
-		}
-	}
+	@args [ DEV PROFILE DELAY SRV ]
 	@args.DEV {
 		type string
 		default {
@@ -123,14 +116,21 @@ pcm.bluealsa_raw {
 			name defaults.bluealsa.delay
 		}
 	}
+	@args.SRV {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.service
+		}
+	}
 	type bluealsa
-	service $SRV
 	device $DEV
 	profile $PROFILE
 	delay $DELAY
+	service $SRV
 }
 ```
-**Download the file [21-bluealsa-raw.conf](files/PulseAudio-integration/21-bluealsa-raw.conf)**
+**Download the file [21-bluealsa-raw.conf](files/shared/21-bluealsa-raw.conf)**
 
 ### 2. Create sink and / or source objects
 

@@ -11,7 +11,7 @@ There are many different scenarios in which bluealsa may be used, and the flexib
 
 Here is an example unit file to manage bluealsa with systemd. To use it, save it as:
 
-**/etc/systemd/system/bluealsa.service**
+**/usr/local/lib/systemd/system/bluealsa.service**
 ```
 [Unit]
 Description=Bluealsa daemon
@@ -126,7 +126,7 @@ SystemdService=bluealsa.service
 # Running bluealsa-aplay as a systemd service
 `bluealsa-aplay` can also be used as a systemd service. For example, create this systemd unit file:
  
-**/etc/systemd/system/bluealsa-aplay.service**
+**/usr/local/lib/systemd/system/bluealsa-aplay.service**
 ```
 [Unit]
 Description=Bluealsa audio player

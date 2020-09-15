@@ -13,21 +13,23 @@ Also required are the third-party libraries on which bluealsa depends. The essen
 If building `bluealsa-aplay` (which is enabled by default) then there is an additional dependency on:\
 `libdbus`
 
+If building the optional man pages, there is an additional tool required, `pandoc`.
+
 Here are some example install instructions for a few linux distributions; in each the first line installs the tools and the second installs the libraries:
 
 ### Debian/Raspbian/Ubuntu
 
-	sudo apt-get install git automake build-essential libtool pkg-config
+	sudo apt-get install git automake build-essential libtool pkg-config pandoc
 	sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 
 ### Fedora
 
-	sudo dnf install git automake libtool pkgconfig gcc
+	sudo dnf install git automake libtool pkgconfig gcc pandoc
 	sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 
 ### Arch
 
-	sudo pacman -S git base-devel
+	sudo pacman -S git base-devel pandoc
 	sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 
 ## 2. Obtain The Latest Source Code and Prepare For Build
@@ -59,6 +61,10 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 + `--enable-debug-time`\
    enable debug timing support
+
++ `--with-libunwind`\
+   use libunwind for call-stack unwinding - requires `libunwind` 1.1 or later.
+
 
 ### A2DP options
 
@@ -116,17 +122,27 @@ A number of utility applications are included in the bluealsa sources. These opt
    disable building of bluealsa-aplay tool\
    bluealsa-aplay is built by default - this option removes it from the build.
 
++ `--enable-a2dpconf`\
+   enable building of a2dpconf tool.
+
 + `--enable-rfcomm `\
-   enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries
+   enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries.
 
 + `--enable-hcitop`\
-   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries
+   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries.
 
+### Documentation options
+
++ `--enable-manpages`\
+    build and install manpages for `bluealsa` and `bluealsa-aplay` (if not disabled).
 
 ### Testing options
 
 + `--enable-test`\
-   build the unit test programs - requires `check` testing framework
+   build the unit test programs - requires `check` testing framework.
+
++ `--enable-coverage`\
+   use lcov for test coverage reporting - requires `lcov` 1.14 or later.
 
 
 ### Installation options
@@ -158,13 +174,15 @@ In order to compile additional codecs and utils, one must install additional dep
 
 | Dependency | Debian / Raspbian / Ubuntu | Fedora | Arch |
 | ---------- | ------ | ---- | ------ |
+| check | check | check | check |
 | fdk-aac | libfdk-aac-dev | fdk-aac-devel | libfdk-aac |
+| lcov | lcov | lcov | lcov |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
+| libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
 | ncurses | libncurses5-dev | ncurses-devel | ncurses |
 | readline | libreadline-dev | readline-devel | readline |
-| check | check | check | check |
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
@@ -195,12 +213,14 @@ It is also necessary to install the runtime dependencies for all the libraries i
 
 | Dependency | Debian / Raspbian / Ubuntu | Fedora |
 | ---------- | ------ | ---- |
+| dbus | dbus | dbus-glib |
+| fdk-aac | libfdk-aac1 | fdk-aac |
 | libasound | libasound2 | alsa-lib |
 | libbluetooth | libbluetooth3 | bluez-libs |
+| libbsd | libbsd0 | libbsd |
 | libglib2.0 | libglib2.0-0 | dbus-glib |
 | libsbc | libsbc1 | sbc |
-| fdk-aac | libfdk-aac1 | fdk-aac |
-| libbsd | libbsd0 | libbsd |
+| libunwind | libunwind | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
 | mp3lame | libmp3lame0 | lame |
 | ncurses | libncurses5 | ncurses |
