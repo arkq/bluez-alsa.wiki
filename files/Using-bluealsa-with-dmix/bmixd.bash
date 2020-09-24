@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# revision 0.1
+# revision 0.2
 
 
 # select which profile types to use: "a2dp", "sco", or "all"
@@ -100,9 +100,14 @@ awk_parse_dbus_message='
 '
 
 declare -A formats
-formats[8]=U8
-formats[32784]=S16_LE
-formats[32792]=S24_LE
+formats[264]=U8
+formats[33296]=S16_LE
+formats[33560]=S24_3LE
+formats[33816]=S24_LE
+formats[33824]=S32_LE
+formats[8]=U8            # pre bluealsa v3.0.0
+formats[32784]=S16_LE    # pre bluealsa v3.0.0
+formats[32792]=S24_LE    # pre bluealsa v3.0.0
 
 declare -A select_profile
 select_profile[A2DP]=yes
