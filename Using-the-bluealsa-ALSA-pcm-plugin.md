@@ -59,7 +59,7 @@ The `pcm.bluealsa` arguments map to the bluealsa plugin parameters as follows:
 
 You can refer to a bluealsa pcm without needing to create a configuration in `~/.asoundrc` with:
 ```
-bluealsa:DEV=00:11:22:33:44:55,PROFILE=a2dp,delay=20000,SRV=org.bluealsa
+bluealsa:DEV=00:11:22:33:44:55,PROFILE=a2dp,DELAY=20000,SRV=org.bluealsa
 ```
 
 The pre-defined configuration also provides values for all the defaults in the above table except `defaults.bluealsa.device`. So the above example could more simply be written as
