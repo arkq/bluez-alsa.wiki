@@ -13,9 +13,9 @@
 ### Using bluealsa
 
 * Manual pages for
-	- [bluealsa](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-manpage.md)
-	- [bluealsa-aplay](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay-manpage.md)
-	- [bluealsa-rfcomm](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm-manpage.md)
+	- [bluealsa](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst)
+	- [bluealsa-aplay](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
+	- [bluealsa-rfcomm](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
 * [A2DP codecs encoders options](./A2DP-codecs-encoders-options)
 * [Using the bluealsa ALSA pcm plugin](./Using-the-bluealsa-ALSA-pcm-plugin)
 * [Using bluealsa with dmix](./Using-bluealsa-with-dmix)
