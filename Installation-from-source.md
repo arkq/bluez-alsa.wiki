@@ -41,7 +41,9 @@ Clone the bluealsa source code from Github into your workarea:
 
 Prepare the auto configuration tools to use your development environment. It is very important to do this step *after* essential requirements installation. In the `bluez-alsa` directory run the automatic reconfiguration as follows:
 
-	autoreconf --install
+	autoreconf --install --force
+
+The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated. 
 
 Create a new directory in which to perfom the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
