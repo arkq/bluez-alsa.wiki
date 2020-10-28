@@ -13,23 +13,23 @@ Also required are the third-party libraries on which bluealsa depends. The essen
 If building `bluealsa-aplay` (which is enabled by default) then there is an additional dependency on:\
 `libdbus`
 
-If building the optional man pages, there is an additional tool required, `pandoc`.
+If building the optional man pages, there is an additional tool required, `rst2man`.
 
 Here are some example install instructions for a few linux distributions; in each the first line installs the tools and the second installs the libraries:
 
 ### Debian/Raspbian/Ubuntu
 
-	sudo apt-get install git automake build-essential libtool pkg-config pandoc
+	sudo apt-get install git automake build-essential libtool pkg-config python-docutils
 	sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 
 ### Fedora
 
-	sudo dnf install git automake libtool pkgconfig gcc pandoc
+	sudo dnf install git automake libtool pkgconfig gcc python-docutils
 	sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 
 ### Arch
 
-	sudo pacman -S git base-devel pandoc
+	sudo pacman -S git base-devel python-docutils
 	sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 
 ## 2. Obtain The Latest Source Code and Prepare For Build
@@ -70,7 +70,7 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 ### A2DP options
 
-By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 2.1.0 are:
+By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 3.0.0 are:
 
 + `--enable-aac`\
    enable AAC support - requires `fdk-aac` development headers and libraries
@@ -136,7 +136,7 @@ A number of utility applications are included in the bluealsa sources. These opt
 ### Documentation options
 
 + `--enable-manpages`\
-    build and install manpages for `bluealsa` and `bluealsa-aplay` (if not disabled).
+    build and install manpages for `bluealsa`, `bluealsa-aplay` and `bluealsa-rfcomm` (if not disabled).
 
 ### Testing options
 
