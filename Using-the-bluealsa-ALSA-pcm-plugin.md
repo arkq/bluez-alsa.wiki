@@ -20,7 +20,7 @@ The value for `device` must be an actual bluetooth MAC address, device names and
 
 Use `profile "a2dp"` for A2DP streams, and `profile "sco"` for HSP or HFP streams.
 
-The `delay` option specifies a number of frames to be added to the delay value reported by the plugin to the application. This is necessary because the bluetooth audio profiles (A2DP, HFP, HSP) do not report the delay (latency) from the time a frame is sent to the bluetooth controller to the time it is actually played out by the loudspeaker (or vice-versa for capture streams from microphones). The user must determine this delay by experience; it is only necessary when trying to synchronize the sound, for example with a video or another sound system.
+The `delay` option specifies a number of frames to be added to the delay value reported by the plugin to the application. It is sometimes needed when trying to synchronize the sound, for example with a video or another sound system. This is because not all bluetooth audio devices accurately report the delay (latency) from the time a frame is sent to the bluetooth controller to the time it is actually played out by the loudspeaker (or vice-versa for capture streams from microphones). The user must determine this delay by experience.
 
 The `service` option specifies the D-Bus name used by the bluealsa service. It defaults to "org.bluealsa", which is the default used by the server, so only needs to be specified in special cases.
 
