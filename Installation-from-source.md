@@ -5,7 +5,7 @@ This page shows step by step the installation process of `bluez-alsa` from the s
 ## 1. Install Required Tools and Essential Development Libraries
 
 Firstly make sure that all essential build tools are installed. These are:\
-`git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.`
+`git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.
 
 Also required are the third-party libraries on which bluealsa depends. The essential ones required by the bluealsa core functions are:\
 `libasound, libbluetooth, libglib2.0, libsbc`
@@ -19,36 +19,48 @@ Here are some example install instructions for a few linux distributions; in eac
 
 ### Debian/Raspbian/Ubuntu
 
-	sudo apt-get install git automake build-essential libtool pkg-config python-docutils
-	sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
+```sh
+sudo apt-get install git automake build-essential libtool pkg-config python-docutils
+sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
+```
 
 ### Fedora
 
-	sudo dnf install git automake libtool pkgconfig gcc python-docutils
-	sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
+```sh
+sudo dnf install git automake libtool pkgconfig gcc python-docutils
+sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
+```
 
 ### Arch
 
-	sudo pacman -S git base-devel python-docutils
-	sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
+```sh
+sudo pacman -S git base-devel python-docutils
+sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
+```
 
 ## 2. Obtain The Latest Source Code and Prepare For Build
 
 Clone the bluealsa source code from Github into your workarea:
 
-	git clone https://github.com/Arkq/bluez-alsa.git
-	cd bluez-alsa
+```sh
+git clone https://github.com/Arkq/bluez-alsa.git
+cd bluez-alsa
+```
 
 Prepare the auto configuration tools to use your development environment. It is very important to do this step *after* essential requirements installation. In the `bluez-alsa` directory run the automatic reconfiguration as follows:
 
-	autoreconf --install --force
+```sh
+autoreconf --install --force
+```
 
 The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated. 
 
 Create a new directory in which to perfom the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
-	mkdir build
-	cd build
+```sh
+mkdir build
+cd build
+```
 
 ## 3. Configure The Build Directory
 
@@ -82,7 +94,7 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
    enable apt-X HD encoding support - requires `openaptx` development headers and libraries
 
 + `--enable-ldac`\
-   enable LDAC encoding support - requires `ldacBT` development headers and libraries
+   enable LDAC support - requires `ldacBT` development headers and libraries
 
 + `--enable-mp3lame`\
    enable MP3 support - requires `mp3lame` development headers and libraries
@@ -143,7 +155,7 @@ A number of utility applications are included in the bluealsa sources. These opt
 + `--enable-test`\
    build the unit test programs - requires `check` testing framework.
 
-+ `--enable-coverage`\
++ `--with-coverage`\
    use lcov for test coverage reporting - requires `lcov` 1.14 or later.
 
 
@@ -190,7 +202,7 @@ Some dependencies are not available in the distributions' repositories, and must
 + [openaptx](https://github.com/Arkq/openaptx)
 + [ldacBT](https://github.com/EHfive/ldacBT)
 
-Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type :\
+Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type:\
 ```../configure --option1 --option2 ...```
 
 Some examples:
@@ -203,6 +215,15 @@ Some examples:
 
 * To generate a release build with support for aac, aptx, ofono and mSBC:\
 ```../configure --enable-aac --enable-aptx --enable-ofono --enable-msbc```
+
+* To generate a release build with support for LDAC encoding and decoding, assuming that the full version of Sony libldac library was installed in the `/opt/libldac` directory:
+
+    ```sh
+    export LDAC_ABR_CFLAGS="-I/opt/libldac/include" LDAC_ABR_LIBS="-L/opt/libldac/lib -lldacBT_abr"
+    export LDAC_DEC_CFLAGS="-I/opt/libldac/include" LDAC_DEC_LIBS="-L/opt/libldac/lib -lldacBT_dec"
+    export LDAC_ENC_CFLAGS="-I/opt/libldac/include" LDAC_ENC_LIBS="-L/opt/libldac/lib -lldacBT_enc"
+    ../configure --enable-ldac
+    ```
 
 ## 4. Finally, Compile and Install:
 
