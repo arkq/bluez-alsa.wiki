@@ -10,7 +10,7 @@ Firstly make sure that all essential build tools are installed. These are:\
 Also required are the third-party libraries on which bluealsa depends. The essential ones required by the bluealsa core functions are:\
 `libasound, libbluetooth, libglib2.0, libsbc`
 
-If building `bluealsa-aplay` (which is enabled by default) then there is an additional dependency on:\
+If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
 `libdbus`
 
 If building the optional man pages, there is an additional tool required, `rst2man`.
@@ -139,6 +139,9 @@ A number of utility applications are included in the bluealsa sources. These opt
 + `--enable-a2dpconf`\
    enable building of a2dpconf tool.
 
++ `--enable-cli`\
+   enable building of bluealsa-cli tool.
+
 + `--enable-rfcomm `\
    enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries.
 
@@ -148,7 +151,7 @@ A number of utility applications are included in the bluealsa sources. These opt
 ### Documentation options
 
 + `--enable-manpages`\
-    build and install manpages for `bluealsa`, `bluealsa-aplay` and `bluealsa-rfcomm` (if not disabled).
+    build and install manpages for `bluealsa`, `bluealsa-aplay`, `bluealsa-cli`, and `bluealsa-rfcomm` (if not disabled).
 
 ### Testing options
 
