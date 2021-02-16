@@ -17,6 +17,7 @@
 	- [bluealsa-aplay](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
 	- [bluealsa-cli](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst)
 	- [bluealsa-rfcomm](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
+	- [hcitop](https://github.com/Arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
 * [A2DP codecs encoders options](./A2DP-codecs-encoders-options)
 * [Using the bluealsa ALSA pcm plugin](./Using-the-bluealsa-ALSA-pcm-plugin)
 * [Using bluealsa with dmix](./Using-bluealsa-with-dmix)
