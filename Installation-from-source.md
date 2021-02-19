@@ -93,6 +93,9 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
 + `--enable-aptx-hd`\
    enable apt-X HD encoding support - requires `openaptx` development headers and libraries
 
++ `--with-libopenaptx`\
+   use libopenaptx by pali.rohar for apt-X (HD) - requires `libopenaptx` development headers and libraries
+
 + `--enable-ldac`\
    enable LDAC support - requires `ldacBT` development headers and libraries
 
@@ -195,6 +198,7 @@ In order to compile additional codecs and utils, one must install additional dep
 | fdk-aac | libfdk-aac-dev | fdk-aac-devel | libfdk-aac |
 | lcov | lcov | lcov | lcov |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
+| libopenaptx | libopenaptx-dev | libopenaptx-devel | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
@@ -245,6 +249,7 @@ It is also necessary to install the runtime dependencies for all the libraries i
 | libbluetooth | libbluetooth3 | bluez-libs |
 | libbsd | libbsd0 | libbsd |
 | libglib2.0 | libglib2.0-0 | dbus-glib |
+| libopenaptx | libopenaptx0 | libopenaptx |
 | libsbc | libsbc1 | sbc |
 | libunwind | libunwind | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
