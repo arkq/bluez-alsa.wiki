@@ -182,6 +182,9 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 + `--with-alsaconfdir=dir`\
    path to ALSA add-on configuration files.
 
++ `--with-bash-completion[=DIR]`\
+   install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the bash-completion package to be installed on the runtime host.
+
 ### Environment Settings
 
 If necessary, it is possible to set various environment variables to alter choices made by the configure script - particularly fine-tuning the search paths for various components. To see a list of the variables that can be used, and a complete list of all command line options, in the build directory type:
@@ -243,6 +246,7 @@ It is also necessary to install the runtime dependencies for all the libraries i
 
 | Dependency | Debian / Raspbian / Ubuntu | Fedora |
 | ---------- | ------ | ---- |
+| bash-completion | bash-completion | bash-completion |
 | dbus | dbus | dbus-glib |
 | fdk-aac | libfdk-aac1 | fdk-aac |
 | libasound | libasound2 | alsa-lib |
