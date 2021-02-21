@@ -59,12 +59,14 @@ Inform systemd of the new service by:
 ### Notes:
 1. _The use of "dbus-org.bluez.service" and "bluetooth.target" in the systemd unit file above should work in the majority of cases; but note that a particular distribution may choose to use different names, and in that case you would have to consult the documentation for your distribution._
 
-2. If you want the bluealsa daemon to run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Modify the file `/etc/dbus-1/system.d/bluealsa.conf` with this content:
+2. If you want the bluealsa daemon to run under a dedicated account (i.e. non-root), you should also modify dbus configuration. Modify the file \
+`/etc/dbus-1/system-local.conf` to include a policy for the dedicated account (or create it if it does not exist). For example if the file does not exist create it with this content:
 
 ```
 <!DOCTYPE busconfig PUBLIC
  "-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+
 <busconfig>
 
     <policy user="bluealsa">
@@ -73,18 +75,10 @@ Inform systemd of the new service by:
         <allow send_destination="org.bluez"/>
     </policy>
 
-    <policy group="audio">
-        <allow send_destination="org.bluealsa"/>
-    </policy>
-
 </busconfig>
 ```
-On some systems the dbus change can be made effective by:
-
-`$ sudo systemctl reload dbus.service`
-
-However, on my Ubuntu system this has no effect on D-Bus and it appears to be necessary
-to reboot in order to change the dbus configuration.
+If the file already exists, just add the above `<policy> ... </policy>` block into the existing `<busconfig> ... </busconfig>` section.
+This method is preferable to editing the file `/etc/dbus-1/system.d/bluealsa.conf` because changes to that file will be lost if you later re-install bluealsa.
 
 ## Starting (and stopping) bluealsa
 
