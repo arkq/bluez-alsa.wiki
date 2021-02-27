@@ -154,5 +154,5 @@ pcm.bt-headset {
 }
 ```
 
-Now the `aplay -L` output will be eaxctly the same as before, buut `arecord -L`
+Now the `aplay -L` output will be exactly the same as before, buut `arecord -L`
 will not include bt-headset in its output.
