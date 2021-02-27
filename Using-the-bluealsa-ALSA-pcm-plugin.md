@@ -96,3 +96,63 @@ defaults.bluealsa.profile "sco"
 defaults.bluealsa.delay 50
 defaults.bluealsa.service "org.bluealsa"
 ```
+
+# ALSA Name Hints
+
+Applications that follow ALSA guidelines will obtain the list of available PCMs
+by using the alsa-lib "namehints" API. To make make bluealsa PCMs visible via
+that API it is necessary to add a "hint" section to your configuration entry.
+
+So, for example, for the above bt-headset example add the hint as follows:
+
+```
+pcm.bt-headset {
+	type plug
+	slave.pcm {
+		type bluealsa
+		device "00:11:22:33:44:55"
+		profile "a2dp"
+	}
+	hint {
+		show on
+		description "My Bluetooth Headset"
+	}
+}
+```
+
+Now using `aplay -L` should include the following in its output:
+```sh
+# aplay -L
+bt-headset
+    My Bluetooth Headset
+#
+```
+
+With that hint in place, the pcm will be listed as both a Capture and Playback
+device. So `arecord -L` will also list it. That is generally OK for HFP/HSP
+devices, but an A2DP device most often offers only Capture (e.g. a mobile phone)
+or only Playback (e.g. a bluetooth speaker). It is possible to use the hint description to limit the listing to only one direction using an undocumented syntax of
+ALSA config files.
+
+If the hint.description value ends with `|IOIDInput` the pcm will only show in
+listings of Capture devices; if it ends with `|IOIDOutput` the pcm will only
+show in listings of Playback devices.
+
+So we can modify our example above to:
+```
+pcm.bt-headset {
+	type plug
+	slave.pcm {
+		type bluealsa
+		device "00:11:22:33:44:55"
+		profile "a2dp"
+	}
+	hint {
+		show on
+		description "My Bluetooth Headset|IOIDOutput"
+	}
+}
+```
+
+Now the `aplay -L` output will be eaxctly the same as before, buut `arecord -L`
+will not include bt-headset in its output.
