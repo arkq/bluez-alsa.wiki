@@ -99,7 +99,7 @@ defaults.bluealsa.service "org.bluealsa"
 
 # ALSA Name Hints
 
-Applications that follow ALSA guidelines will obtain the list of available PCMs
+Applications that follow ALSA guidelines will obtain the list of defined PCMs
 by using the alsa-lib "namehints" API. To make make bluealsa PCMs visible via
 that API it is necessary to add a "hint" section to your configuration entry.
 
@@ -120,7 +120,7 @@ pcm.bt-headset {
 }
 ```
 
-Now using `aplay -L` should include the following in its output:
+Now using `aplay -L` will include the following in its output:
 ```sh
 # aplay -L
 bt-headset
@@ -154,5 +154,5 @@ pcm.bt-headset {
 }
 ```
 
-Now the `aplay -L` output will be exactly the same as before, buut `arecord -L`
+Now the `aplay -L` output will be exactly the same as before, but `arecord -L`
 will not include bt-headset in its output.
