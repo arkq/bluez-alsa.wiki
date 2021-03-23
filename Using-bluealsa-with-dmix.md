@@ -60,6 +60,8 @@ alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp --syn
 ```
 If this is run before an application connects to the Loopback input device, the Loopback will be configured as stereo S16_LE format with a sample rate of 48000Hz. This avoids any conversion by the bluealsa device.
 
+> Note: The latest bluez-alsa source (not yet released) reports the delay (latency) more accurately than was the case for v3.0.0. So the delay seen by alsaloop is now much higher - therefore it is recommended to try this with a latency of 200 milliseconds with `-t 200000` rather than 50 milliseconds as suggested above and in the following examples.
+
 Now an application that wishes to playback to the bluealsa device can do so as:
 ```
 aplay -D plughw:Loopback,0,0 music.wav
