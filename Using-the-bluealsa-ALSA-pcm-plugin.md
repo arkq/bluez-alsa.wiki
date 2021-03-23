@@ -42,6 +42,9 @@ With that definition in your `~/.asoundrc` file, you can then play audio to the 
 aplay -D bt-headset music.wav
 ```
 
+> *A note on choosing a name for your pcm definition:
+> The name `pcm.bluealsa` is pre-defined by the bluez-alsa installation (see next section), so __should not be used as a name for your own pcm devices__ as doing so will most likely have unexpected or undesirable results.*
+
 # The pre-defined "bluealsa" pcm
 
 As a convenience for users, the bluez-alsa project also installs a global ALSA configuration file which defines a parameterized pcm device named "bluealsa".
