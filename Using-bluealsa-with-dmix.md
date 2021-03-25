@@ -75,9 +75,9 @@ man alsaloop
 
 alsaloop tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns, and sometimes alsaloop may fail completely.
 
-For this reason it is advisable to set the bluealsa DELAY parameter to 0 when using with alsaloop so that bluealsa understates, rather than overstating, the actual playback delay.
+For this reason it is advisable to set the bluealsa DELAY parameter to 0 when using with alsaloop so that bluealsa understates, rather than overstating, the actual playback delay. The latest bluez-alsa source uses a default of 0 for DELAY, but release v3.0.0 and earlier used a DELAY value of 20000 (frames). 
 
-If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 `; if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 20000`, and increase the value if underruns occur.
+If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 `; if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 50000`, and increase the value if underruns occur.
 
 ### dmix
 
