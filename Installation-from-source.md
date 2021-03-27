@@ -17,7 +17,7 @@ If building the optional man pages, there is an additional tool required, `rst2m
 
 Here are some example install instructions for a few linux distributions; in each the first line installs the tools and the second installs the libraries:
 
-### Debian/Raspbian/Ubuntu
+### Debian/Raspberry Pi OS/Ubuntu
 
 ```sh
 sudo apt-get install git automake build-essential libtool pkg-config python-docutils
@@ -195,7 +195,7 @@ If necessary, it is possible to set various environment variables to alter choic
 
 In order to compile additional codecs and utils, one must install additional dependencies as noted against the options above. These must be installed before running the configure script. Example package names for some distributions:
 
-| Dependency | Debian / Raspbian / Ubuntu | Fedora | Arch |
+| Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora | Arch |
 | ---------- | ------ | ---- | ------ |
 | check | check | check | check |
 | fdk-aac | libfdk-aac-dev | fdk-aac-devel | libfdk-aac |
@@ -244,7 +244,7 @@ In the build directory:
 
 It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed.
 
-| Dependency | Debian / Raspbian / Ubuntu | Fedora |
+| Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora |
 | ---------- | ------ | ---- |
 | bash-completion | bash-completion | bash-completion |
 | dbus | dbus | dbus-glib |
