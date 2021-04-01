@@ -244,13 +244,16 @@ In the build directory:
 	make
 	sudo make install
 
-It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed.
+It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed. The following table gives the relevant package names for some distributions.
+
+Debian based distributions require a particular version of runtime a library package to be specified. The best choice (and available choices) depends on the OS release in use. The table gives alternative packages for recent releases, however it may not always be kept up-to-date with the latest release.
+
 
 | Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora |
 | ---------- | ------ | ---- |
 | bash-completion | bash-completion | bash-completion |
 | dbus | dbus | dbus-glib |
-| fdk-aac | libfdk-aac1 (*) | fdk-aac |
+| fdk-aac | libfdk-aac1 (\*) <br/> libfdk-aac2 (\*) | fdk-aac |
 | libasound | libasound2 | alsa-lib |
 | libbluetooth | libbluetooth3 | bluez-libs |
 | libbsd | libbsd0 | libbsd |
@@ -260,8 +263,8 @@ It is also necessary to install the runtime dependencies for all the libraries i
 | libunwind | libunwind | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
 | mp3lame | libmp3lame0 | lame |
-| ncurses | libncurses5 | ncurses |
-| readline | libreadline7 | readline |
+| ncurses | libncurses5 <br/>libncurses6 | ncurses |
+| readline | libreadline7 <br/> libreadline8 | readline |
 
 (*) Not available in RaspberryPiOS repositories.
 
