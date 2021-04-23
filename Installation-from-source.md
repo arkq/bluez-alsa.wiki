@@ -174,14 +174,14 @@ From alsa release 1.1.7 or later, the main alsa runtime configuration file conta
 For alsa release 1.1.6 and earlier, the bluealsa configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
 
 + `--with-dbusconfdir=dir`\
-   path to D-Bus system bus configuration files
+   path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config --variable=sysconfdir dbus-1` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + `--with-alsaplugindir=dir`\
-   path where ALSA plugin files are stored
+   path where ALSA plugin files are stored. By default, `configure` will use `pkg-config --variable=libdir alsa` to find the ALSA library install root on the build system, then append `/alsa-lib` and install the ALSA plugin library files there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + `--with-alsaconfdir=dir`\
-   path to ALSA add-on configuration files.
-
+   path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default. 
+`
 + `--with-bash-completion[=DIR]`\
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the bash-completion package to be installed on the runtime host.
 
