@@ -20,5 +20,6 @@
 	- [hcitop](https://github.com/Arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
 * [A2DP codecs encoders options](./A2DP-codecs-encoders-options)
 * [Using the bluealsa ALSA pcm plugin](./Using-the-bluealsa-ALSA-pcm-plugin)
+* [Using bluealsa as default ALSA PCM](./Using-bluealsa-as-default-ALSA-PCM)
 * [Using bluealsa with dmix](./Using-bluealsa-with-dmix)
 * [Using bluealsa-aplay with dsnoop](./Using-bluealsa‐aplay-with-dsnoop)
