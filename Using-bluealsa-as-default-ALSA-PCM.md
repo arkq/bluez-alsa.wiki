@@ -15,7 +15,7 @@ intervention, then the ideas presented here may be helpful. We consider only
 playback devices here in order to keep the presentation simple; but the same
 principles can also be applied to capture devices too.
 
-This article relies on features that in in the current bluez-alsa development
+This article relies on features that are in the current bluez-alsa development
 code, but have not yet appeared in any releases. So you will have to build
 from source to use these examples.
 
@@ -82,7 +82,7 @@ bluealsa.default.link {
 		}
 		"/.asoundrc-default"
 	]
-
+}
 
 pcm.!default {
 	type asym
@@ -155,7 +155,7 @@ the ALSA core configuration is also included. So we export in our environment:
 
 `ALSA_CONFIG_PATH=/usr/share/alsa/alsa.conf:$HOME/.asoundrc-default`
 
-Now every time a application opens the `default` device, libasound will update
+Now every time an application opens the `default` device, libasound will update
 its definition of `pcm.default` and the application will hopefully be given the
 correct device.
 
@@ -178,7 +178,7 @@ accordingly.
 # create a temporary named pipe to communicate with bluealsa-cli monitor
 FIFO_PATH=$(mktemp -u)
 mkfifo $FIFO_PATH
-# attach it to unused file descriptor PIPE_FD
+# attach it to unused file descriptor FIFO_FD
 exec {FIFO_FD}<>$FIFO_PATH
 # unlink the named pipe
 rm $FIFO_PATH
@@ -196,6 +196,7 @@ until false; do
 		ln -sf /dev/null ~/.asoundrc-default
 	fi
 	read
+echo $REPLY
 done <&$FIFO_FD
 ```
 
