@@ -1,3 +1,5 @@
+# Using bluealsa as default ALSA PCM
+
 It is possible to use a BlueALSA device as the default for ALSA, but with
 certain limitations. The main issue is that bluetooth devices are not always
 connected, so it may be necessary to define a "fallback" to the local soundcard
@@ -70,29 +72,16 @@ bluealsa.default {
 We put the following into our `~/.asoundrc`
 
 ```
-bluealsa.default {
-	link {
-		@func concat
-		strings [
-			{
-				@func getenv
-				vars [ HOME ]
-				default "/tmp"
-			}
-			"/.asoundrc-default"
-		]
-	}
-	file {
-		@func concat
-		strings [
-			{
-				@func getenv
-				vars [ HOME ]
-				default "/tmp"
-			}
-			"/.asoundrc-bluealsa"
-		]
-	}
+bluealsa.default.link {
+	@func concat
+	strings [
+		{
+			@func getenv
+			vars [ HOME ]
+			default "/tmp"
+		}
+		"/.asoundrc-default"
+	]
 }
 
 pcm.!default {
