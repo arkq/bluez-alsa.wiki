@@ -82,7 +82,7 @@ bluealsa.default.link {
 		}
 		"/.asoundrc-default"
 	]
-}
+
 
 pcm.!default {
 	type asym
@@ -131,7 +131,7 @@ Now the definition of `pcm.default` depends on the contents of a file called
 
 If we create a symbolic link of this name pointing to
 `~/.asoundrc-bluealsa` then the default device will be `bluealsa`. If we point
-the symbolic link at `/dev/null` the the default device reverts to the system
+the symbolic link at `/dev/null` then the default device reverts to the system
 default.
 
 ## Application Considerations
@@ -168,7 +168,7 @@ modify our symbolic link.
 The BlueALSA service emits D-Bus `PCMAdded` and `PCMRemoved` signals which can
 be used to provide some automation here.
 
-As a very simple example we use a script the uses the `bluealsa-cli` utility
+As a very simple example we use a script that uses the `bluealsa-cli` utility
 to listen for the bluealsa signals and then manage the symbolic link
 accordingly.
  
@@ -191,14 +191,11 @@ stdbuf --output=L bluealsa-cli --quiet monitor >&$FIFO_FD &
 
 until false; do
 	if [[ $(bluealsa-cli --quiet list-pcms | grep -c '/sink$') -gt 0 ]] ; then
-echo "linking config"
 		ln -sf ~/.asoundrc-bluealsa ~/.asoundrc-default
 	else
-echo "linking null"
 		ln -sf /dev/null ~/.asoundrc-default
 	fi
 	read
-echo $REPLY
 done <&$FIFO_FD
 ```
 
