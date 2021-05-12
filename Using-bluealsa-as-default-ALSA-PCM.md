@@ -1,5 +1,3 @@
-# Using bluealsa as default ALSA PCM
-
 It is possible to use a BlueALSA device as the default for ALSA, but with
 certain limitations. The main issue is that bluetooth devices are not always
 connected, so it may be necessary to define a "fallback" to the local soundcard
@@ -12,8 +10,8 @@ have to resort to using an audio server such as PulseAudio or Pipewire.
 
 If your requirement is more flexible, and you can tolerate some manual
 intervention, then the ideas presented here may be helpful. We consider only
-playback devices here in order to keep the presentation simple; but the same
-principles can also be applied to capture devices too.
+A2DP playback devices here in order to keep the presentation simple; but the same
+principles can also be applied to capture devices and possibly SCO profile too.
 
 This article relies on features that are in the current bluez-alsa development
 code, but have not yet appeared in any releases. So you will have to build
@@ -57,7 +55,7 @@ we separate out the bluealsa defaults and have a single ~/.asoundrc file that
 can be used in all cases.
 
 The BlueALSA specific configuration can be stored in a file called
-`.asoundrc-bluealsa`
+`~/.asoundrc-bluealsa`
 
 ```
 bluealsa.default {
@@ -168,9 +166,9 @@ modify our symbolic link.
 The BlueALSA service emits D-Bus `PCMAdded` and `PCMRemoved` signals which can
 be used to provide some automation here.
 
-As a very simple example we use a script that uses the `bluealsa-cli` utility
-to listen for the bluealsa signals and then manage the symbolic link
-accordingly.
+As a very simple example we can use a script that uses the `bluealsa-cli`
+utility to listen for the bluealsa signals and then manage the symbolic link
+according to whether any A2DP sinks are connected.
  
 ```shell
 #!/bin/bash
@@ -190,7 +188,7 @@ trap "kill %1; exec {FIFO_FD}>&-; ln -sf /dev/null ~/.asoundrc-default; exit 0" 
 stdbuf --output=L bluealsa-cli --quiet monitor >&$FIFO_FD &
 
 until false; do
-	if [[ $(bluealsa-cli --quiet list-pcms | grep -c '/sink$') -gt 0 ]] ; then
+	if [[ $(bluealsa-cli --quiet list-pcms | grep -Ec '/a2dp_(source|sink)/sink$') -gt 0 ]] ; then
 		ln -sf ~/.asoundrc-bluealsa ~/.asoundrc-default
 	else
 		ln -sf /dev/null ~/.asoundrc-default
