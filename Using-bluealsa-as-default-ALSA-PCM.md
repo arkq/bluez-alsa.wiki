@@ -3,15 +3,21 @@ certain limitations. The main issue is that bluetooth devices are not always
 connected, so it may be necessary to define a "fallback" to the local soundcard
 to ensure there is always a default.
 
-However, if you require that an active stream can continue to run uninterrupted
+Another issue is that a BlueALSA PCM does not support multiple client
+connections, and there is no equivalent to the "dmix" plugin for use with
+BlueALSA. So you need to be sure that only one process at a time has the default
+audio device open.
+
+Thirdly, if you require that an active stream can continue to run uninterrupted
 when a bluetooth device disconnects by switching to the soundcard, then you will
 be disappointed. That is beyond the capabilities of ALSA alone, and you will
 have to resort to using an audio server such as PulseAudio or Pipewire.
 
-If your requirement is more flexible, and you can tolerate some manual
-intervention, then the ideas presented here may be helpful. We consider only
-A2DP playback devices here in order to keep the presentation simple; but the same
-principles can also be applied to capture devices and possibly SCO profile too.
+If your system can work within these limtations, and you can tolerate some
+manual intervention, then the ideas presented here may be helpful. We consider
+only A2DP playback devices here in order to keep the presentation simple; but
+the same principles can also be applied to capture devices and possibly SCO
+profile too.
 
 This article relies on features that are in the current bluez-alsa development
 code, but have not yet appeared in any releases. So you will have to build
@@ -38,7 +44,8 @@ ctl.!default {
 }
 ```
 The above will cause the BlueALSA mixer to be default for both playback _and
-capture_. It is not possible to define separate defaults for `ctl` devices.
+capture_. It is not possible to define separate defaults for `ctl` devices. Omit
+the `ctl.!default` definition if you prefer.
 
 Now this is fine until the bluetooth device disconnects. Then there will be no
 default playback device. So next we consider how to introduce a "fallback".
