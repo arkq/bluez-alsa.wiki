@@ -13,6 +13,13 @@ when a bluetooth device disconnects by switching to the soundcard, then you will
 be disappointed. That is beyond the capabilities of ALSA alone, and you will
 have to resort to using an audio server such as PulseAudio or Pipewire.
 
+Finally, some applications just do not properly implement the libasound API
+where a PCM device is unplugged. When an API call returns the error code ENODEV
+("No such device") the only correct action for the application is to close its
+handle on the PCM. Some do not this, so cannot recover from disconnection of
+a bluetooth device. There is nothing that BlueALSA or ALSA can do about this;
+the only work-around is to quit then re-start the application.
+
 If your system can work within these limtations, and you can tolerate some
 manual intervention, then the ideas presented here may be helpful. We consider
 only A2DP playback devices here in order to keep the presentation simple; but
@@ -160,9 +167,15 @@ the ALSA core configuration is also included. So we export in our environment:
 
 `ALSA_CONFIG_PATH=/usr/share/alsa/alsa.conf:$HOME/.asoundrc-default`
 
+This variable must be defined in the environment of every application that uses
+libasound. For command-line applications it can be set in the users `~/.bashrc`
+(or equivalent for other shells). For GUI desktop launchers, consult the
+documentation for your system.
+
 Now every time an application opens the `default` device, libasound will update
 its definition of `pcm.default` and the application will hopefully be given the
-correct device.
+correct device. It is important that the application closes then re-opens the
+`default` device for this to work - not all applications do this.
 
 ## Automation
 
@@ -201,7 +214,6 @@ until false; do
 		ln -sf /dev/null ~/.asoundrc-default
 	fi
 	read
-echo $REPLY
 done <&$FIFO_FD
 ```
 
