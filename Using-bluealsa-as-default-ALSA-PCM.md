@@ -1,26 +1,37 @@
 It is possible to use a BlueALSA device as the default for ALSA, but with
-certain limitations. The main issue is that bluetooth devices are not always
-connected, so it may be necessary to define a "fallback" to the local soundcard
-to ensure there is always a default.
+certain limitations:
 
-Another issue is that a BlueALSA PCM does not support multiple client
-connections, and there is no equivalent to the "dmix" plugin for use with
-BlueALSA. So you need to be sure that only one process at a time has the default
-audio device open.
+- Bluetooth devices are not always connected, so it may be necessary to define
+  a "fallback" to the local soundcard to ensure there is always a default.
 
-Thirdly, if you require that an active stream can continue to run uninterrupted
-when a bluetooth device disconnects by switching to the soundcard, then you will
-be disappointed. That is beyond the capabilities of ALSA alone, and you will
-have to resort to using an audio server such as PulseAudio or Pipewire.
+- A BlueALSA PCM does not support multiple client connections, and there is no
+  equivalent to the "dmix" plugin for use with BlueALSA. So you need to be sure
+  that only one process at a time has the default audio device open.
 
-Finally, some applications just do not properly implement the libasound API
-where a PCM device is unplugged. When an API call returns the error code ENODEV
-("No such device") the only correct action for the application is to close its
-handle on the PCM. Some do not this, so cannot recover from disconnection of
-a bluetooth device. There is nothing that BlueALSA or ALSA can do about this;
-the only work-around is to quit then re-start the application.
+- If you require that an active stream can continue to run uninterrupted
+  by switching to the soundcard when a bluetooth device disconnects, then you
+  will be disappointed. That is beyond the capabilities of ALSA alone, and you
+  will have to resort to using an audio server such as PulseAudio or Pipewire.
 
-If your system can work within these limtations, and you can tolerate some
+- Some applications just do not properly use the libasound API where a PCM
+  device is unplugged. When an API call returns the error code ENODEV
+  ("No such device"), or the PCM state is SND_PCM_STATE_DISCONNECTED, the only
+  correct action for the application is to close its handle on the PCM. Some do
+  not this, so cannot recover from disconnection of a bluetooth device. Even if
+  the  device subsequently re-connects, the old pcm handle is still invalid and
+  cannot be used. There is nothing that BlueALSA or ALSA can do about this, it
+  is a bug in the application; the only work-around is to quit then re-start
+  the application.
+
+- Many applications assume that the volume control for the default PCM is a
+  switch called "Master". Therefore their internal volume controls will be
+  ineffective with a bluetooth default device. It is not possible to define
+  aliases for control elements in an ALSA configuration.
+
+- If the BlueALSA mixer is used as default (ctl.default) then it will be used
+  as default for both Playback and Capture by all applications.
+
+If your system can work within these limitations, and you can tolerate some
 manual intervention, then the ideas presented here may be helpful. We consider
 only A2DP playback devices here in order to keep the presentation simple; but
 the same principles can also be applied to capture devices and possibly SCO
@@ -57,7 +68,11 @@ the `ctl.!default` definition if you prefer.
 Now this is fine until the bluetooth device disconnects. Then there will be no
 default playback device. So next we consider how to introduce a "fallback".
 
-## Improving Useability
+## Defining a "Fallback" Default
+
+The ALSA configuration has no concept of "fallback" defaults, it is left to
+each application to implement its own approach. The best we can do within
+libasound is to modify the configuration when a device becomes unavailable.
 
 We can edit our ~/.asoundrc file every time the bluetooth device connects or
 disconnects, but even with some automation this can be unreliable - and if an
@@ -138,6 +153,9 @@ ctl.!default {
 }
 ```
 
+Again, omit the `ctl!.default` definiton if you do not want the BlueALSA mixer to
+become default for both playback and capture.
+
 Now the definition of `pcm.default` depends on the contents of a file called
 `~/.asoundrc-default`.
 
@@ -146,16 +164,28 @@ If we create a symbolic link of this name pointing to
 the symbolic link at `/dev/null` then the default device reverts to the system
 default.
 
+If the symbolic link does not exist, libasound will emit a warning when it reads
+its configuration, but will still correctly load the configuration and use the
+system default.
+
 ## Application Considerations
 
 Applications using libasound normally read in the ALSA configuration when
 the first device is opened, and then refer to that cached configuration if they
 later open or re-open devices. So once an application has started, it will not
-see later changes to the definition of `pcm.default`. So using the above
+see later changes to the definition of `pcm.default`. Using the above
 configuration alone it will be necessary to stop and restart every audio
 application when a bluetooth device connects or disconnects. We can improve on
-this by using an environment variable that changes libasound's default
-behaviour.
+this for some applications by using an environment variable that changes
+libasound's default behaviour.
+
+> **_Unfortunately, many applications do not handle PCM device disconnection
+properly at all, and so for these their audio output is broken if playing to a
+BlueALSA device which disconnects. For such applications there is no
+workaround. The default fallback mechanism described here will not work
+because it requires the application to close its handle on the disconnected
+device and then open a new handle on `default` to get the fallback device
+instead._**
 
 When an application opens a device, libasound will update its configuration by
 checking the timestamp on its core configuration file(s). These files are set
@@ -175,7 +205,7 @@ documentation for your system.
 Now every time an application opens the `default` device, libasound will update
 its definition of `pcm.default` and the application will hopefully be given the
 correct device. It is important that the application closes then re-opens the
-`default` device for this to work - not all applications do this.
+`default` device for this to work - as noted above not all applications do this.
 
 ## Automation
 
@@ -217,5 +247,6 @@ until false; do
 done <&$FIFO_FD
 ```
 
-This script should be run in the background when the user logs in so that the
-symbolic link is always kept updated and ready for use.
+This script should be run in the background (with the user's account,
+_**not as root**_) when the user logs in so that the symbolic link is always kept
+updated and ready for use.
