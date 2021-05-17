@@ -88,13 +88,13 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` development headers and libraries
 
 + `--enable-aptx`\
-   enable apt-X encoding support - requires `openaptx` development headers and libraries
+   enable apt-X encoding support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--enable-aptx-hd`\
-   enable apt-X HD encoding support - requires `openaptx` development headers and libraries
+   enable apt-X HD encoding support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--with-libopenaptx`\
-   use libopenaptx by pali.rohar for apt-X (HD) - requires `libopenaptx` development headers and libraries
+   use libopenaptx for apt-X (HD); adding this option is recommend if one wants to use apt-X codecs - requires `libopenaptx` development headers and libraries
 
 + `--enable-ldac`\
    enable LDAC support - requires `ldacBT` development headers and libraries
@@ -222,13 +222,13 @@ Some examples:
 * To generate a simple debug build, with no additional options:\
 ```../configure --enable-debug```
 
-* To generate a debug build with support for aac and compatible with older PulseAudio releases:\
+* To generate a debug build with support for AAC and compatible with older PulseAudio releases:\
 ```../configure --enable-debug --enable-aac --disable-payloadcheck```
 
-* To generate a release build with support for aac, aptx, ofono and mSBC:\
-```../configure --enable-aac --enable-aptx --enable-ofono --enable-msbc```
+* To generate a release build with support for AAC, aptX, oFono and mSBC:\
+```../configure --enable-aac --enable-aptx --with-libopenaptx --enable-ofono --enable-msbc```
 
-* To generate a release build with support for LDAC encoding and decoding, assuming that the full version of Sony libldac library was installed in the `/opt/libldac` directory:
+* To generate a release build with support for LDAC encoding and decoding (assuming that the full version of Sony libldac library was installed in the `/opt/libldac` directory):
 
     ```sh
     export LDAC_ABR_CFLAGS="-I/opt/libldac/include" LDAC_ABR_LIBS="-L/opt/libldac/lib -lldacBT_abr"
