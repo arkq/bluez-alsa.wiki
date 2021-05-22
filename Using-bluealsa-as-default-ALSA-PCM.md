@@ -53,7 +53,6 @@ pcm.!default {
 	playback.pcm bluealsa
 	hint.description "Capture: sysdefault, Playback: BlueALSA Bluetooth
 Default Audio Device"
-	}
 }
 
 ctl.!default {
