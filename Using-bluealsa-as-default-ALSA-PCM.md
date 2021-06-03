@@ -1,3 +1,5 @@
+## Introduction
+
 It is possible to use a BlueALSA device as the default for ALSA, but with
 certain limitations:
 
@@ -37,9 +39,10 @@ only A2DP playback devices here in order to keep the presentation simple; but
 the same principles can also be applied to capture devices and possibly SCO
 profile too.
 
-This article relies on features that are in the current bluez-alsa development
-code, but have not yet appeared in any releases. So you will have to build
-from source to use these examples.
+This article relies on features that were introduced in bluez-alsa 3.1.0. 
+The examples will not work with older releases. The example script presented in
+the Automation section requires the utility `bluealsa-cli`, so it is necessary
+to build bluez-alsa with the configure option `--enable-cli` to use that script.
 
 ## Simple Example
 
