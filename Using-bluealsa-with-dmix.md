@@ -53,14 +53,12 @@ The second piece of the puzzle is `alsaloop`. Just as Loopback is a device that 
 
 alsaloop will try to manage the end-to-end latency between the devices, and we need to choose the target latency carefully to avoid underruns. It also allows the user to specify a desired audio format for the loop, which we can use to avoid unnecessary format conversions.
 
-alsaloop will also attempt to compensate for different clocks in the capture and playback devices by modifying the audio stream in various ways according to the `--sync` argument. It is recommended to use `--sync=none` in this use case and rely on the buffering within bluealsa to smooth out minor sync variations. So a simple usage scenario setting the latency to 50 milliseconds would be:
+alsaloop will also attempt to compensate for different clocks in the capture and playback devices by modifying the audio stream in various ways according to the `--sync` argument. It is recommended to use `--sync=none` in this use case and rely on the buffering within bluealsa to smooth out minor sync variations. So a simple usage scenario setting the latency to 200 milliseconds would be:
 
 ```
-alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp --sync=none -c 2 -r 48000 -f s16_le -t 50000
+alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp --sync=none -c 2 -r 48000 -f s16_le -t 200000
 ```
 If this is run before an application connects to the Loopback input device, the Loopback will be configured as stereo S16_LE format with a sample rate of 48000Hz. This avoids any conversion by the bluealsa device.
-
-> Note: The latest bluez-alsa source (not yet released) reports the delay (latency) more accurately than was the case for v3.0.0. So the delay seen by alsaloop is now much higher - therefore it is recommended to try this with a latency of 200 milliseconds with `-t 200000` rather than 50 milliseconds as suggested above and in the following examples.
 
 Now an application that wishes to playback to the bluealsa device can do so as:
 ```
@@ -73,11 +71,11 @@ man alsaloop
 ```
 #### A note about latency and the bluealsa DELAY parameter
 
-alsaloop tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns, and sometimes alsaloop may fail completely.
+alsaloop tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns or very high CPU usage, and sometimes alsaloop may fail completely.
 
 For this reason it is advisable to set the bluealsa DELAY parameter to 0 when using with alsaloop so that bluealsa understates, rather than overstating, the actual playback delay. The latest bluez-alsa source uses a default of 0 for DELAY, but release v3.0.0 and earlier used a DELAY value of 20000 (frames). 
 
-If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 `; if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 50000`, and increase the value if underruns occur.
+If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 ` (i.e. 500ms); if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 100000`, and increase the value if underruns occur.
 
 ### dmix
 
@@ -111,7 +109,7 @@ That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in 
 
 2. run the alsaloop command
 
-   `alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp -c2 -r48000 -fs16_le -t 50000`
+   `alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp -c2 -r48000 -fs16_le -t 200000`
 
 3. play the music
 
@@ -317,8 +315,6 @@ ctl.bmix {
 </var/lib/bmix/bmix.conf>
 ```
 
-**Download the file [21-bmix.conf](files/Using-bluealsa-with-dmix/21-bmix.conf)**
-
 This file should be owned by root, with permissions `644` (ie readable by all users, writable only by root)
 
 #### Dynamic alsa configuration file
@@ -354,8 +350,6 @@ The bmix daemon needs to exchange messages via d-bus to both `org.bluealsa` and 
 </busconfig>
 ```
 
-**Download the file [bmix.conf](files/Using-bluealsa-with-dmix/bmix.conf)**
-
 D-Bus will need to re-load its configuration before this new policy will become effective. For systems using systemd, this can be achieved by:
 
 `sudo systemctl reload dbus.service`
@@ -373,7 +367,7 @@ Ownership and permissions:
 ```
 #!/bin/bash
 
-# revision 0.2
+# revision 0.3
 
 
 # select which profile types to use: "a2dp", "sco", or "all"
@@ -383,7 +377,7 @@ profiles="${BMIX_PROFILE:-all}"
 servicename="${BMIX_BLUEALSA_SRV:-org.bluealsa}"
 
 # experiment with higher latency if you experience underruns/overruns
-latency="${BMIX_LATENCY:-50000}"
+latency="${BMIX_LATENCY:-200000}"
 
 # location of dynamic alsa configuration file
 conffile="${BMIX_ALSA_CONF:-/var/lib/bmix/bmix.conf}"
@@ -478,9 +472,6 @@ formats[33296]=S16_LE
 formats[33560]=S24_3LE
 formats[33816]=S24_LE
 formats[33824]=S32_LE
-formats[8]=U8            # pre bluealsa v3.0.0
-formats[32784]=S16_LE    # pre bluealsa v3.0.0
-formats[32792]=S24_LE    # pre bluealsa v3.0.0
 
 declare -A select_profile
 select_profile[A2DP]=yes
@@ -702,8 +693,6 @@ do
 done  <&$FD
 ```
 
-**Download the file [bmixd.bash](files/Using-bluealsa-with-dmix/bmixd.bash)**
-
 The daemon should _*not*_ be run as root, as that might present a security risk. Run it as user "bmix" in group "audio" as described in the "Service account" section above.
 
 There are no command-line arguments, but some properties can be modified by setting evironment variables:
@@ -766,8 +755,6 @@ Group=audio
 WantedBy=bluetooth.target
 ```
 
-**Download the file [bmix.service](files/Using-bluealsa-with-dmix/bmix.service)**
-
 To use any of the supported environment variables, create a file
 ```
 /etc/default/bmix
@@ -775,7 +762,7 @@ To use any of the supported environment variables, create a file
 with the required enviroment variable definitions, one per line. For example:
 ```
 BMIX_PROFILE=a2dp
-BMIX_LATENCY=80000
+BMIX_LATENCY=300000
 ```
 The unit needs to be enabled to start at boot; to do that use:
 
@@ -842,4 +829,3 @@ This environment variable must be applied to all alsa applications that require 
 The daemon will only configure the first 8 bluetooth playback pcms that connect. To introduce a new pcm after that, it is necessary to restart the daemon; this will clear the current substream mapping.
 
 Note that if a bluetooth device disconnects while in use, this does not affect the dmix device that the playing applications are using. So they will continue to play audio even though there is no device there to render it. There does not appear to be any way to force the input Loopback device to close its stream when the output device is closed.
-
