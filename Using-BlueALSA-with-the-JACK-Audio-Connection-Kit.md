@@ -73,7 +73,7 @@ JACK_PLAY_CONNECT_TO=bt_headphones:playback_%d jack-play test_sounds.wav
 
 There is still a bug in `alsa_out` that causes a buffer overflow if the device
 name is too long. It appears the longest device name allowed is 29 characters.
-Fortunately the form used here is only 20 characters.
+Fortunately the form used here is only 26 characters.
 
 # jackd
 
