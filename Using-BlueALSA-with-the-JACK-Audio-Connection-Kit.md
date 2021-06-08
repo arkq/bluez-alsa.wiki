@@ -25,41 +25,48 @@ latest bluez-alsa release and recent JACK releases it now quite straightforward
 to use them together, within the constraints described above.
 
 BlueALSA can be used without any need to create `~/.asoundrc` entries, using
-either `alsa_out` or `jackd`. 
+either `zita-j2a` or `alsa_out`, and can even be used as the backend device
+of a `jackd` service. 
 
-# alsa_out
+# zita-j2a
 
 Possibly the simplest example is to create a jack sink using the `bluealsa`
 default PCM:
-
 ```shell
-alsa_out -j bluealsa -d bluealsa -c 2 -p 4096 -n 3
+zita-j2a -j bluealsa -d bluealsa -p 1024 -n 3 -c 2 -L
 ```
 
 The command line arguments are as follows:
 
-`-j bluealsa`  
-Use the name "bluealsa" for the sink. This is the name that jack
-clients use to send audio to the sink
+    -j bluealsa
+        Use the name "bluealsa" for the sink. This is the name that jack
+        clients use to send audio to the sink.
 
-`-d bluealsa`  
-Use the alsa device "bluealsa". This device name is predefined by
-the bluez-alsa installation, and used in this way will select the most recently
-connected A2DP playback device.
+    -d bluealsa
+        Use the alsa device "bluealsa". This device name is predefined by
+        the bluez-alsa installation, and used in this way will select the most
+        recently connected A2DP playback device.
 
-`-c 2`  
-Use 2 channels. `alsa_out` will create 2 jack ports, called `bluealsa:playback_1` and `bluealsa:playback_2`
+    -p 1024
+        Use an ALSA period size of 1024 frames.
 
-`-p 4096`  
-Use an ALSA period size of 4096 frames.
+    -n 3
+        Use an ALSA buffer of 3 periods. A smaller buffer will almost certainly
+        result in constant underruns.
 
-`-n 3`  
-Use an ALSA buffer of 3 periods
+    -c 2
+        Use 2 channels. `zita-j2a` will create 2 jack ports, called
+        `bluealsa:playback_1` and `bluealsa:playback_2`.
+
+    -L
+        Use S16_LE samples. Without this option `zita-j2a` may convert to
+        32-bit samples only for the ALSA `plug` plugin to convert them back
+        to 16-bit.
 
 To use a specific bluetooth device rather than the default, specify its MAC
-address as part of the device name, and give it a unique jack name:
+address in the device name, and give it a unique jack name:
 ```
-alsa_out -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -c 2 -p 4096 -n 3
+zita-a2j -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -p 4096 -n 3 -c 2 -L
 ```
 
 We can now play to the headphones from any jack client. For example:
@@ -69,6 +76,15 @@ mpg123 -o jack -a bt_headphones:playback_1,bt_headphones:playback_2 MyFavouriteM
 or
 ```shell
 JACK_PLAY_CONNECT_TO=bt_headphones:playback_%d jack-play test_sounds.wav
+```
+
+# alsa_out
+
+The command line arguments for `alsa_out` are the same as for `zita-j2a` except that `-L` is
+not supported. For example:
+
+```shell
+alsa_out -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -c 2 -p 4096 -n 3
 ```
 
 There is still a bug in `alsa_out` that causes a buffer overflow if the device
@@ -82,24 +98,26 @@ BlueALSA can also be used as a backend for a jackd service
 jackd -r -d alsa -P bluealsa -n 3 -S -o 2
 ```
 
-`-r`  
-Do not request real-time scheduling (optional - will also work without this)
+    -r
+        Do not request real-time scheduling (optional - will also work without
+        this)
 
-`-d alsa`  
-Use the ALSA backend
+    -d alsa
+        Use the ALSA backend
 
-`-P bluealsa`  
-Use the most recently connected BlueALSA playback device. You can also choose
-a specific device with `-P bluealsa:XX:XX:XX:XX:XX:XX`
+    -P bluealsa
+        Use the most recently connected BlueALSA playback device. You can also
+        choose a specific device with `-P bluealsa:XX:XX:XX:XX:XX:XX`
 
-`-n 3`  
-Use an ALSA buffer of 3 periods. A smaller buffer is sure to produce underruns.
+    -n 3
+        Use an ALSA buffer of 3 periods. A smaller buffer is sure to produce
+        underruns.
 
-`-S`  
-Use S16_LE sample format
+    -o 2
+        Create 2 output channels
+    -S
+        Use S16_LE sample format
 
-`-o 2`  
-Create 2 output channels
 
 Clients can then send to the BlueALSA device with
 ```shell
@@ -120,16 +138,18 @@ pcm.bt-headphones {
 ctl.bt-headphones {
 	type bluealsa
 }
-
 ```
-**Remember here the limit of 29 characters for the PCM name when using
-`alsa_out`**
+> _*Remember here the limit of 29 characters for the PCM name when using
+`alsa_out`*_
+
+With ALSA `plug` removed, we no longer need to force a sample format, so the
+`-L` or `-S` argument is no longer needed.
 
 Then we can use this with JACK as:
 ```shell
-alsa_out -j bt-headphones -d bt-headphones -c 2 -p 4096 -n 3
+zita-j2a -j bt-headphones -d bt-headphones -p 4096 -n 3 -c 2
 ```
 or
 ```shell
-jackd -r -d alsa -P bt-headphones -n 3 -S -o 2
+jackd -r -d alsa -P bt-headphones -n 3 -o 2
 ```
