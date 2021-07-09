@@ -88,10 +88,10 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` development headers and libraries
 
 + `--enable-aptx`\
-   enable apt-X encoding support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
+   enable apt-X support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--enable-aptx-hd`\
-   enable apt-X HD encoding support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
+   enable apt-X HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--with-libopenaptx`\
    use libopenaptx for apt-X (HD); adding this option is recommended if one wants to use apt-X codecs - requires `libopenaptx` development headers and libraries
