@@ -8,7 +8,7 @@ Firstly make sure that all essential build tools are installed. These are:\
 `git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.
 
 Also required are the third-party libraries on which bluealsa depends. The essential ones required by the bluealsa core functions are:\
-`libasound, libbluetooth, libglib2.0, libsbc`
+`libasound, libbluetooth, libbsd, libglib2.0, libsbc`
 
 If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
 `libdbus`
@@ -21,21 +21,21 @@ Here are some example install instructions for a few linux distributions; in eac
 
 ```sh
 sudo apt-get install git automake build-essential libtool pkg-config python-docutils
-sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
+sudo apt-get install libasound2-dev libbluetooth-dev libbsd-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 ```
 
 ### Fedora
 
 ```sh
 sudo dnf install git automake libtool pkgconfig gcc python-docutils
-sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
+sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel libbsd-devel sbc-devel
 ```
 
 ### Arch
 
 ```sh
 sudo pacman -S git base-devel python-docutils
-sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
+sudo pacman -S alsa-lib bluez-libs dbus glib2 libbsd sbc
 ```
 
 ## 2. Obtain The Latest Source Code and Prepare For Build
@@ -55,7 +55,7 @@ autoreconf --install --force
 
 The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated. 
 
-Create a new directory in which to perfom the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
+Create a new directory in which to perform the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
 ```sh
 mkdir build
@@ -95,6 +95,9 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
 
 + `--with-libopenaptx`\
    use libopenaptx for apt-X (HD); adding this option is recommended if one wants to use apt-X codecs - requires `libopenaptx` development headers and libraries
+
++ `--enable-faststream`\
+   enable FastStream support - no additional libraries required
 
 + `--enable-ldac`\
    enable LDAC support - requires `ldacBT` development headers and libraries
@@ -149,7 +152,7 @@ A number of utility applications are included in the bluealsa sources. These opt
    enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries.
 
 + `--enable-hcitop`\
-   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries.
+   enable building of hcitop tool - requires `ncurses` development headers and libraries.
 
 ### Documentation options
 
