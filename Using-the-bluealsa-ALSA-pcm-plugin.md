@@ -193,14 +193,10 @@ defaults.bluealsa.service "org.bluealsa"
 # ALSA Name Hints
 
 Applications that follow ALSA guidelines will obtain the list of defined PCMs
-by using the alsa-lib "namehints" API. To make make bluealsa PCMs visible via
-that API it is necessary to add a "hint" section to your configuration entry.
-
-> *Note that the predefined `pcm.bluealsa` will not be found using this API
-(that is a limitation of alsa-lib) so this section applies only to your own
-PCM definitions.*
-
-So, for example, for the above bt-headphones example add the hint as follows:
+by using the alsa-lib "namehints" API. To make bluealsa PCMs visible via
+that API it is necessary to add a "hint" section to the ALSA configuration.
+If you have defined a new PCM, then the hint goes into the PCM configuration
+entry as follows:
 
 ```
 pcm.bt-headphones {
@@ -214,6 +210,13 @@ pcm.bt-headphones {
 		show on
 		description "My Bluetooth headphones"
 	}
+}
+```
+If you are using the pre-defined bluealsa PCM, then you will need to create
+a "namehint" entry in your ~/.asoundrc file like this:
+```
+namehint.pcm {
+	mybluealsadevice "bluealsa:DEV=00:11:22:33:44:55,PROFILE=a2dp|DESCMy Bluetooth headphones"
 }
 ```
 
@@ -251,6 +254,19 @@ pcm.bt-headphones {
 	}
 }
 ```
+or
+```
+namehint.pcm {
+	mybluealsadevice "bluealsa:DEV=00:11:22:33:44:55,PROFILE=a2dp|DESCMy Bluetooth headphones|IOIDOutput"
+}
+```
 
 Now the `aplay -L` output will be exactly the same as before, but `arecord -L`
 will not include bt-headphones in its output.
+
+When using the `namehint.pcm` method, the key (`mybluealsadevice` in the above
+example) must be unique but otherwise is not used. The first part of the value
+string, up to the pipe `|` symbol, is the string that is to be passed to ALSA
+applications to identify the PCM (eg with `aplay -D ...`). The next section,
+after the tag `|DESC`, is the description that will be presented to the user.
+The optional `|IOID` section is as described above.
