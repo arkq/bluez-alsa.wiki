@@ -21,21 +21,21 @@ Here are some example install instructions for a few linux distributions; in eac
 
 ```sh
 sudo apt-get install git automake build-essential libtool pkg-config python-docutils
-sudo apt-get install libasound2-dev libbluetooth-dev libbsd-dev libdbus-1-dev libglib2.0-dev libsbc-dev
+sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 ```
 
 ### Fedora
 
 ```sh
 sudo dnf install git automake libtool pkgconfig gcc python-docutils
-sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel libbsd-devel sbc-devel
+sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 ```
 
 ### Arch
 
 ```sh
 sudo pacman -S git base-devel python-docutils
-sudo pacman -S alsa-lib bluez-libs dbus glib2 libbsd sbc
+sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 ```
 
 ## 2. Obtain The Latest Source Code and Prepare For Build
@@ -152,7 +152,7 @@ A number of utility applications are included in the bluealsa sources. These opt
    enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries.
 
 + `--enable-hcitop`\
-   enable building of hcitop tool - requires `ncurses` development headers and libraries.
+   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries.
 
 ### Documentation options
 
