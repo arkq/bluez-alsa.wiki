@@ -88,7 +88,7 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` development headers and libraries
 
 + `--enable-aptx`\
-   enable apt-X support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
+   enable apt-X support - BlueALSA supports two alternative aptX libraries: `openaptx` by @Arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` by @Arkq unless `--with-libopenaptx` is used.
 
 + `--enable-aptx-hd`\
    enable apt-X HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
@@ -204,7 +204,7 @@ In order to compile additional codecs and utils, one must install additional dep
 | fdk-aac | libfdk-aac-dev (*)| fdk-aac-devel | libfdk-aac |
 | lcov | lcov | lcov | lcov |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
-| libopenaptx | libopenaptx-dev | libopenaptx-devel | libopenaptx |
+| libopenaptx (**) | libopenaptx-dev | libopenaptx-devel | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
@@ -212,6 +212,8 @@ In order to compile additional codecs and utils, one must install additional dep
 | readline | libreadline-dev | readline-devel | readline |
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
+
+(**) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include thsi library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx) 
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
