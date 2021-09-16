@@ -163,3 +163,15 @@ For example:
 OPTIONS="--profile-sco --pcm=plughw:1,0"
 BT_ADDR="01:02:03:04:05:06 A1:A2:A3:A4:A5:A6"
 ```
+
+# Debugging and Troubleshooting
+
+When BlueALSA is built with the option `--enable-debug` the `bluealsa` daemon and `bluealsa-aplay` application both produce large amounts of debug output. This output is sent to `stderr`, which by default systemd redirects to its journal file. This makes such builds less suitable for use with `systemd`, especially on embedded and other small systems with limited file space.
+
+If you need to run debug builds from systemd for any reason, then the logs will be visible using the systemd `journalctl` utility. For example:
+
+```
+sudo journalctl -xeu bluealsa.service
+
+sudo journalctl -xeu bluealsa-aplay.service
+```
