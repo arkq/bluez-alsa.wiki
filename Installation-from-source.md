@@ -184,9 +184,15 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 
 + `--with-alsaconfdir=dir`\
    path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default. 
-`
+
 + `--with-bash-completion[=DIR]`\
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the bash-completion package to be installed on the runtime host.
+
++ `--enable-systemd`\
+   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`.
+
++ `--with-systemdsystemunitdir=DIR`
+   path to systemd unit files.
 
 ### Environment Settings
 
