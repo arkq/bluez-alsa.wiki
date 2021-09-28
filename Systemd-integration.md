@@ -1,3 +1,7 @@
+> The examples in this article use the Debian systemd unit file style. The current BlueALSA sources (not yet in any releases) now
+include installable unit files that use the Redhat unit file style, as recommended by the `systemd` developers. This article will be updated
+to explain the use of the new included unit files in due course.  
+
 # Using bluealsa with systemd
 
 Systemd (https://www.freedesktop.org/wiki/Software/systemd/) is now the most common system and service manager on mainstream linux distributions. This article describes a method to manage bluealsa with systemd.
