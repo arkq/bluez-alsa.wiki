@@ -1,3 +1,8 @@
+> This article documents the use of the BlueALSA PCM plugin for BlueALSA release
+3.1.0 and earlier. The current development sources (not yet released) have
+additional features for the plugin, and also include documentation as a
+manual page (https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst).
+
 # Introduction
 
 The BlueALSA ALSA PCM plugin communicates directly with the `bluealsa` service.
