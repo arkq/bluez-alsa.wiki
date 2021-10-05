@@ -171,7 +171,7 @@ If the sound level from the microphone is too low, steadily increase the "Captur
 
 In order to capture audio from a local microphone and transfer it to a bluetooth device, it is possible to pipe from `arecord` into `aplay`. In their default configurations this will lead to very high latency because of the way they configure their buffers and because of the time taken to establish a bluetooth SCO connection.
 
-To avoid this latency you can set more appropriate period and buffer sizes from the command line; and you should delay the start of `arecord` slightly to permit aplay to complete the SCO setup before capturing begins. You should always explictly specify the audio format too. For example the following command can achieve latency of less than 100ms:
+To avoid this latency you can set more appropriate period and buffer sizes from the command line; and you should delay the start of `arecord` slightly to permit `aplay` to complete the SCO setup before capturing begins. You should always explictly specify the audio format too. For example the following command can achieve latency of less than 100ms:
 
 ```shell
 { sleep 1; arecord -D plughw:0,0 -t raw -r 8000 -f s16_le -c 1 --period-time=10000 --buffer-time=30000; } | aplay -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000
@@ -189,7 +189,7 @@ alsaloop -C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c
 ```
 To perform full duplex audio between local device and BlueALSA:
 ```
-alsaloop -g /dev/stdin <<-EOF
+alsaloop -g /dev/stdin <<EOF
 -C bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -P plughw:0,0 -r 8000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 1
 -C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 2
 EOF
