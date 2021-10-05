@@ -116,9 +116,9 @@ user@host:~ bluealsa-rfcomm /org/bluealsa/hci0/dev_01_23_45_67_89_AB
 
 Alternatively, we can store the sequences as shell scripts; the following example scripts can be used as:
 ```shell
-user@host:~ hfp-start 01:23:45:67:89:AB
+user@host:~ hfp-ag-start 01:23:45:67:89:AB
 user@host:~ aplay -D bluealsa:01:23:45:67:89:AB,sco audio.wav
-user@host:~ hfp-stop 01:23:45:67:89:AB
+user@host:~ hfp-ag-stop 01:23:45:67:89:AB
 ```
 
 `/usr/local/bin/hfp-ag-start`
