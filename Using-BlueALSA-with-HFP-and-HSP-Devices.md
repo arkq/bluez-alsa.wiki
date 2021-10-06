@@ -18,6 +18,8 @@ BlueALSA does not implement any telephony functions, so it supports only a subse
 
 2. `bluealsa-aplay` is *not* duplex. It captures from bluetooth and plays back to a local speaker. Some other application is required to capture from local microphone and play back to bluetooth. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below.
 
+3. Not all bluetooth adapters are capable of supporting SCO data links with Linux. Some work fine, some allow outgoing (playback) streams only, others do not work at all. There does not appear to be any on-line database of known working modules, and no certain pattern to which brands or types will work. BlueALSA implements a workaround that enables SCO in most Broadcom modules, but there is no known equivalent for other brands. See [The SCO Routing Issue](#The-SCO-Routing-Issue) below.
+
 ## HSP
 
 ### HSP-HS Role
@@ -150,20 +152,45 @@ bluealsa-rfcomm "/org/bluealsa/hci0/dev_$device" <<EOF
 EOF
 ```
 
+# The SCO Routing Issue
+
+The bluetooth module used by an adapter generally has a number of physical interfaces. The HCI (host-controller interface) is implemented on a serial interface (typically USB or UART, but other types can also be used), other common hardware interfaces include PCM, i2c, etc. The Bluetooth Core Specification allows manufacturers to route SCO traffic through any interface, so they do not have to use the HCI for this. 
+
+Bluez (and the Linux kernel bluetooth subsystem) can only communicate with a bluetooth module through the HCI. So for BlueALSA (and other Bluez based services) to handle SCO profiles the SCO data *must* be transferred over the HCI. Therefore BlueALSA cannot support HFP or HSP with adapters that use some other interface for SCO.
+
+Broadcom adapters allow the routing of SCO packets to be selected by a custom vendor HCI command. By default they route SCO to a PCM interface, but an application can use that custom command to change the routing to the HCI. BlueALSA sends this command when used with a Broadcom module, so HFP/HSP hopefully be available with adapters based on these modules.
+
+Other brands may implement similar custom commands, but none at present has been made public so it is not possible for BlueALSA to support them.
+
+Many adapters *do* pass SCO data over the HCI, so you would need to test yours to know if is affected by this issue. One way to test is to use the `hciconfig` utility included by many distributions. To do this, first run `hciconfig` and make a note of the RX and TX packets for sco:
+
+```shell
+user@host:~ hciconfig
+hci0:	Type: Primary  Bus: USB
+	BD Address: FE:DC:BA:09:87:65  ACL MTU: 1021:8  SCO MTU: 64:1
+	UP RUNNING PSCAN ISCAN 
+	RX bytes:2305 acl:0 sco:0 events:228 errors:0
+	TX bytes:37729 acl:0 sco:0 commands:227 errors:0
+```
+
+Now connect a bluetooth device that supports HFP or HSP and play a short audio:
+```shell
+user@host:~ aplay -D bluealsa:01:23:45:67:89:AB,sco /usr/share/sounds/alsa/Front_Centre.wav
+```
+
+If the device plays the audio, then you know that outgoing SCO is working. Because SCO is a duplex link, there will also be SCO data received over the HCI, even if no application is capturing it (in that case the packets are discarded by the kernel driver). So now we run `hciconfig` again:
+```shell
+user@host:~ hciconfig
+hci0:	Type: Primary  Bus: USB
+	BD Address: FE:DC:BA:09:87:65  ACL MTU: 1021:8  SCO MTU: 64:1
+	UP RUNNING PSCAN ISCAN 
+	RX bytes:38449 acl:158 sco:601 events:356 errors:0
+	TX bytes:67745 acl:139 sco:500 commands:259 errors:0
+```
+If the **RX** bytes still reports `sco:0` then this adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In this case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. 
+
+
 # Appendix
-
-## Hints on local microphone setup
-
-Setting local microphone control levels with alsamixer or amixer is critical to avoid high noise levels and clipping. Unfortunately there does not appear to be any general, reliable, guidance on this. Here are some simple tips to get you started - they assume you are using the *internal* microphone on card 0 ("Internal Mic" on "hw:0"); you will need to adjust those names for other devices.
-
-* make sure "Capture" is enabled on your card:
-  `amixer -D hw:0 sset Capture cap`
-* set the "Capture" control to 0 dB
-  `amixer -D hw:0 sset Capture 0dB`
-* set the relevant "Mic Boost" to zero:
-  `amixer -D hw:0 sset "Internal Mic Boost" 0`
-
-If the sound level from the microphone is too low, steadily increase the "Capture" control level until the "hiss" becomes noticable. If the sound level is still too low, increase the microphone boost level, one step at a time, again stopping before the sound becomes distorted or the "hiss" becomes too loud.
 
 ## Using ALSA utilities for audio transfer
 
@@ -194,3 +221,16 @@ alsaloop -g /dev/stdin <<EOF
 -C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 2
 EOF
 ```
+
+## Hints on local microphone setup
+
+Setting local microphone control levels with alsamixer or amixer is critical to avoid high noise levels and clipping. Unfortunately there does not appear to be any general, reliable, guidance on this. Here are some simple tips to get you started - they assume you are using the *internal* microphone on card 0 ("Internal Mic" on "hw:0"); you will need to adjust those names for other devices.
+
+* make sure "Capture" is enabled on your card:
+  `amixer -D hw:0 sset Capture cap`
+* set the "Capture" control to 0 dB
+  `amixer -D hw:0 sset Capture 0dB`
+* set the relevant "Mic Boost" to zero:
+  `amixer -D hw:0 sset "Internal Mic Boost" 0`
+
+If the sound level from the microphone is too low, steadily increase the "Capture" control level until the "hiss" becomes noticable. If the sound level is still too low, increase the microphone boost level, one step at a time, again stopping before the sound becomes distorted or the "hiss" becomes too loud.
