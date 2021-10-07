@@ -18,7 +18,7 @@ BlueALSA does not implement any telephony functions, so it supports only a subse
 
 2. `bluealsa-aplay` is *not* duplex. It captures from bluetooth and plays back to a local speaker. Some other application is required to capture from local microphone and play back to bluetooth. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below.
 
-3. Not all bluetooth adapters are capable of supporting SCO data links with Linux. Some work fine, some allow outgoing (playback) streams only, others do not work at all. There does not appear to be any on-line database of known working modules, and no certain pattern to which brands or types will work. BlueALSA implements a workaround that enables SCO in most Broadcom modules, but there is no known equivalent for other brands. See [The SCO Routing Issue](#The-SCO-Routing-Issue) below.
+3. Not all bluetooth adapters are capable of supporting SCO data links with Linux. Most work fine, some allow outgoing (playback) streams only, others do not work at all. There does not appear to be any on-line database of known working modules, and no certain pattern to which brands or types will work. BlueALSA implements a workaround that enables SCO in most Broadcom modules, but there is no known equivalent for other brands. See [The SCO Routing Issue](#The-SCO-Routing-Issue) below.
 
 ## HSP
 
@@ -154,15 +154,15 @@ EOF
 
 # The SCO Routing Issue
 
-The bluetooth module used by an adapter generally has a number of physical interfaces. The HCI (host-controller interface) is implemented on a serial interface (typically USB or UART, but other types can also be used), other common hardware interfaces include PCM, i2c, etc. The Bluetooth Core Specification allows manufacturers to route SCO traffic through any interface, so they do not have to use the HCI for this. 
+The bluetooth module used by an adapter generally has a number of physical interfaces. The HCI (host-controller interface) is a virtual interface implemented on a physical serial interface (typically USB or UART, but other types can also be used), other common hardware interfaces include PCM, i2c, etc. The Bluetooth Core Specification allows manufacturers to route SCO traffic through any interface, so they do not have to use the HCI for this. 
 
 Bluez (and the Linux kernel bluetooth subsystem) can only communicate with a bluetooth module through the HCI. So for BlueALSA (and other Bluez based services) to handle SCO profiles the SCO data *must* be transferred over the HCI. Therefore BlueALSA cannot support HFP or HSP with adapters that use some other interface for SCO.
 
 Broadcom adapters allow the routing of SCO packets to be selected by a custom vendor HCI command. By default they route SCO to a PCM interface, but an application can use that custom command to change the routing to the HCI. BlueALSA sends this command when used with a Broadcom module, so HFP/HSP hopefully be available with adapters based on these modules.
 
-Other brands may implement similar custom commands, but none at present has been made public so it is not possible for BlueALSA to support them.
+Other brands may implement similar custom commands, but none at present has been made public so it is not possible for BlueALSA to support them unless they already default to using the HCI for SCO.
 
-Many adapters *do* pass SCO data over the HCI, so you would need to test yours to know if is affected by this issue. One way to test is to use the `hciconfig` utility included by many distributions. To do this, first run `hciconfig` and make a note of the RX and TX packets for sco:
+Most adapters *do* pass SCO data over the HCI, so you would need to test yours to know if is affected by this issue. One way to test is to use the `hciconfig` utility included by many distributions. To do this, first run `hciconfig` and make a note of the RX and TX packets for sco:
 
 ```shell
 user@host:~ hciconfig
@@ -187,7 +187,7 @@ hci0:	Type: Primary  Bus: USB
 	RX bytes:38449 acl:158 sco:601 events:356 errors:0
 	TX bytes:67745 acl:139 sco:500 commands:259 errors:0
 ```
-If the **RX** bytes still reports `sco:0` then this adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In this case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. 
+In the above example, the RX sco: packet count is **sco:601**, so we know that the adapter is suitable for use with SCO on Linux. If the **RX** bytes still reports `sco:0` then your adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In that case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. 
 
 
 # Appendix
