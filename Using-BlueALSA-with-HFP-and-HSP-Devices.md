@@ -3,9 +3,7 @@
 
 ## Introduction
 
-This article discusses some issues around using BlueALSA with the SCO profiles, the "Hands Free" profile (HFP) and the "Headset" profile (HSP). It covers only BlueALSA's built-in support, and does not discuss usage with oFono.
-
-> There is a distinct lack of documentation for the use of oFono with BlueALSA. It would be very helpful if any user of that set-up could contribute a wiki article here - even if its only a skeleton of notes that someone else could build on later.
+This article discusses some issues around using BlueALSA with the SCO profiles, the "Hands Free" profile (HFP) and the "Headset" profile (HSP).
 
 Both HFP and HSP are designed for use with voice audio: they have low sample rates and deliberately prioritize (relatively) low latency over audio quality. HSP is the older, and simpler, of the two; HFP adds a lot of complexity in order to fully support telephony applications.
 
@@ -33,10 +31,21 @@ BlueALSA has full support for audio connections in the HSP-AG role. A client mer
 
 ## HFP
 
+### HFP-HF Role
+
+In the HFP-HF role BlueALSA is playing the part of the hands-free unit in the HFP model, so the bluetooth devices connected are typically mobile 'phones. Most 'phones, perhaps all, require full support for the HFP specification. So although it may be (theoretically) possible to implement this using the BlueALSA D-Bus RFCOMM API, it would certainly not be trivial and is beyond the scope of this article. We recommend the use of oFono to handle the HFP-HF protocol messaging in combination with BlueALSA to handle the audio connection.
+
+Start the bluealsa service with the option `-p hfp-ofono` (you can also enable the a2dp profile options too if required). It will detect a running instance of ofono and register with it to provide audio support. When a 'phone initiates an audio connection BlueALSA will present the connection to ALSA as two PCMs, for Playback and Capture.
 
 ### HFP-AG Role
 
-When BlueALSA is in the HFP-AG role it is playing the part of the 'phone within the HFP model, so the bluetooth devices it connects to are headsets or speakers. 
+When BlueALSA is in the HFP-AG role it is playing the part of the 'phone within the HFP model, so the bluetooth devices it connects to are headsets or speakers.
+
+We recommend using BlueALSA's in-built HFP support in this role, and not to use oFono. Although oFono does register the HFP-AG profile end-points with Bluez, and will allow a 'phone to obtain a service-level conection, it fails to perform the Codec negotiation that is a required part of an audio connection setup. It is impossible for BlueALSA to perform this negotiation as it has no access to the RFCOMM connection used by oFono. So the resulting PCMs are in fact unusable.
+
+> If anyone has actually succeeded in using oFono with BlueALSA as an HFP-AG please edit this page to provide hints to others on how to do it.
+
+BlueALSA's internal HFP-AG implementation is incomplete, so soes not comply with the HFP specification, but it is sufficient to enable most HFP hands-free units and headphones to successfully transfer audio in both directions. There is no support for dialling or other call management functions though.
 
 The Bluetooth Hands-Free Profile specification mandates that compliant devices must allow audio connections to be established during a call, but it is only optional for them to allow audio connections outside of a call. This choice has given rise to varied behaviours among different hands-free devices. For the purposes of this article, we distinguish three types of Hands-Free device:
 
@@ -52,17 +61,9 @@ The Bluetooth Hands-Free Profile specification mandates that compliant devices m
 
    These devices do not permit audio connections until a call session has begun.
 
-Unfortunately the specification does not define any way for the AG to enquire whether the HF device supports out-of-call audio connections, so it is not possible for BlueALSA to determine this. So BlueALSA implements enough of the specification to be able to set up an out-of-call audio connection (i.e. it works with devices of group 1 in the above classification). For HF devices in group 2 BlueALSA will playback audio to the device speaker, but will not enable the device microphone; and for group 3 neither the microphone nor the speaker will be enabled. BlueALSA does however provide a D-Bus API to clients so that they can implement their own support for devices in groups 2 and 3. See the section [Use of RFCOMM](#Use-of-RFCOMM) below.
+Unfortunately the specification does not define any way for the AG to enquire whether the HF device supports out-of-call audio connections, so it is not possible for BlueALSA to determine this. So BlueALSA implements enough of the specification to be able to set up an out-of-call audio connection (i.e. it works with devices of group 1 in the above classification). For HF devices in group 2 BlueALSA will playback audio to the device speaker, but will not enable the device microphone; and for group 3 neither the microphone nor the speaker will be enabled. BlueALSA does however provide a D-Bus RFCOMM API to clients so that they can implement their own support for devices in groups 2 and 3.
 
-### HFP-HF Role
-
-In the HFP-HF role BlueALSA is playing the part of the hands-free unit in the HFP model, so the bluetooth devices connected are typically mobile 'phones. The HFP specification mandates the audio connection of an on-going call can be transferred from the AG to the HF, by the AG (i.e the 'phone must be able to initiate such a transfer). That transfer requires no responses from the HF, other than to accept the SCO link connection, which is implemented by BlueALSA. So in this case there is no need for any client RFCOMM interaction.
-
-
-
-### Use of RFCOMM
-
-In the HFP-AG role, BlueALSA clients must perform the call session management exchange with the HF device for those HF devices that require it. BlueALSA provides an RFCOMM API to support this, and a simple utility to give access to that API from the command-line or scripts.
+The bluez-alsa project also includes a simple utility called `bluealsa-rfcomm` to give access to that API from the command-line or scripts.
 
 The D-Bus API is documented here: https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-api.txt
 
@@ -187,7 +188,7 @@ hci0:	Type: Primary  Bus: USB
 	RX bytes:38449 acl:158 sco:601 events:356 errors:0
 	TX bytes:67745 acl:139 sco:500 commands:259 errors:0
 ```
-In the above example, the RX sco: packet count is **sco:601**, so we know that the adapter is suitable for use with SCO on Linux. If the **RX** bytes still reports `sco:0` then your adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In that case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. 
+In the above example, the RX sco: packet count is **sco:601**, so we know that the adapter is suitable for use with SCO on Linux. If the **RX** bytes still reports `sco:0` then your adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In that case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. If the **TX** sco: packet count is zero, that indicates audio is not passing from your application to BlueALSA; there must be some issue other than SCO routing.
 
 
 # Appendix
