@@ -187,8 +187,6 @@ pcm.bluealsa-aplay {
 }
 ```
 
-**Download the file [22-bluealsa-aplay.conf](files/Using-bluealsa-aplay-with-dsnoop/22-bluealsa-aplay.conf)**
-
 ### bluealsa-aplay
 
 An instance of `bluealsa-aplay` can be used to capture from multiple connected bluealsa A2DP devices and send each stream to a playback device. Similarly, a second `bluealsa-aplay` instance can do the same for bluealsa SCO capture devices. In this solution we want the playback device to be our virtual Loopback PCM. With the above ALSA configuration we can achieve this simply with:

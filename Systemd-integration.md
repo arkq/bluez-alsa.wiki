@@ -1,6 +1,6 @@
 > The examples in this article use the Debian systemd unit file style. The current BlueALSA sources (not yet in any releases) now
 include installable unit files that use the Redhat unit file style, as recommended by the `systemd` developers. This article will be updated
-to explain the use of the new included unit files in due course.  
+to explain the use of the new included unit files in due course.
 
 # Using bluealsa with systemd
 
@@ -44,8 +44,6 @@ RestrictAddressFamilies=AF_UNIX AF_BLUETOOTH
 [Install]
 WantedBy=bluetooth.target
 ```
-
-**Download the file [bluealsa.service](files/Systemd-integration/bluealsa.service)**
 
 If you wish to pass some command-line options to bluealsa when it starts, define the environment variable OPTIONS in the file:
 
@@ -115,7 +113,6 @@ Exec=/bin/false
 User=root
 SystemdService=bluealsa.service
 ```
-**Download the file [org.bluealsa.service](files/Systemd-integration/org.bluealsa.service)**
 
 #### Notes:
 1. This method is only really suitable for use with applications that are not themselves managed by systemd. In all other cases it is preferable to use systemd dependencies to achieve the same result. 
@@ -152,8 +149,6 @@ RestrictAddressFamilies=AF_UNIX
 [Install]
 WantedBy=bluetooth.target
 ```
-
-**Download the file [bluealsa-aplay.service](files/Systemd-integration/bluealsa-aplay.service)**
 
 If you wish to pass some command-line options to bluealsa-aplay when it starts, create the file:
 

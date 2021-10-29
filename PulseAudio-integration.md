@@ -130,7 +130,6 @@ pcm.bluealsa_raw {
 	service $SRV
 }
 ```
-**Download the file [21-bluealsa-raw.conf](files/shared/21-bluealsa-raw.conf)**
 
 ### 2. Create sink and / or source objects
 
@@ -200,7 +199,6 @@ Restart=on-failure
 [Install]
 WantedBy=pulseaudio.service
 ```
-**Download the file [bluepulse.service](files/PulseAudio-integration/bluepulse.service)**
 
 Each user that wishes to use this service can then enable it to start at login with:
 ```
