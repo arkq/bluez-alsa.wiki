@@ -1,4 +1,4 @@
-## Welcome to the bluez-alsa wiki!
+## Welcome to the bluez-alsa project wiki!
 
 ### Building and Installing BlueALSA
 
@@ -11,7 +11,7 @@
 * [JACK integration](./Using-BlueALSA-with-the-JACK-Audio-Connection-Kit)
 * [PulseAudio integration](./PulseAudio-integration) ( *experimental* )
 
-### Using bluealsa
+### Using BlueALSA
 
 * Manual pages for
 	- [bluealsa](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst)
