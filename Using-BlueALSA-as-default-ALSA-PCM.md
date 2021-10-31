@@ -237,7 +237,7 @@ rm $FIFO_PATH
 trap "kill %1; exec {FIFO_FD}>&-; ln -sf /dev/null ~/.asoundrc-default; exit 0" INT TERM
 
 # start bluealsa-cli monitor in background
-stdbuf --output=L bluealsa-cli --quiet monitor >&$FIFO_FD &
+bluealsa-cli --quiet monitor >&$FIFO_FD &
 
 until false; do
 	if [[ $(bluealsa-cli --quiet list-pcms | grep -Ec '/a2dp(src|sink)/sink$') -gt 0 ]] ; then
