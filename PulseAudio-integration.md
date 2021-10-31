@@ -1,18 +1,16 @@
-# Using Bluealsa and PulseAudio Together
+# Using BlueALSA and PulseAudio Together
 
 PulseAudio (https://www.freedesktop.org/wiki/Software/PulseAudio/) is the de-facto Linux standard audio server, particularly for desktop installations. Many linux distributions' desktops require PulseAudio in order to provide full functionality.
 
-PulseAudio has its own bluetooth audio implementation which is sufficient in many common usage scenarios. If you _**need**_ to use PulseAudio for any reason then it is recommended to at least try its internal bluetooth audio implementation before attempting this integration. Conversely, if you do not need PulseAudio, then it is recommended to use Bluealsa for bluetooth audio and not to run PulseAudio at all.
+PulseAudio has its own bluetooth audio implementation which is sufficient in many common usage scenarios. If you _**need**_ to use PulseAudio for any reason then it is recommended to at least try its internal bluetooth audio implementation before attempting this integration. Conversely, if you do not need PulseAudio, then it is recommended to use BlueALSA for bluetooth audio and not to run PulseAudio at all.
 
-PulseAudio does not support the range of bluetooth codecs and other features that are offered by Bluealsa; therefore it is sometimes desirable to have installed both Bluealsa (for all bluetooth audio capabilities) and PulseAudio (for desktop integration, audio stream routing, etc, etc). This wiki article describes one method of using the two services in an integrated way. This approach should be considered as "experimental" and as such suffers many compromises and limitations.
+Of course, there  may be occasions when you find it necessary to run both services.This wiki article describes one method of using the two services in an integrated way. **This approach should be considered as "experimental" and as such suffers many compromises and limitations**.
 
-Using these two services in the chain of audio processing results in a high latency. Not so high that it is an issue for music player applications, but high enough that video applications will find it difficult to synchronize sound to video. Therefore this is not a universal solution, but may be useful in some circumstances.
+Bluez allows only one service to register as provider of a bluetooth profile, so it is necessary to disable the PulseAudio bluetooth modules in order to use Pulseaudio in combination with BlueALSA.
 
-Bluez allows only one service to register as provider of a bluetooth profile, so it is necessary to disable the PulseAudio bluetooth modules in order to use Pulseaudio in combination with Bluealsa.
+## Preparing PulseAudio for use with BlueALSA
 
-## Preparing PulseAudio for use with Bluealsa
-
-### Disable bluetooth modules
+### Disable PulseAudio bluetooth modules
 
 There are three ways to disable the PulseAudio bluetooth modules.
 
@@ -25,7 +23,7 @@ There are three ways to disable the PulseAudio bluetooth modules.
 
 2. Remove the modules from the PulseAudio configuration
 
-   If the modules cannot be uninstalled, then they can still be disabled in the PulseAudio global configuration. This is achieved by editing the file **/etc/pulse/default.pa** to comment out the bluetooth module entries as shown here:
+   If the modules cannot be uninstalled, then they can still be disabled in the PulseAudio configuration. This is achieved by editing the file **/etc/pulse/default.pa** to comment out the bluetooth module entries as shown here:
    ```
    ### Automatically load driver modules for Bluetooth hardware
    #.ifexists module-bluetooth-policy.so
@@ -50,43 +48,35 @@ There are three ways to disable the PulseAudio bluetooth modules.
    ```
    Note that these commands will have to be re-run each time PulseAudio is restarted.
 
-### Configure PulseAudio to suspend on idle
+### Remove PulseAudio ALSA default config
 
-_This step is only necessary if you wish to use a device that offers both A2DP and HFP/HSP sinks (or both A2DP and HFP/HSP sources)._
-
-Unless configured otherwise, PulseAudio will immediately open and hold each bluealsa PCM device that is loaded. This can cause problems for devices that support both A2DP and SCO PCMs. The only way to keep a PCM loaded but not open is to "suspend" it. However, most PulseAudio GUI tools (including `pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and sources. The workaround for this is to enable the "suspend-on-idle" feature, with a sufficiently low timeout. Some linux distributions enable this feature, others do not. To check if your PulseAudio instance has this module loaded, type:
+PulseAudio installs itself as the default ALSA PCM device. To achieve this it
+uses a "hook" function that can interfere with the user's own PCM definitions. As
+many BlueALSA configurations depend on specific entries in the ALSA configuration
+it is recommended to remove the "hook" function. This can be done by deleting the
+symbolic link:
 ```
-pactl list modules
+/etc/alsa/conf.d/99-pulse.conf
 ```
-and look for the module-suspend-on-idle entry:
-```
-Module #20
-	Name: module-suspend-on-idle
-	Argument: timeout=5
-	Usage counter: n/a
-	Properties:
-		module.author = "Lennart Poettering"
-		module.description = "When a sink/source is idle for too long, suspend it"
-		module.version = "11.1"
-```
-The Module number, and other parameter values, may differ.
 
-If the module is loaded, check the "Argument:" parameter. We need a low timeout value because there will be silence of that amount of time when switching from A2DP to SCO. If the Argument is blank, the default timeout is 5 seconds.
+## Adding BlueALSA Devices as PulseAudio Sinks / Sources
 
-If the module is not loaded or the timeout needs to be changed, we must edit the file **/etc/pulse/default.pa**. Add an entry (or edit an existing entry) as:
-```
-### Automatically suspend sinks/sources that become idle for too long
-load-module module-suspend-on-idle timeout=2
-```
-_**Important Note:**_
+With the above changes, it is possible to run the BlueALSA service at the same
+time as PulseAudio. Applications will have to connect to ALSA directly using the
+ALSA API to use bluetooth devices; PulseAudio will not see them. So applications
+that are configured to use the PulseAudio API (including most desktop volume
+control panels) will unable to use bluetooth audio.
+That may be good enough for many systems, so this section is optional and only
+relevant if you need to use BlueALSA devices via the PulseAudio API (for
+example with Firefox on Ubuntu).
 
-`pavucontrol` _**appears to disable this auto suspend feature, even though the module is loaded. This means that it is impossible to switch a stream from A2DP to SCO if pavucontrol is used. The only workaround appears to be not to use**_ `pavucontrol`
+To present BlueALSA PCMs via the PulseAudio API it is necessary to do a little
+more preparation of the configration, add then to load the relevant modules into
+PulseAudio manually. The following 3 steps describe this procedure.
 
-## Adding Bluealsa Devices as PulseAudio Sinks / Sources
+### 1. Define ALSA PCM for BlueALSA with no conversions
 
-### 1. Define alsa pcm for bluealsa with no conversions
-
-It is recommended to allow PulseAudio to perform any necessary audio format conversions internally, and not to use the alsa-lib "plug" or other alsa plugins. This is especially important if you have libasound version 1.1.2 or 1.1.3 which will otherwise cause the PulseAudio daemon to deadlock. A simple way to achieve this is to create a file **21-bluealsa-raw.conf** in the appropriate alsa config directory
+It is recommended to allow PulseAudio to perform any necessary audio format conversions internally, and not to use the alsa-lib "plug" or other alsa plugins. This is especially important if you have libasound version 1.1.2 or 1.1.3 which will otherwise cause the PulseAudio daemon to deadlock. A simple way to achieve this is to create a file **21-bluealsa-raw.conf** in the appropriate ALSA config directory
 
 - **/usr/share/alsa/alsa.conf.d/21-bluealsa-raw.conf** ( alsa-lib version <= 1.1.6 )
 - **/etc/alsa/conf.d/21-bluealsa-raw.conf** ( alsa-lib version >= 1.1.7 )
@@ -131,7 +121,44 @@ pcm.bluealsa_raw {
 }
 ```
 
-### 2. Create sink and / or source objects
+### 2. Configure PulseAudio to suspend on idle
+
+_This step is only necessary if you wish to use a device that offers both A2DP and HFP/HSP sinks (or both A2DP and HFP/HSP sources)._
+
+Unless configured otherwise, PulseAudio will immediately open and hold each BlueALSA PCM device that is loaded. This can cause problems for devices that support both A2DP and SCO PCMs. The only way to keep a PCM loaded but not open is to "suspend" it. However, most PulseAudio GUI tools (including `pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and sources. The workaround for this is to enable the "suspend-on-idle" feature, with a sufficiently low timeout. Some linux distributions enable this feature, others do not. To check if your PulseAudio instance has this module loaded, type:
+```
+pactl list modules
+```
+and look for the module-suspend-on-idle entry:
+```
+Module #20
+	Name: module-suspend-on-idle
+	Argument: timeout=5
+	Usage counter: n/a
+	Properties:
+		module.author = "Lennart Poettering"
+		module.description = "When a sink/source is idle for too long, suspend it"
+		module.version = "11.1"
+```
+The Module number, and other parameter values, may differ.
+
+If the module is loaded, check the "Argument:" parameter. We need a low timeout value because there will be silence of that amount of time when switching from A2DP to SCO. If the Argument is blank, the default timeout is 5 seconds.
+
+If the module is not loaded or the timeout needs to be changed, we must edit the file **/etc/pulse/default.pa**. Add an entry (or edit an existing entry) as:
+```
+### Automatically suspend sinks/sources that become idle for too long
+load-module module-suspend-on-idle timeout=2
+```
+_**Important Note:**_
+
+`pavucontrol` by default shows volume meters for each device, and these prevent
+the devices from being suspended while `pavucontrol` is running. To disable the
+volume meters, and thus enable the auto suspend feature when `pavucontrol` is
+running, go to the **Configuration** tab and uncheck the "Show volume meters"
+checkbox in the bottom left-hand corner.
+
+
+### 3. Create sink and / or source objects
 
 Each bluetooth device that you wish to use with PulseAudio needs to be added individually as a sink, source, or both as appropriate. If you wish to use both A2DP and SCO profiles for a single device, then they too will need to be added individually.
 
@@ -161,19 +188,223 @@ The procedure for a capture (source) device is the same, except to use 'source' 
 MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' fragments='1' fragment_size='960' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=phone-bluetooth")
 ```
 
-## Automating The Addition Of Bluealsa Devices to PulseAudio
+## Automating The Addition Of BlueALSA Devices to PulseAudio
+
+It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from BlueALSA and invokes the above `pactl` commands in response. The following example script demonstrates how that might be done.
+
+> The script requires a version of the `bluealsa-cli` utility that is is the current bluez-alsa project sources, but not yet in any releases, so it is necessary to build BlueALSA from source to use this script. Be sure to add the option `--enable-cli` to build the `bluealsa-cli` utility.
 
 ### 1. Create D-Bus service
 
-It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from bluealsa and invokes the above commands in response.
+```
+#!/bin/bash
 
-As a simple example to demonstrate how that might be done, we provide a bash script for download:
+# revision 0.5
 
-**[bluepulse.bash](files/PulseAudio-integration/bluepulse.bash)**
+declare -A include_type
+
+# select which device types to load into pulseaudio
+# outputs (speakers, headphones) are "sinks"
+# inputs (microphones) are "sources"
+# either comment out lines with unwanted types, or set value to "no"
+include_type[a2dp_sink]=yes
+include_type[a2dp_source]=yes
+include_type[sco_sink]=yes
+include_type[sco_source]=yes
+
+# experiment with these values if you experience underruns/overruns
+FRAGMENTS=1
+FRAGMENT_MSEC=5
+
+# change this if you wish to use a different icon
+ICON_NAME="bluetooth"
+
+declare -A pa_format
+pa_format[U8]=u8
+pa_format[S16_LE]=s16le
+pa_format[S24_LE]=s24le
+pa_format[S32_LE]=s32le
+
+declare -A sample_size
+sample_size[U8]=1
+sample_size[S16_LE]=2
+sample_size[S24_LE]=3
+sample_size[S32_LE]=4
+
+declare -A new_pcm
+monitor_stop=0
+
+# an array to store pulseaudio module ids so they can be removed later
+declare -A modules
+
+# print device alias from Bluez to stdout
+# $1 device dbus object path
+get_alias() {
+	local alias=$(dbus-send --print-reply=literal --system --dest=org.bluez "$1" \
+	    org.freedesktop.DBus.Properties.Get \
+		string:"org.bluez.Device1" string:"Alias")
+	printf "%s" "${alias#   variant       }"
+}
+
+# add a pcm to PulseAudio
+pcm_added() {
+	local profile=a2dp
+	[[ "${new_pcm[profile]}" = HFP || "${new_pcm[profile]}" = HSP ]] && profile=sco
+	local mode="${new_pcm[mode]}"
+	[[ ${include_type[${profile}_${mode}]} = yes ]] || return
+
+	local alias=$(get_alias "${new_pcm[device]}")
+	[[ -n "$alias" ]] || return
+
+	local addr="${new_pcm[addr]}"
+	local device="bluealsa_raw:DEV=$addr,PROFILE=$profile"
+	local name=bluealsa.$mode.${addr//:/_}.$profile
+	local description="Bluetooth:\ ${alias// /\\ }\ ($profile)"
+	local format=${pa_format[${new_pcm[format]}]}
+	local sample_size=${sample_size[${new_pcm[format]}]}
+	[[ -n "$format" ]] || return
+	local channels="${new_pcm[channels]}"
+	local rate="${new_pcm[rate]}"
+	[[ "$rate" -eq 0 ]] && rate=8000
+	local fragment_size=$(( $FRAGMENT_MSEC * $sample_size * $channels * $rate / 1000 ))
+
+	local module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "fragments='$FRAGMENTS'" "fragment_size='$fragment_size'" "fixed_latency_range='true'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name=$ICON_NAME")
+
+	[[ -n "$module_id" ]] && modules[${new_pcm[id]}]=$module_id
+}
+
+# remove a device from PulseAudio
+pcm_removed() {
+	local module_id=${modules["$1"]}
+	if [[ -n "$module_id" ]] ; then
+		pactl unload-module $module_id 2>/dev/null
+		unset modules["$1"]
+	fi
+}
+
+# remove all PCMs if bluealsa service terminates
+service_stopped() {
+	local name
+    for name in "${!modules[@]}" ; do
+            pactl unload-module ${modules[$name]} 2>/dev/null
+            unset modules[$name]
+    done
+}
+
+# store a pcm property into the global new_pcm array
+# $1 the property as printed by bluealsa-cli
+set_property() {
+	local temp
+	case "$1" in
+		Device*)
+			new_pcm[device]="${1#Device: }"
+			;;
+		Sequence*)
+			new_pcm[sequence]="${1#Sequence: }"
+			;;
+		Transport*)
+			temp="${1#Transport: }"
+			case "$temp" in
+				A2DP*)
+					new_pcm[profile]=A2DP
+					;;
+				HFP*)
+					new_pcm[profile]=HFP
+					;;
+				HSP*)
+					new_pcm[profile]=HSP
+					;;
+			esac
+			;;
+		Mode*)
+			new_pcm[mode]="${1#Mode: }"
+			;;
+		Format*)
+			new_pcm[format]="${1#Format: }"
+			;;
+		Channels*)
+			new_pcm[channels]="${1#Channels: }"
+			;;
+		Sampling*)
+			temp="${1#Sampling: }"
+			new_pcm[rate]="${temp% Hz}"
+			;;
+		"Selected codec"*)
+			new_pcm[codec]="${1#Selected codec: }"
+			;;
+	esac
+}
+
+# get connected PCMs
+# uses global new_pcm array to pass data to pcm_added() function
+add_initial_pcms() {
+	local addr
+	local REPLY
+	while read; do
+		case "$REPLY" in
+			/*)
+				[[ -n "${new_pcm[id]}" ]] && pcm_added
+				new_pcm=()
+				new_pcm[id]=${REPLY}
+				addr=${REPLY#*dev_}
+				addr=${addr%%/*}
+				new_pcm[addr]=${addr//_/:}
+				;;
+			*)
+				set_property "$REPLY"
+				;;
+		esac
+	done <<< $(bluealsa-cli --quiet --verbose list-pcms)
+	[[ -n "${new_pcm[id]}" ]] && pcm_added
+}
+
+monitor_finished() {
+	service_stopped
+	monitor_stop=1
+}
+
+fifo=$(mktemp -u)
+mkfifo $fifo
+exec {monitor_fd}<>$fifo
+rm $fifo
+
+bluealsa-cli --quiet --verbose monitor >&$monitor_fd &
+cli_pid=$!
+trap "kill $cli_pid; monitor_finished; exec {monitor_fd}>&-" INT TERM
+
+add_initial_pcms
+
+unset monitor_stop
+while [[ -z "$monitor_stop" ]] && read -u $monitor_fd 2>/dev/null
+do
+	case "$REPLY" in
+		PCMAdded*)
+			new_pcm=()
+			new_pcm[id]=${REPLY#PCMAdded }
+			addr=${REPLY#*dev_}
+			addr=${addr%%/*}
+			new_pcm[addr]=${addr//_/:}
+			;;
+		"")
+			pcm_added
+			new_pcm=()
+			;;
+		PCMRemoved*)
+			new_pcm=()
+			pcm_removed "${REPLY#PCMRemoved }"
+			;;
+		ServiceStopped*)
+			new_pcm=()
+			service_stopped
+			;;
+		*)
+			set_property "$REPLY"
+			;;
+	esac
+done
+```
 
 The script should be run as a normal user, **not as root**.
-
-The script depends on GNU Awk (gawk) to parse the dbus messages. 
 
 **Note that when switching a stream from an A2DP sink to a SCO sink on the same device, there will be several seconds of silence before the stream resumes, because SCO playback will only commence when the A2DP device is suspended by PulseAudio.**
 
@@ -186,7 +417,7 @@ For example, if you install the above script as **/usr/local/bin/bluepulse.bash*
 **/usr/local/lib/systemd/user/bluepulse.service**
 ```
 [Unit]
-Description=Bluealsa PulseAudio Integration
+Description=BlueALSA PulseAudio Integration
 BindsTo=pulseaudio.service
 After=pulseaudio.service
 
