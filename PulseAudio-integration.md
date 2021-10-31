@@ -192,7 +192,7 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:
 
 It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from BlueALSA and invokes the above `pactl` commands in response. The following example script demonstrates how that might be done.
 
-> The script requires a version of the `bluealsa-cli` utility that is is the current bluez-alsa project sources, but not yet in any releases, so it is necessary to build BlueALSA from source to use this script. Be sure to add the option `--enable-cli` to build the `bluealsa-cli` utility.
+> The script requires a version of the `bluealsa-cli` utility that is in the current bluez-alsa project sources, but not yet in any releases, so it is necessary to build BlueALSA from source to use this script. Be sure to add the option `--enable-cli` to build the `bluealsa-cli` utility.
 
 ### 1. Create D-Bus service
 
