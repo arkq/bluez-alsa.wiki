@@ -7,7 +7,7 @@ The information on this page cannot be taken as legal council. Take it as a star
 
 ### Contributing
 
-If you have more information, feel free to add it, or discuss it in [this issue on Github](https://github.com/Arkq/bluez-alsa/issues/538).
+Discussion [can be found here](https://github.com/Arkq/bluez-alsa/issues/538). If you have more information, feel free to add it in that issue or in this wiki page.
 
 
 ### Likely free to distribute
@@ -18,7 +18,7 @@ If you have more information, feel free to add it, or discuss it in [this issue 
 
 In other words, this configuration command might be "safe" to use if you want to share a binary:
 
-`./configure —enable-faststream --enable-mp3lame`
+`./configure —enable-faststream --enable-mp3lame --enable-msbc`
 
 
 ### Requires a license
