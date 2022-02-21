@@ -111,10 +111,10 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
 
 ### HSP/HFP options
 
-By default, the bluealsa `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec by explicitly enabling it on the `configure` command line:
+By default, the bluez-alsa `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec by explicitly enabling it on the `configure` command line:
 
 + `--enable-msbc`\
-   enable mSBC support - requires no extra libraries at build time.
+   enable mSBC support - requires `spandsp` development headers and libraries
 
 
 ### Compatibility options
@@ -216,6 +216,7 @@ In order to compile additional codecs and utils, one must install additional dep
 | mp3lame | libmp3lame-dev | lame-devel | lame |
 | ncurses | libncurses5-dev | ncurses-devel | ncurses |
 | readline | libreadline-dev | readline-devel | readline |
+| spandsp | libspandsp-dev | spandsp-devel | spandsp |
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
 
@@ -276,6 +277,7 @@ Debian based distributions require a particular version of runtime a library pac
 | mp3lame | libmp3lame0 | lame |
 | ncurses | libncurses5 <br/>libncurses6 | ncurses |
 | readline | libreadline7 <br/> libreadline8 | readline |
+| spandsp | libspandsp2 | libspandsp |
 
 (*) Not available in RaspberryPiOS repositories.
 
