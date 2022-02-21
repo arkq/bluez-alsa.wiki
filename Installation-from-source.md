@@ -64,7 +64,7 @@ cd build
 
 ## 3. Configure The Build Directory
 
-At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies, which are noted below. Note that [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use.
+At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies, which are noted below. Note that some codecs [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use.
 
 The bluealsa configure script offers all the standard autoconf options, and in addition the following options are available:
 
