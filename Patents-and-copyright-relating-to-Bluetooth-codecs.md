@@ -18,7 +18,7 @@ Discussion [can be found here](https://github.com/Arkq/bluez-alsa/issues/538). I
 
 In other words, this configuration command might be "safe" to use if you want to share a binary:
 
-`../configure —enable-faststream --enable-mp3lame --enable-msbc`
+`../configure  --enable-msbc --enable-mp3lame --enable-faststream`
 
 
 ### Requires a license
