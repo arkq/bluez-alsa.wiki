@@ -7,7 +7,7 @@ The information on this page cannot be taken as legal council. Take it as a star
 
 ### Contributing
 
-Discussion [can be found here](https://github.com/Arkq/bluez-alsa/issues/538). If you have more information, feel free to add it in that issue or in this wiki page.
+Discussion [can be found here](https://github.com/Arkq/bluez-alsa/discussions/544). If you have more information, feel free to add it in that issue or in this wiki page.
 
 
 ### Likely free to distribute
