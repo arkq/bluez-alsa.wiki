@@ -64,12 +64,11 @@ The configuration node has the following fields:
 
 ```
 pcm.name {
-    type bluealsa       # Bluetooth PCM
-    device STR          # Device address in format XX:XX:XX:XX:XX:XX
-    profile STR         # Profile type (a2dp or sco)
-    [delay INT]         # Extra delay (in frames) to be reported to the
-application (default 0)
-    [service STR]       # D-Bus name of bluealsa service (default org.bluealsa)
+    type bluealsa  # Bluetooth PCM
+    device STR     # Device address in format XX:XX:XX:XX:XX:XX
+    profile STR    # Profile type (a2dp or sco)
+    [delay INT]    # Extra delay (in frames) to be reported to the application (default 0)
+    [service STR]  # D-Bus name of bluealsa service (default org.bluealsa)
 }
 ```
 
