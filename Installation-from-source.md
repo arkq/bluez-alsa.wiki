@@ -209,8 +209,9 @@ In order to compile additional codecs and utils, one must install additional dep
 | check | check | check | check |
 | fdk-aac | libfdk-aac-dev (*)| fdk-aac-devel | libfdk-aac |
 | lcov | lcov | lcov | lcov |
+| ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | | |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
-| libopenaptx (**) | libopenaptx-dev | libopenaptx-devel | libopenaptx |
+| libopenaptx (***) | libopenaptx-dev | libopenaptx-devel | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
@@ -220,7 +221,9 @@ In order to compile additional codecs and utils, one must install additional dep
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
 
-(**) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include thsi library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx) 
+(**) - ldacBT is available since Debian 11 (bullseye) and does not provide decoding support.
+
+(***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include thsi library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
