@@ -27,7 +27,7 @@ Requires=dbus-org.bluez.service
 Type=dbus
 BusName=org.bluealsa
 ;by default enable A2DP source profile only - can be overridden in the EnvironmentFile
-Environment="OPTIONS=-p a2dp-source"
+Environment="OPTIONS=--profile=a2dp-source"
 EnvironmentFile=-/etc/default/bluealsa
 ExecStart=/usr/bin/bluealsa $OPTIONS
 Restart=on-failure
