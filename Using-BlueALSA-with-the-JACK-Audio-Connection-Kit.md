@@ -9,7 +9,9 @@ do to change that. So you need to resist the instinct of JACK users and general
 JACK advice to use very small period sizes and buffers. You will not succeed.
 At best you will waste CPU cycles and at worst experience constant
 underruns/overruns. Similarly, there is generally no need to run the jackd
-service with real-time priority, it will not reduce latency.
+service with real-time priority unless that is also required by the jack client
+(for example zita-j2a and zita-a2j require real-time priority), it will not
+reduce latency.
 
 2. BlueALSA PCMs are transient. They can connect and disconnect at random
 intervals. JACK clients and servers always assume that PCMs are permanent; there
