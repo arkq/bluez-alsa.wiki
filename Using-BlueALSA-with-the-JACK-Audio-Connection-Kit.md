@@ -19,6 +19,13 @@ is no provision in the JACK model for removal of a sound device while in use.
 `jackd`, `alsa_out` and other clients will fail if playing to a BlueALSA PCM
 that disconnects.
 
+3. A2DP transports may become "idle". The source may keep the transport open
+but not send any audio frames. Jack source clients such as `zita-a2j` and
+`alsa_in` will generate errors and possibly fail completely when this happens,
+so it is important to ensure the audio stream is running before starting the
+Jack source client, and that the stream continues to run as long as the Jack
+source is running. This issue applies only to BlueALSA capture devices. 
+ 
 There have been a number of bluez-alsa issues raised in respect of using
 BlueALSA with JACK. Athough those issues, and the recommendations and
 workarounds mentioned in them, were valid when written, there have been many
