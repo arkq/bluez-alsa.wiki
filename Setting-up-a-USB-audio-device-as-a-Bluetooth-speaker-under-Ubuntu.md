@@ -40,7 +40,7 @@ $ sudo systemctl daemon-reload
 
 ## Configure ALSA
 
-Unless you tell it to do otherwise, ALSA will default to using your computers onboard audio device, if it is supported by ALSA. In this guide we want ALSA to use an external USB audio device so we must first find out the ALSA device name of the audio device we wish to use to playback the bluetooth audio stream with. You may not need to create an ALSA config file if you are using the default audio device or a new distro that Ubuntu 22.04.
+Unless you tell it to do otherwise, ALSA will default to using your computers onboard audio device, if it is supported by ALSA. In this guide we want ALSA to use an external USB audio device so we must first find out the ALSA device name of the audio device we wish to use to playback the bluetooth audio stream with. You may not need to create an ALSA config file if you are using the default audio device or a newer distro than Ubuntu 22.04.
 
 You can list all of the audio devices currently attached and supported by ALSA by running:
 
