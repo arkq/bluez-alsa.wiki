@@ -25,3 +25,4 @@
 * [Using BlueALSA with HFP and HSP devices](./Using-BlueALSA-with-HFP-and-HSP-Devices)
 * [Using BlueALSA with dmix](./Using-BlueALSA-with-dmix)
 * [Using bluealsa-aplay with dsnoop](./Using-bluealsa‐aplay-with-dsnoop)
+* [Setting up a USB audio device as a Bluetooth speaker under Ubuntu](./Setting-up-a-USB-audio-device-as-a-Bluetooth-speaker-under-Ubuntu)
