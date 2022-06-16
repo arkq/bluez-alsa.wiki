@@ -10,7 +10,7 @@ Ubuntu 22.04 users can install `bluez-alsa-utils` and the `bluez` bluetooth conf
 $ sudo apt install bluez bluez-alsa-utils
 ```
 
-Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-utils` package in its repos and at least one bug is known to be fixed in the latest code compared to the version in the 22.04 repos, automatic resampling of a2dp capture devices but thid can be worked around with ALSA configuration.
+Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-utils` package in its repos and at least one bug is known to be fixed in the latest code compared to the version in the 22.04 repos, automatic resampling of a2dp capture devices but this can be worked around with the ALSA configuration below.
 
 ## Check your bluetooth adapter is working
 
