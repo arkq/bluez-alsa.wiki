@@ -27,7 +27,7 @@ This command will show the name of your Bluetooth controller if it has been reco
 Edit `/etc/systemd/system/bluetooth.target.wants/bluez-alsa.service` and modify the `ExecStart` line so that it reads:
 
 ```
-ExecStart=/usr/bin/bluealsa -p ad2dp-sink
+ExecStart=/usr/bin/bluealsa -p a2dp-sink
 ```
 
 `ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you were using a headset you would need to add `-p a2dp-source` to this command.
