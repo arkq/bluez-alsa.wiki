@@ -1,10 +1,10 @@
 # Setting up a USB audio device as a Bluetooth speaker under Ubuntu
 
-This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a bluetooth speaker.
+This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a Bluetooth speaker.
 
 ## Install required packages
 
-Ubuntu 22.04 users can install `bluez-alsa-utils` and the `bluez` bluetooth configuration tools by running:
+Ubuntu 22.04 users can install `bluez-alsa-utils` and the `bluez` Bluetooth configuration tools by running:
 
 ```shell
 $ sudo apt install bluez bluez-alsa-utils
