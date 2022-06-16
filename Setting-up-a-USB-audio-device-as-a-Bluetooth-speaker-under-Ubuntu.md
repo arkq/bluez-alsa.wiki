@@ -32,7 +32,7 @@ ExecStart=/usr/bin/bluealsa -p ad2dp-sink
 
 `ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you were using a headset you would need to add `-p a2dp-source` to this command.
 
-Inform system that the service has been modified by running:
+Inform systemd that the service has been modified by running:
 
 ```
 $ sudo systemctl daemon-reload
