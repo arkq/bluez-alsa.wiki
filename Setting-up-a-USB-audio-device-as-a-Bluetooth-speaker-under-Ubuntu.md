@@ -59,7 +59,7 @@ pcm.front-plug {
 }
 ```
 
-This code creates a new ALSA pcm device called `front-plug` that uses my USB audio device, `front:CARD=UACDemoV10,DEV=0` to output the audio. You will need to adjust the audio device name used by `slave.pcm` but you can call this new device what you wish instead of `front-plug`.
+This code creates a new ALSA pcm device called `front-plug` that uses my USB audio device, `front:CARD=UACDemoV10,DEV=0` to output the audio and uses the ALSA `plug` plugin to resample the stream so that it will play without errors. You will need to adjust the audio device name used by `slave.pcm` but you can call this new device what you wish instead of `front-plug`.
 
 At this point you may want to either restart bluez-alsa and ALSA or just reboot your machine.
 
