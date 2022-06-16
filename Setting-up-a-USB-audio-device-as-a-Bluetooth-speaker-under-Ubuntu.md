@@ -1,6 +1,6 @@
 # Setting up a USB audio device as a Bluetooth speaker under Ubuntu
 
-This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a Bluetooth speaker.
+This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a Bluetooth speaker. It presumes you are NOT running Pulseaudio or Pipewire. Pulseaudio is installed by default by most Ubuntu-based desktop distros so this guide is best suited to Ubuntu Server and the Ubuntu Server versions of Armbian that don't include Pulseaudio by default.
 
 ## Install required packages
 
