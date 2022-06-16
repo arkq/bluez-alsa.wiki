@@ -10,9 +10,9 @@ Ubuntu 22.04 users can install `bluez-alsa-utils` and the `bluez` bluetooth conf
 $ sudo apt install bluez bluez-alsa-utils
 ```
 
-Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-utils` package in its repos and at least one bug is known to be fixed in the latest code compared to the version in the 22.04 repos, automatic resampling of a2dp capture devices but this can be worked around with the ALSA configuration below.
+Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-utils` package in its repos and at least one bug is known to be fixed in the latest bluez-alsa code compared to the version in the 22.04 repos - automatic resampling of a2dp streams but this can be worked around with the ALSA configuration below if required.
 
-## Check your bluetooth adapter is working
+## Check your Bluetooth adapter is working
 
 Before we go any further, lets check Ubuntu recognises your machines Bluetooth adapter:
 
@@ -63,9 +63,9 @@ This code creates a new ALSA pcm device called `front-plug` that uses my USB aud
 
 At this point you may want to either restart bluez-alsa and ALSA or just reboot your machine.
 
-## Pair and connect your bluetooth device
+## Pair and connect your Bluetooth device
 
-There are two steps to connecting your bluetooth device, pairing and connection. You usually only have to pair the device once but you will have to run the connect command each time you connect.
+There are two steps to connecting your Bluetooth device, pairing and connection. You usually only have to pair the device once but you will have to run the connect command each time you connect.
 
 Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Turn the BT connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console. As soon as you've got the correct address to pair with, you can stopping scanning by running `scan off` and then quit the `bluetoothctl` console by typing `exit` or `quit`. You will usually only need to perform these steps to discover a devices address the first time you pair it.
 
@@ -76,9 +76,9 @@ $ bluetoothctl pair XX:XX:XX:XX:XX:XX
 $ bluetoothctl connect XX:XX:XX:XX:XX:XX
 ```
 
-## Play the bluetooth audio stream using bluealsa-aplay
+## Play the Bluetooth audio stream using bluealsa-aplay
 
-If your device says it is connected to your Ubuntu machine under its bluetooth settings, you should now be ready to playback the a2dp steam (ie whatever audio is playing on your connected BT device) on your Ubuntu box by running:
+If your device says it is connected to your Ubuntu machine under its Bluetooth settings, you should now be ready to playback the a2dp steam (ie whatever audio is playing on your connected BT device) on your Ubuntu box by running:
 
 ```shell
 $ bluealsa-aplay -D front-plug
