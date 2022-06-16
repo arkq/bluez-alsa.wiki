@@ -84,4 +84,4 @@ If your device says it is connected to your Ubuntu machine under its bluetooth s
 $ bluealsa-aplay -D front-plug
 ```
 
-Replace `front-plug` with the name of the ALSA pcm device you want to use for playback.
+Replace `front-plug` with the name of the ALSA pcm device you want to use for playback or just run `bluealsa-aplay` to use the default.
