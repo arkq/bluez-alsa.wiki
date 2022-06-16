@@ -30,7 +30,7 @@ Edit `/etc/systemd/system/bluetooth.target.wants/bluez-alsa.service` and modify 
 ExecStart=/usr/bin/bluealsa -p ad2dp-sink
 ```
 
-ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you were using a headset you would need to add `-p a2dp-source` to this command.
+`ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you were using a headset you would need to add `-p a2dp-source` to this command.
 
 Inform system that the service has been modified by running:
 
