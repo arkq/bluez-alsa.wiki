@@ -30,7 +30,7 @@ Edit `/etc/systemd/system/bluetooth.target.wants/bluez-alsa.service` and modify 
 ExecStart=/usr/bin/bluealsa -p a2dp-sink
 ```
 
-`ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you were using a headset you would need to add `-p a2dp-source` to this command.
+`ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you are using a headset you would need to add `-p a2dp-source` to this command.
 
 Inform systemd that the service has been modified by running:
 
@@ -67,7 +67,7 @@ At this point you may want to either restart bluez-alsa and ALSA or just reboot 
 
 There are two steps to connecting your Bluetooth device, pairing and connection. You usually only have to pair the device once but you will have to run the connect command each time you connect.
 
-Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Turn the BT connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console. As soon as you've got the correct address to pair with, you can stopping scanning by running `scan off` and then quit the `bluetoothctl` console by typing `exit` or `quit`. You will usually only need to perform these steps to discover a devices address the first time you pair it.
+Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Enable the Bluetooth connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console within a few seconds. As soon as you've found the correct address to pair with, you can stopping scanning by running `scan off` and then quit the `bluetoothctl` console by typing `exit` or `quit`. You will usually only need to perform these steps to discover a devices address the first time you pair it.
 
 You should now be able to pair and connect to your device by running:
 
