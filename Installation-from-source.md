@@ -194,6 +194,12 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 + `--with-systemdsystemunitdir=DIR`
    path to systemd unit files.
 
++ ` --with-systemdbluealsaargs=ARGS`\
+   bluealsa arguments to be used in the installed bluealsa.service file, defaults to '-p a2dp-source -p a2dp-sink' if not specified
+
++ `--with-systemdbluealsaaplayargs=ARGS`\
+   bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file, defaults to empty if not specified.
+
 ### Environment Settings
 
 If necessary, it is possible to set various environment variables to alter choices made by the configure script - particularly fine-tuning the search paths for various components. To see a list of the variables that can be used, and a complete list of all command line options, in the build directory type:
@@ -215,7 +221,7 @@ In order to compile additional codecs and utils, one must install additional dep
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
-| ncurses | libncurses5-dev | ncurses-devel | ncurses |
+| ncurses | libncurses-dev | ncurses-devel | ncurses |
 | readline | libreadline-dev | readline-devel | readline |
 | spandsp | libspandsp-dev | spandsp-devel | spandsp |
 
@@ -223,7 +229,7 @@ In order to compile additional codecs and utils, one must install additional dep
 
 (**) - ldacBT is available since Debian 11 (bullseye) and does not provide decoding support.
 
-(***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include thsi library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
+(***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include this library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
@@ -275,7 +281,7 @@ Debian based distributions require a particular version of runtime a library pac
 | libglib2.0 | libglib2.0-0 | dbus-glib |
 | libopenaptx | libopenaptx0 | libopenaptx |
 | libsbc | libsbc1 | sbc |
-| libunwind | libunwind | libunwind |
+| libunwind | libunwind8 | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
 | mp3lame | libmp3lame0 | lame |
 | ncurses | libncurses5 <br/>libncurses6 | ncurses |
