@@ -71,7 +71,7 @@ Enter the bluetoothctl console by running `bluetoothctl` with no extra options t
 
 Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` replacing the X's with your devices address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps to discover a devices address the first time you pair it.
 
-You should now be able to pair and connect to your device by running:
+You should now be able to connect to your device by running:
 
 ```shell
 $ bluetoothctl connect XX:XX:XX:XX:XX:XX
