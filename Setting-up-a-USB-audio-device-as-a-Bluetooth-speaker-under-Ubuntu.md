@@ -77,6 +77,8 @@ You should now be able to pair and connect to your device by running:
 $ bluetoothctl connect XX:XX:XX:XX:XX:XX
 ```
 
+This connect command is the only one you will need to run on a regular basis if using bluez-alsa, along with the following command.
+
 ## Play the Bluetooth audio stream using bluealsa-aplay
 
 If your device says it is connected to your Ubuntu machine under its Bluetooth settings, you should now be ready to playback the a2dp steam (ie whatever audio is playing on your connected BT device) on your Ubuntu box by running:
