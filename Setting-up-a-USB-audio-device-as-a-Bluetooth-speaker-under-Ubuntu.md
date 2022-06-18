@@ -67,17 +67,9 @@ At this point you may want to either restart bluez-alsa and ALSA or just reboot 
 
 There are two steps to connecting your Bluetooth device, pairing and connection. You usually only have to pair the device once but you will have to run the connect command each time you connect.
 
-Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Enable the Bluetooth connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console within a few seconds. When you've found the address to want to pair with, you can stop scanning by running `scan off`. 
+Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Enable the Bluetooth connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console within a few seconds.
 
-Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` replacing the X's with your devices address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps to discover a devices address the first time you pair it.
-
-You should now be able to connect to your device by running:
-
-```shell
-$ bluetoothctl connect XX:XX:XX:XX:XX:XX
-```
-
-This connect command is the only one you will need to run on a regular basis if using bluez-alsa, along with the following command.
+Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by `trust XX:XX:XX:XX:XX:XX` then `connect XX:XX:XX:XX:XX:XX` replacing the X's with your devices Bluetooth MAC address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps to discover a devices address the first time you pair it.
 
 ## Play the Bluetooth audio stream using bluealsa-aplay
 
