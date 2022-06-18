@@ -63,13 +63,11 @@ This code creates a new ALSA pcm device called `front-plug` that uses my USB aud
 
 At this point you may want to either restart bluez-alsa and ALSA or just reboot your machine.
 
-## Pair and connect your Bluetooth device
-
-There are two steps to connecting your Bluetooth device, pairing and connection. You usually only have to pair the device once but you will have to run the connect command each time you connect.
+## Connect your Bluetooth device
 
 Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Enable the Bluetooth connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console within a few seconds.
 
-Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by `trust XX:XX:XX:XX:XX:XX` then `connect XX:XX:XX:XX:XX:XX` replacing the X's with your devices Bluetooth MAC address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps to discover a devices address the first time you pair it.
+Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by `trust XX:XX:XX:XX:XX:XX` then `connect XX:XX:XX:XX:XX:XX` replacing the X's with your devices Bluetooth MAC address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps the first time you pair your device.
 
 ## Play the Bluetooth audio stream using bluealsa-aplay
 
