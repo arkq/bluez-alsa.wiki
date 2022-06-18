@@ -24,7 +24,7 @@ This command will show the name of your Bluetooth controller if it has been reco
 
 ## Configure the bluez-alsa.service systemd service
 
-Edit `/etc/systemd/system/bluetooth.target.wants/bluez-alsa.service` and modify the `ExecStart` line so that it reads:
+Edit `/lib/systemd/system/bluez-alsa.service` and modify the `ExecStart` line so that it reads:
 
 ```
 ExecStart=/usr/bin/bluealsa -p a2dp-sink
