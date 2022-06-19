@@ -24,19 +24,13 @@ This command will show the name of your Bluetooth controller if it has been reco
 
 ## Configure the bluez-alsa.service systemd service
 
-Edit `/lib/systemd/system/bluez-alsa.service` and modify the `ExecStart` line so that it reads:
+Edit `/etc/default/bluez-alsa` and modify the `OPTIONS` line so that it reads:
 
 ```
-ExecStart=/usr/bin/bluealsa -p a2dp-sink
+OPTIONS="-p a2dp-sink"
 ```
 
-`ad2p-sink` is the only bluez-alsa profile required for a bluetooth speaker but if you are using a headset you would need to add `-p a2dp-source` to this command.
-
-Inform systemd that the service has been modified by running:
-
-```
-$ sudo systemctl daemon-reload
-```
+This enables the bluez-alsa Bluetooth audio receiver profile.
 
 ## Configure ALSA
 
@@ -48,7 +42,7 @@ You can list all of the audio devices currently attached and supported by ALSA b
 $ aplay -L
 ```
 
-There is a bug in the version of `bluez-alsa-utils` used in the Ubuntu 22.04 repos that causes errors when resampling a2dp streams so under 22.04 we must use create a new ALSA pcm device that uses the ALSA plug plugin to fix this resampling issue.
+There is a bug in the version of `bluez-alsa-utils` (based upon bluez-alsa 3.0. Version 4.0 is current at the the time of writing) used in the Ubuntu 22.04 repos that causes errors when resampling a2dp streams so under 22.04 we must use create a new ALSA pcm device that uses the ALSA plug plugin to fix this resampling issue.
 
 `aplay -L` told me that my USB audio device is called `front:CARD=UACDemoV10,DEV=0` so I created a `/etc/asound.conf` ALSA config file like this:
 
@@ -67,7 +61,7 @@ At this point you may want to either restart bluez-alsa and ALSA or just reboot 
 
 Enter the bluetoothctl console by running `bluetoothctl` with no extra options then run `scan on`. Enable the Bluetooth connection on your device and you should see it recognised with its address listed in the `bluetoothctl` console within a few seconds.
 
-Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by `trust XX:XX:XX:XX:XX:XX` then `connect XX:XX:XX:XX:XX:XX` replacing the X's with your devices Bluetooth MAC address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps the first time you pair your device.
+Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by `trust XX:XX:XX:XX:XX:XX` then `connect XX:XX:XX:XX:XX:XX` replacing the X's with your devices Bluetooth MAC address. After you have paired your device you can quit the `bluetoothctl` console by typing `exit` or `quit`. You usually only need to perform these steps the first time you pair a device.
 
 ## Play the Bluetooth audio stream using bluealsa-aplay
 
@@ -78,3 +72,5 @@ $ bluealsa-aplay -D front-plug
 ```
 
 Replace `front-plug` with the name of the ALSA pcm device you want to use for playback.
+
+It is recommended that you create a systemd service to start `bluealsa-aplay` at boot instead of manually running it. See the instructions for that [here.](https://github.com/Arkq/bluez-alsa/wiki/Systemd-integration)
