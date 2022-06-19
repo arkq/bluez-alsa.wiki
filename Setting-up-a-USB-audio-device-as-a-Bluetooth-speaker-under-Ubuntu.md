@@ -73,4 +73,4 @@ $ bluealsa-aplay -D front-plug
 
 Replace `front-plug` with the name of the ALSA pcm device you want to use for playback.
 
-It is recommended that you create a systemd service to start `bluealsa-aplay` at boot instead of manually running it. See the instructions for that [here.](https://github.com/Arkq/bluez-alsa/wiki/Systemd-integration)
+It is recommended that you create a systemd service to start `bluealsa-aplay` at boot instead of manually running it. See the instructions for that [here.](https://github.com/Arkq/bluez-alsa/wiki/Systemd-integration#running-bluealsa-aplay-as-a-systemd-service)
