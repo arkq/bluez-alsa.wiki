@@ -133,9 +133,9 @@ Wants=bluealsa.service
 [Service]
 Type=simple
 ;default to all devices - can be overridden in the EnvironmentFile
-Environment="BT_ADDR=00:00:00:00:00:00"
-EnvironmentFile=-/etc/default/bluealsa-aplay
-ExecStart=/usr/bin/bluealsa-aplay $OPTIONS $BT_ADDR
+;Environment="BT_ADDR=00:00:00:00:00:00"
+;EnvironmentFile=/etc/default/bluealsa-aplay
+ExecStart=/usr/bin/bluealsa-aplay 
 Restart=on-failure
 ProtectSystem=strict
 ProtectHome=true
@@ -156,7 +156,7 @@ If you wish to pass some command-line options to bluealsa-aplay when it starts, 
 
 **/etc/default/bluealsa-aplay**
 
-In this file, define the environment variables `OPTIONS` to set non-default options and/or `BT_ADDR` to restrict the devices that will be accepted.
+In this file, define the environment variables `OPTIONS` to set non-default options and/or `BT_ADDR` to restrict the devices that will be accepted and append `$OPTIONS $BT_ADDR` to the `ExecStart` line
  
 For example:
 
