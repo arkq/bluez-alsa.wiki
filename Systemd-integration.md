@@ -156,7 +156,7 @@ If you wish to pass some command-line options to bluealsa-aplay when it starts, 
 
 **/etc/default/bluealsa-aplay**
 
-In this file, define the environment variables `OPTIONS` to set non-default options and/or `BT_ADDR` to restrict the devices that will be accepted and append `$OPTIONS $BT_ADDR` to the `ExecStart` line
+In this file, define the environment variables `OPTIONS` to set non-default options and/or `BT_ADDR` to restrict the devices that will be accepted. 
  
 For example:
 
@@ -164,6 +164,8 @@ For example:
 OPTIONS="--profile-sco --pcm=plughw:1,0"
 BT_ADDR="01:02:03:04:05:06 A1:A2:A3:A4:A5:A6"
 ```
+
+You also need to append `$OPTIONS $BT_ADDR` to the `ExecStart` line and uncomment the `EnvironmentFile` line to use these options.
 
 # Debugging and Troubleshooting
 
