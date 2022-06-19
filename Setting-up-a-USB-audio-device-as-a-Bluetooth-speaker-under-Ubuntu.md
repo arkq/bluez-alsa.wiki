@@ -42,7 +42,7 @@ You can list all of the audio devices currently attached and supported by ALSA b
 $ aplay -L
 ```
 
-There is a bug in the version of `bluez-alsa-utils` (based upon bluez-alsa 3.0. Version 4.0 is current at the the time of writing) used in the Ubuntu 22.04 repos that causes errors when resampling a2dp streams so under 22.04 we must use create a new ALSA pcm device that uses the ALSA plug plugin to fix this resampling issue.
+There is a bug in the version of `bluez-alsa-utils` used in the Ubuntu 22.04 repos (the package is based upon bluez-alsa 3.0 whilst version 4.0 is current at the time of writing) that causes errors when resampling a2dp streams so under 22.04 we must use create a new ALSA pcm device that uses the ALSA `plug` plugin to fix this resampling issue.
 
 `aplay -L` told me that my USB audio device is called `front:CARD=UACDemoV10,DEV=0` so I created a `/etc/asound.conf` ALSA config file like this:
 
