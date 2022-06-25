@@ -8,7 +8,7 @@ Firstly make sure that all essential build tools are installed. These are:\
 `git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.
 
 Also required are the third-party libraries on which bluealsa depends. The essential ones required by the bluealsa core functions are:\
-`libasound, libbluetooth, libbsd, libglib2.0, libsbc`
+`libasound, libbluetooth, libglib2.0, libsbc`
 
 If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
 `libdbus`
