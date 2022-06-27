@@ -64,7 +64,7 @@ cd build
 
 ## 3. Configure The Build Directory
 
-At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies, which are noted below. Note that some codecs [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use.
+At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies. For more information on obtaining each individual dependency, see the section [Additional Dependencies](#Additional-Dependencies) below. (Note that some codecs [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use.
 
 The bluealsa configure script offers all the standard autoconf options, and in addition the following options are available:
 
@@ -82,7 +82,7 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 ### A2DP options
 
-By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled with release 3.0.0 are:
+By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled are:
 
 + `--enable-aac`\
    enable AAC support - requires `fdk-aac` development headers and libraries
@@ -98,6 +98,9 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
 
 + `--enable-faststream`\
    enable FastStream support - no additional libraries required
+
++ `--enable-lc3plus`\
+   enable LC3plus support - requires `LC3plus` development headers and libraries
 
 + `--enable-ldac`\
    enable LDAC support - requires `ldacBT` development headers and libraries
@@ -136,28 +139,32 @@ Bluealsa can be built with additional features to improve compatibility with som
 
 ### Utility options
 
-A number of utility applications are included in the bluealsa sources. These options determine whether they are built or not.
+A number of utility applications are included in the bluealsa sources. These options determine whether they are built or not. See the linked manual page for more information about each utility.
 
 + `--disable-aplay`\
-   disable building of bluealsa-aplay tool\
-   bluealsa-aplay is built by default - this option removes it from the build.
+   disable building of bluealsa-aplay tool. See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst).\
+   `bluealsa-aplay` is built by default - this option removes it from the build.\
+   Requires `libdbus` development headers and libraries.
 
 + `--enable-a2dpconf`\
-   enable building of a2dpconf tool.
+   enable building of a2dpconf tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
 
 + `--enable-cli`\
-   enable building of bluealsa-cli tool.
+   enable building of bluealsa-cli tool. See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst).\
+   Requires `libdbus` development headers and libraries.
 
 + `--enable-rfcomm `\
-   enable building of bluealsa-rfcomm tool - requires `readline` development headers and libraries.
+   enable building of bluealsa-rfcomm tool.  See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst).\
+   Requires `readline` development headers and libraries.
 
 + `--enable-hcitop`\
-   enable building of hcitop tool - requires `libbsd` and `ncurses` development headers and libraries.
+   enable building of hcitop tool\
+   Requires `libbsd` and `ncurses` development headers and libraries.
 
 ### Documentation options
 
 + `--enable-manpages`\
-    build and install manpages for `bluealsa`, `bluealsa-aplay`, `bluealsa-cli`, and `bluealsa-rfcomm` (if not disabled).
+    build and install manpages for `bluealsa`, the bluealsa ALSA plugins, and the enabled utilities.
 
 ### Testing options
 
@@ -234,6 +241,7 @@ In order to compile additional codecs and utils, one must install additional dep
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/Arkq/openaptx)
 + [ldacBT](https://github.com/EHfive/ldacBT)
++ LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479](https://github.com/Arkq/bluez-alsa/issues/479).
 
 Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type:\
 ```../configure --option1 --option2 ...```
