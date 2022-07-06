@@ -693,12 +693,6 @@ Multiple programs can use the pcm at the same time: no other setup by the user i
 
 Multiple bluetooth playback devices can be connected at the same time, and each will be given its own ALSA configuration entry with its own name.
 
-
-In addition a pcm called `bluetooth` is configured as an alias for one of the connected BlueALSA pcms. It can be used as a default bluetooth device as:
-```
-aplay -D bluetooth music.wav
-```
-
 For "one-shot" applications such as aplay and mpg123, that is sufficient. However, for "long-running" applications that may open and close pcm devices as the application is running, there is one more gotcha in alsa-lib to deal with. Alsa-lib reads its configuration files when the first pcm is opened. This configuration is then cached within the process, and only updated when alsa-lib detects that its main configuration file has changed. By default, alsa-lib does not check any other configuration files. In particular, it does not check for changes to the bmix dynamic sonfiguration. So if an application first opens any pcm when a bluetooth speaker is disconnected, it will not later be able to open a pcm on that bluetooth speaker; its configuration will always say "no such device". Fortunately, there is a workaround: the downside is that it has to be applied to all such applications.
 
 Although the default alsa-lib behaviour is to only check its "main" configuration file for changes, this can be overridden using an environment variable. When an alsa application has the variable `ALSA_CONFIG_PATH` defined in its enviroment, then it will check the files listed in that environment variable _**instead of**_ the default file. So, if this technique is used, it is important to include the default file in the given path list:
