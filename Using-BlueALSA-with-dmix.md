@@ -367,7 +367,7 @@ Ownership and permissions:
 ```
 #!/bin/bash
 
-# revision 0.5
+# revision 0.6
 
 # select which profile types to use: "a2dp", "sco", or "all"
 profiles="${BMIX_PROFILE:-all}"
@@ -556,12 +556,12 @@ do
 			addr=${addr%%/*}
 			new_pcm[addr]=${addr//_/:}
 			;;
-		\})
+		"")
 			[[ "${new_pcm[mode]}" = sink ]] && add_pcm
 			new_pcm=()
 			;;
 		PCMRemoved*)
-			[[ "${new_pcm[mode]}" = sink ]] && remove_pcm "${REPLY#PCMAdded }"
+			[[ "${new_pcm[mode]}" = sink ]] && remove_pcm "${REPLY#PCMRemoved }"
 			;;
 		ServiceStopped*)
 			new_pcm=()
