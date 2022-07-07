@@ -323,7 +323,7 @@ We also need an ALSA configuration node for each specific bluetooth pcm that is 
 
 The file should be owned by `bmix`, and be readable by everyone:
 
-`-rw-r--r-- 1 bmix bmix 62 Jun 15 18:41 /var/lib/bmix/bmix.conf`
+`-rw-r--r-- 1 bmix bmix 0 Jun 15 18:41 /var/lib/bmix/bmix.conf`
 
 Initially it should be empty, the bmix system will manage its contents.
 
@@ -362,12 +362,12 @@ This script is the active component of the bmix system, it detects when a blueto
 
 Ownership and permissions:
 
-`-rwxr-xr-x 1 root root 6067 Jun  4 16:49 /usr/local/bin/bmixd.bash`
+`-rwxr-xr-x 1 root root 4932 Jun  4 16:49 /usr/local/bin/bmixd.bash`
 
 ```
 #!/bin/bash
 
-# revision 0.6
+# revision 0.7
 
 # select which profile types to use: "a2dp", "sco", or "all"
 profiles="${BMIX_PROFILE:-all}"
@@ -402,22 +402,21 @@ formats[33824]=S32_LE
 declare -A pids
 declare -A loopbacks
 declare -A name
-declare -A sequences
 
 declare -A new_pcm
 
 get_loopback() {
+	local substream
 	substream=$(grep closed /proc/asound/Loopback/pcm1c/sub*/status | head -1)
 	substream=${substream%/status:closed}
 	echo ${substream#/proc/asound/Loopback/pcm1c/sub}
 }
 
 add_loop() {
+	local substream
 	substream=$(get_loopback)
 	[[ -n "$substream" ]] || return 1
-#	$ALSALOOP -f "${new_pcm[format]}" -c "${new_pcm[channels]}" -r "${new_pcm[rate]}" -C hw:Loopback,1,$substream -P bluealsa_raw:DEV="${new_pcm[addr]}",PROFILE="${new_pcm[profile]}" -t "$latency" >/dev/null 2>&1 &
-
-	$ALSALOOP -f "${new_pcm[format]}" -c "${new_pcm[channels]}" -r "${new_pcm[rate]}" -C hw:Loopback,1,$substream -P bluealsa_raw:DEV="${new_pcm[addr]}",PROFILE="${new_pcm[profile]}" -t "$latency" &
+	$ALSALOOP -f "${new_pcm[format]}" -c "${new_pcm[channels]}" -r "${new_pcm[rate]}" -C hw:Loopback,1,$substream -P bluealsa_raw:DEV="${new_pcm[addr]}",PROFILE="${new_pcm[profile]}" -t "$latency" >/dev/null 2>&1 &
 
 	pids["${new_pcm[id]}"]=$!
 	loopbacks["${new_pcm[id]}"]="$substream"
@@ -426,6 +425,7 @@ add_loop() {
 # get device alias from Bluez
 # $1 device dbus object
 get_alias() {
+	local alias
 	alias=$(dbus-send --print-reply=literal --system --dest=org.bluez "$1" \
 	    org.freedesktop.DBus.Properties.Get \
 		string:"org.bluez.Device1" string:"Alias")
@@ -437,9 +437,6 @@ set_property() {
 	case "$1" in
 		Device*)
 			new_pcm[device]="${1#Device: }"
-			;;
-		Sequence*)
-			new_pcm[sequence]="${1#Sequence: }"
 			;;
 		Transport*)
 			temp="${1#Transport: }"
@@ -469,11 +466,11 @@ set_property() {
 }
 
 add_pcm() {
+	local alias
 	alias=$(get_alias "${new_pcm[device]}")
 	[[ "$alias" ]] || return
 
 	name["${new_pcm[id]}"]="${alias} - ${new_pcm[profile]}"
-	sequences[${new-pcm[sequence]}]="${new_pcm[id]}"
 
 	add_loop
 
@@ -494,7 +491,6 @@ add_pcm() {
 }
 
 remove_pcm() {
-	unset sequences["$1"]
 	sed -i '/^pcm."'"${name["$1"]}"'/d' "$conffile"
 	kill "${pids["$1"]}" 2>/dev/null
 }
@@ -521,6 +517,7 @@ add_initial_pcms() {
 
 # remove all pcms if bluealsa service terminates
 handle_service_stopped_event() {
+	local item
         for item in "${!name[@]}" ; do
 			remove_pcm "$item"
         done
