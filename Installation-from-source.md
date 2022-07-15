@@ -66,7 +66,7 @@ cd build
 
 At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utils, one must install additional dependencies. For more information on obtaining each individual dependency, see the section [Additional Dependencies](#Additional-Dependencies) below. (Note that some codecs [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use.
 
-The bluealsa configure script offers all the standard autoconf options, and in addition the following options are available:
+The bluealsa configure script offers all the standard autoconf options, and in addition the following specific options are available. In this list `[not yet released]` indicates an option is available with the current git sources, but was first introduced after the most recent release; other options indicate the release in which they first appeared.
 
 ### Debugging options
 
@@ -206,6 +206,12 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 
 + `--with-systemdbluealsaaplayargs=ARGS`&emsp;&emsp;[since v4.0.0]\
    bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file, defaults to empty if not specified.
+
++ `--with-bluealsauser=USER`&emsp;&emsp;[not yet released]\
+   set up the installation to run `bluealsa` as user USER, defaults to root if not specified. When used with bluez <= 5.50, USER must be a member of the "bluetooth" group. This option configures the bluealsa.service file and also configures D-Bus to permit USER to own the service name `org.bluealsa`.
+
++ `--with-bluealsaaplayuser=USER`&emsp;&emsp;[not yet released]\
+   configure the systemd `bluealsa-aplay.service` unit file to run `bluealsa-aplay` as user USER, defaults to root if not specified. USER must be a member of the "audio" group.
 
 ### Environment Settings
 
