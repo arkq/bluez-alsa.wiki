@@ -30,3 +30,4 @@
 
 These pages apply to older releases of BlueALSA
 * [Using the BlueALSA ALSA pcm plugin](./|-ARCHIVE:-Using-the-BlueALSA-ALSA-pcm-plugin) (for release 3.1.0 and earlier)
+* [Systemd integration (outdated version)](./%7C-Archive:-Systemd-integration-(outdated-and-deprecated))
