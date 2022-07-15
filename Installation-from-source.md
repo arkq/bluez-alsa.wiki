@@ -70,13 +70,13 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 ### Debugging options
 
-+ `--enable-debug`\
++ `--enable-debug`&emsp;&emsp;[since v1.0.0]\
    enable debugging support (a *lot* of debug text will be written to the stderr of both the daemon and the alsa client).
 
-+ `--enable-debug-time`\
++ `--enable-debug-time`&emsp;&emsp;[since v1.2.0]\
    enable debug timing support
 
-+ `--with-libunwind`\
++ `--with-libunwind`&emsp;&emsp;[since v3.0.0]\
    use libunwind for call-stack unwinding - requires `libunwind` 1.1 or later.
 
 
@@ -84,31 +84,31 @@ The bluealsa configure script offers all the standard autoconf options, and in a
 
 By default, the bluealsa `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled are:
 
-+ `--enable-aac`\
++ `--enable-aac`&emsp;&emsp;[since v1.2.0]\
    enable AAC support - requires `fdk-aac` development headers and libraries
 
-+ `--enable-aptx`\
++ `--enable-aptx`&emsp;&emsp;[since v1.3.0]\
    enable apt-X support - BlueALSA supports two alternative aptX libraries: `openaptx` by @Arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` by @Arkq unless `--with-libopenaptx` is used.
 
-+ `--enable-aptx-hd`\
++ `--enable-aptx-hd`&emsp;&emsp;[since v2.0.0]\
    enable apt-X HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
-+ `--with-libopenaptx`\
++ `--with-libopenaptx`&emsp;&emsp;[since v3.1.0]\
    use libopenaptx for apt-X (HD); adding this option is recommended if one wants to use apt-X codecs - requires `libopenaptx` development headers and libraries
 
-+ `--enable-faststream`\
++ `--enable-faststream`&emsp;&emsp;[since v4.0.0]\
    enable FastStream support - no additional libraries required
 
-+ `--enable-lc3plus`\
++ `--enable-lc3plus`&emsp;&emsp;[since v4.0.0]\
    enable LC3plus support - requires `LC3plus` development headers and libraries
 
-+ `--enable-ldac`\
++ `--enable-ldac`&emsp;&emsp;[since v2.0.0]\
    enable LDAC support - requires `ldacBT` development headers and libraries
 
-+ `--enable-mp3lame`\
++ `--enable-mp3lame`&emsp;&emsp;[since v2.0.0]\
    enable MP3 support - requires `mp3lame` development headers and libraries
 
-+ `--enable-mpg123`\
++ `--enable-mpg123`&emsp;&emsp;[since v2.0.0]\
    enable MPG123 decoding support - requires `mpg123` development headers and libraries
 
 
@@ -116,7 +116,7 @@ By default, the bluealsa `configure` script builds only the mandated SBC codec s
 
 By default, the bluez-alsa `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec by explicitly enabling it on the `configure` command line:
 
-+ `--enable-msbc`\
++ `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
    enable mSBC support - requires `spandsp` development headers and libraries
 
 
@@ -124,15 +124,15 @@ By default, the bluez-alsa `configure` script builds only the mandated CVSD code
 
 Bluealsa can be built with additional features to improve compatibility with some other applications by enabling some or all of these features on the `configure` command line:
 
-+ `--enable-ofono`\
++ `--enable-ofono`&emsp;&emsp;[since v1.4.0]\
    enable HFP over oFono - requires no extra libraries at build time.
    Including this option will enable bluealsa's support for ofono. In this case bluealsa will defer all telephone integration to oFono if an ofono service is discovered at run-time. If no ofono service is available then bluealsa will fall back on its own internal HFP implementation.
  
-+ `--enable-upower`\
++ `--enable-upower`&emsp;&emsp;[since v2.1.0]\
    enable UPower integration - requires no extra libraries at build time.
    When built with this option, bluealsa will advertise support for a battery level indicator to bluetooth devices.
 
-+ `--disable-payloadcheck`\
++ `--disable-payloadcheck`&emsp;&emsp;[since v1.3.0]\
    disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0, and some Android versions)
    Earlier releases of Pulseaudio,  and also Android, set a non-compliant value in the payload type field of RTP packets, meaning that bluetooth standard compliant devices and applications (such as bluealsa) would reject those packets. This option disables that check in bluealsa, permitting a computer running PulseAudio to use another computer running bluealsa as an audio sink. This bug in PulseAudio was fixed in release 13.0; not sure which Android versions are affected.
 
@@ -141,37 +141,37 @@ Bluealsa can be built with additional features to improve compatibility with som
 
 A number of utility applications are included in the bluealsa sources. These options determine whether they are built or not. See the linked manual page for more information about each utility.
 
-+ `--disable-aplay`\
++ `--disable-aplay`&emsp;&emsp;[since v1.2.0]\
    disable building of bluealsa-aplay tool. See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst).\
    `bluealsa-aplay` is built by default - this option removes it from the build.\
    Requires `libdbus` development headers and libraries.
 
-+ `--enable-a2dpconf`\
++ `--enable-a2dpconf`&emsp;&emsp;[since v3.0.0]\
    enable building of a2dpconf tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
 
-+ `--enable-cli`\
++ `--enable-cli`&emsp;&emsp;[since v3.1.0]\
    enable building of bluealsa-cli tool. See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst).\
    Requires `libdbus` development headers and libraries.
 
-+ `--enable-rfcomm `\
++ `--enable-rfcomm `&emsp;&emsp;[since v1.3.0]\
    enable building of bluealsa-rfcomm tool.  See [manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst).\
    Requires `readline` development headers and libraries.
 
-+ `--enable-hcitop`\
++ `--enable-hcitop`&emsp;&emsp;[since v1.3.0]\
    enable building of hcitop tool\
    Requires `libbsd` and `ncurses` development headers and libraries.
 
 ### Documentation options
 
-+ `--enable-manpages`\
++ `--enable-manpages`&emsp;&emsp;[since v3.0.0]\
     build and install manpages for `bluealsa`, the bluealsa ALSA plugins, and the enabled utilities.
 
 ### Testing options
 
-+ `--enable-test`\
++ `--enable-test`&emsp;&emsp;[since v1.4.0]\
    build the unit test programs - requires `check` testing framework.
 
-+ `--with-coverage`\
++ `--with-coverage`&emsp;&emsp;[since v3.0.0]\
    use lcov for test coverage reporting - requires `lcov` 1.14 or later.
 
 
@@ -183,28 +183,28 @@ From alsa release 1.1.7 or later, the main alsa runtime configuration file conta
 
 For alsa release 1.1.6 and earlier, the bluealsa configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
 
-+ `--with-dbusconfdir=dir`\
++ `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
    path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config --variable=sysconfdir dbus-1` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
-+ `--with-alsaplugindir=dir`\
++ `--with-alsaplugindir=dir`&emsp;&emsp;[since v1.0.0]\
    path where ALSA plugin files are stored. By default, `configure` will use `pkg-config --variable=libdir alsa` to find the ALSA library install root on the build system, then append `/alsa-lib` and install the ALSA plugin library files there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
-+ `--with-alsaconfdir=dir`\
++ `--with-alsaconfdir=dir`&emsp;&emsp;[since v1.4.0]\
    path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default. 
 
-+ `--with-bash-completion[=DIR]`\
++ `--with-bash-completion[=DIR]`&emsp;&emsp;[since v3.1.0]\
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the bash-completion package to be installed on the runtime host.
 
-+ `--enable-systemd`\
++ `--enable-systemd`&emsp;&emsp;[since v4.0.0]\
    install default systemd service unit files for `bluealsa` and `bluealsa-aplay`.
 
-+ `--with-systemdsystemunitdir=DIR`
++ `--with-systemdsystemunitdir=DIR&emsp;&emsp;[since v4.0.0]\`
    path to systemd unit files.
 
-+ ` --with-systemdbluealsaargs=ARGS`\
++ ` --with-systemdbluealsaargs=ARGS`&emsp;&emsp;[since v4.0.0]\
    bluealsa arguments to be used in the installed bluealsa.service file, defaults to '-p a2dp-source -p a2dp-sink' if not specified
 
-+ `--with-systemdbluealsaaplayargs=ARGS`\
++ `--with-systemdbluealsaaplayargs=ARGS`&emsp;&emsp;[since v4.0.0]\
    bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file, defaults to empty if not specified.
 
 ### Environment Settings
