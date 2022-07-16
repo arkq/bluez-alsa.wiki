@@ -1,6 +1,5 @@
-> The examples in this article use the Debian systemd unit file style. BlueALSA release 4.0.0 and later now
-include installable unit files that use the Redhat unit file style, as recommended by the `systemd` developers. This article will be updated
-to explain the use of the new included unit files in due course.
+> _**The examples in this article use the Debian systemd unit file style. BlueALSA release 4.0.0 and later now**_
+_**include installable unit files that use the Redhat unit file style, as recommended by the `systemd` developers. This article is now outdated and deprecated; it is recommended to use the latest systemd unit files even with older BlueALSA releases, as documented in the [new Systemd integration article](./Systemd-integration).**_
 
 # Using bluealsa with systemd
 
