@@ -4,7 +4,7 @@ PulseAudio (https://www.freedesktop.org/wiki/Software/PulseAudio/) is the de-fac
 
 PulseAudio has its own bluetooth audio implementation which is sufficient in many common usage scenarios. If you _**need**_ to use PulseAudio for any reason then it is recommended to at least try its internal bluetooth audio implementation before attempting this integration. Conversely, if you do not need PulseAudio, then it is recommended to use BlueALSA for bluetooth audio and not to run PulseAudio at all.
 
-Of course, there  may be occasions when you find it necessary to run both services.This wiki article describes one method of using the two services in an integrated way. **This approach should be considered as "experimental" and as such suffers many compromises and limitations**.
+Of course, there may be rare occasions when you find it necessary to run both services. This wiki article describes one method of using the two services in an integrated way. **This approach should be considered as "experimental" and as such suffers many compromises and limitations**.
 
 Bluez allows only one service to register as provider of a bluetooth profile, so it is necessary to disable the PulseAudio bluetooth modules in order to use Pulseaudio in combination with BlueALSA.
 
@@ -59,6 +59,11 @@ symbolic link:
 /etc/alsa/conf.d/99-pulse.conf
 ```
 
+If you wish to continue using PulseAudio as the default ALSA PCM device you can do so by adding this line to your `~/.asoundrc` file:
+```
+pcm.!default pulse
+```
+
 ## Adding BlueALSA Devices as PulseAudio Sinks / Sources
 
 With the above changes, it is possible to run the BlueALSA service at the same
@@ -71,7 +76,7 @@ relevant if you need to use BlueALSA devices via the PulseAudio API (for
 example with Firefox on Ubuntu).
 
 To present BlueALSA PCMs via the PulseAudio API it is necessary to do a little
-more preparation of the configration, add then to load the relevant modules into
+more preparation of the configration, and then to load the relevant modules into
 PulseAudio manually. The following 3 steps describe this procedure.
 
 ### 1. Define ALSA PCM for BlueALSA with no conversions
@@ -84,7 +89,7 @@ It is recommended to allow PulseAudio to perform any necessary audio format conv
 Put the following into that file:
 ```
 pcm.bluealsa_raw {
-	@args [ DEV PROFILE DELAY SRV ]
+	@args [ DEV PROFILE CODEC VOL SOFTVOL DELAY SRV ]
 	@args.DEV {
 		type string
 		default {
@@ -97,6 +102,27 @@ pcm.bluealsa_raw {
 		default {
 			@func refer
 			name defaults.bluealsa.profile
+		}
+	}
+	@args.CODEC {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.codec
+		}
+	}
+	@args.VOL {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.volume
+		}
+	}
+	@args.SOFTVOL {
+		type string
+		default {
+			@func refer
+			name defaults.bluealsa.softvol
 		}
 	}
 	@args.DELAY {
@@ -116,6 +142,9 @@ pcm.bluealsa_raw {
 	type bluealsa
 	device $DEV
 	profile $PROFILE
+	codec $CODEC
+	volume $VOL
+	softvol $SOFTVOL
 	delay $DELAY
 	service $SRV
 }
@@ -154,7 +183,7 @@ _**Important Note:**_
 `pavucontrol` by default shows volume meters for each device, and these prevent
 the devices from being suspended while `pavucontrol` is running. To disable the
 volume meters, and thus enable the auto suspend feature when `pavucontrol` is
-running, go to the **Configuration** tab and uncheck the "Show volume meters"
+running, go to the pavucontrol **Configuration** tab and uncheck the "Show volume meters"
 checkbox in the bottom left-hand corner.
 
 
@@ -190,9 +219,9 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:
 
 ## Automating The Addition Of BlueALSA Devices to PulseAudio
 
-It is possible to automate the above procedure by running a service that listens for D-Bus PCMAdded and PCMRemoved events from BlueALSA and invokes the above `pactl` commands in response. The following example script demonstrates how that might be done.
+It is possible to automate the above procedure by running a service that listens for D-Bus ObjectManager events from org.bluealsa and invokes the above `pactl` commands in response to the addtition and removal of BlueALSA PCMs. The following example script demonstrates how that might be done by using the BlueALSA utilty `bluealsa-cli` to perform the event monitoring.
 
-> The script requires a version of the `bluealsa-cli` utility that is in the current bluez-alsa project sources, but not yet in any releases, so it is necessary to build BlueALSA from source to use this script. Be sure to add the option `--enable-cli` to build the `bluealsa-cli` utility.
+> The script requires features of the `bluealsa-cli` utility were introduced in BlueALSA release v4.0.0, and will not work will older releases. Be sure to add the configure option `--enable-cli` to build the `bluealsa-cli` utility when building BlueALSA from source.
 
 ### 1. Create D-Bus service
 
