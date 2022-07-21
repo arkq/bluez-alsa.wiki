@@ -245,3 +245,54 @@ Setting local microphone control levels with alsamixer or amixer is critical to 
   `amixer -D hw:0 sset "Internal Mic Boost" 0`
 
 If the sound level from the microphone is too low, steadily increase the "Capture" control level until the "hiss" becomes noticable. If the sound level is still too low, increase the microphone boost level, one step at a time, again stopping before the sound becomes distorted or the "hiss" becomes too loud.
+
+## Use case: HFP over HCI on the TI WL1831MOD
+
+The [TI WL1831MOD](https://www.ti.com/product/WL1831MOD) is a WiFi/Bluetooth combo chip that is supported by stock BT drivers in the Linux kernel.  The chip provides both [HCI and I2S pins](https://www.ti.com/document-viewer/WL1831MOD/datasheet/GUID-B546648E-ADF6-4A4B-9FE3-42B34D76557B#TITLE-SWRS152TOCWRAPPER_TERMINAL_CONFIGURATION_AND_FUNCTIONS).  The chip is connected to an Intel SoM and would require custom software support to use ALSA over the I2S pins.  Use of the HCI pins can be handled via BlueAlsa.  The HCI pins are connected to a UART, which means they show up in Linux as _/dev/ttyS[num]_.  HFP with BlueAlsa will be supported with [ofonod](https://git.kernel.org/pub/scm/network/ofono/ofono.git/tree/).
+
+The TI WL1831MOD defaults to HFP over I2S.  However, the audio can be routed to the HCI pins using a **Vendor Specific** command issued with the _hcitool_ utility (see the section on **The SCO Routing Issue**).  Sadly this command is not included in the [TI WL1832MOD documentation](https://www.ti.com/lit/ug/swru442b/swru442b.pdf?ts=1657666424558&ref_url=https%253A%252F%252Fwww.ti.com%252Fproduct%252FWL1831MOD), but can be found in a [similar chip's documentation](https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/538/47427.CC256x-VS-HCI-Commands-_2D00_-Texas-Instruments-Wiki.pdf).
+
+The following steps are taken to test HFP on this chip.
+1. Start pairing on remote device.
+1. Bring up the hci interface on the local device.
+    1. (enable GPIO as needed)
+    1. hciattach "/dev/ttyS[num]" texas 115200
+    1. hciconfig hci0 up
+    1. hciconfig hci0 name "BlueAlsaTest"
+1. Route audio from I2S pins to the HCI pins.
+    1. hcitool cmd 0x3f 0x0210 0x01 0x78 0xff 0x01 0xff
+1. Enable ofonod (giving it time to come up gracefully) and BlueAlsa.
+    1. ofonod && sleep 2
+    1. bluealsa -S -i hci0 -p hfp-ofono
+1. Enable the bluetooth device.
+    1. bluetoothctl power on
+    1. bluetoothctl discoverable on
+    1. bluetoothctl pairable on
+1. Use bluetoothctl to scan for a specified client
+    1. bluetoothctl --timeout 30 scan on
+1. Configure BT agents for the chip
+
+>    bluetoothctl << EOF <br>
+>    trust [remote BT mac] <br>
+>    agent KeyboardDisplay <br>
+>    default-agent <br>
+>    EOF
+
+Launch bluetoothctl cli to pair and connect the local device to the remote device.
+1. bluetoothctl
+1. bluetooth> pair [remote BT mac]
+1. (Enter PIN when requested, on both devices)
+1. bluetooth> connect [remote BT mac]
+
+Note: Routing audio to the HCI pins may be integrated into bluealsa at a later time which means that manual step will no longer be required.
+
+At this point the TI WL1831MOD is connected to the remote device, such as a mobile phone.  If you use the phone to dial into, for example, a [Jitsi](https://meet.jit.si/) session you can then test the connection in both directions without requiring the local device to have speakers configured.
+
+1. Play audio from TI device to Jitsi
+    1. aplay -D bluealsa:[local BT mac],sco [wav file]
+    1. (listen on speakers configured to Jitsi session)
+1. Record audio from Jitsi to TI device
+    1. arecord -D bluealsa:[local BT mac],sco [wav file]
+    1. (talk on mic configured to Jitsi session)
+    1. Ctrl-C to stop arecord
+    1. Copy recorded wav to desktop and playback to verify audio.
