@@ -38,14 +38,30 @@ Once the installation is complete, `systemd` needs to be informed of the new ser
 systemctl daemon-reload
 ```
 
-Please consult your distribution's documentation or the [systemd documentation](https://www.freedesktop.org/wiki/Software/systemd/) if you need help with using systemd services.
-
 ## Earlier BlueALSA releases
 
 If using BlueALSA v3.1.0 or earlier, systemd unit files are not included in the sources. The file templates can be obtained from the latest sources: [bluealsa service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa.service.in) and [bluealsa-aplay service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa-aplay.service.in). It is necessary to modify the `User=` and `ExecStart=` directives in both templates then save them without the `.in` suffix to create usable systemd service files. For example, the `bluealsa.service` file may be edited to contain the lines
 ```
 User=root
 ExecStart=/usr/bin/bluealsa -p a2dp-source -p a2dp-sink
+```
+
+## Usage
+
+Please consult your distribution's documentation or the [systemd documentation](https://www.freedesktop.org/wiki/Software/systemd/) if you need help with using systemd services.
+
+The service unit files can be used to start bluealsa and bluealsa-aplay when the bluetooth subsystem starts (typically at boot) by "enabling" them:
+```
+sudo systemctl enable bluealsa.service
+sudo systemctl enable bluealsa-aplay.service
+```
+
+Note that if using `bluealsa-aplay` with HFP or HSP (`bluealsa-aplay --profile-sco`) then it should not be started at boot on a gateway host (HFP-AG or HSP-AG); this is because it will cause `bluealsa` to aquire the SCO transport as soon as a device connects, even though there may be no audio stream available in either direction at that time. This will waste bandwidth and battery power on the remote device. It is OK to start `bluealsa-aplay` at boot on a hands-free/headset host (HFP-HF or HSP-HS) because in that role `bluealsa` will not immediately acquire the transport.
+
+It is also possible to start and stop either service manually, whether "enabled" or not, for example:
+```
+sudo systemctl start bluealsa.service
+sudo systemctl stop bluealsa.service
 ```
 
 ## Debugging and Troubleshooting
