@@ -33,6 +33,8 @@ sudo adduser bluealsa bluetooth
 ```
 (Note that `adduser` is a Debian utility; other distributions will likely have alternative utilities, each with its own command-line syntax).
 
+For more details on the BlueALSA configure options for systemd, see the "Installation Options" section of the [Installation from source](./Installation-from-source#installation-options) wiki page.
+
 Once the installation is complete, `systemd` needs to be informed of the new services by running (as root)
 ```
 systemctl daemon-reload
@@ -45,6 +47,62 @@ If using BlueALSA v3.1.0 or earlier, systemd unit files are not included in the 
 User=root
 ExecStart=/usr/bin/bluealsa -p a2dp-source -p a2dp-sink
 ```
+
+## Security Sandbox
+
+The BlueALSA service unit files include comprehensive security sandbox directives aimed at providing the most complete lock-down possible and thereby reducing the security risk exposure to an absolute minimum.
+
+A default install, with user `root` for both services, results in the following security analysis report for `bluealsa.service` from `systemd-analyze security bluealsa.service` (showing only those items identified as security risks):
+
+```
+✗ PrivateNetwork=                    Service has access to the host's network                            0.5
+✗ User=/DynamicUser=                 Service runs as root user                                           0.4
+✗ RestrictAddressFamilies=~…         Service may allocate exotic sockets                                 0.3
+✗ DeviceAllow=                       Service has a device ACL with some special devices                  0.1
+✗ RootDirectory=/RootImage=          Service runs within the host's root directory                       0.1
+✗ RestrictAddressFamilies=~AF_UNIX   Service may allocate local sockets                                  0.1
+✗ ProcSubset=                        Service has full access to non-process /proc files (/proc subset=)  0.1
+
+Overall exposure level for bluealsa.service: 1.2 OK 🙂
+```
+
+The exposure level can be further reduced by running the service as a non-root user as described in [Installation](#Installation) above. This removes the `User=/DynamicUser=` score resulting in an overall rating of:
+```
+Overall exposure level for bluealsa.service: 0.8 SAFE 😀
+```
+
+The remaining directives cannot be further tightened because they are required for the function of the `bluealsa` service. Each of the exposure report scoring items is discussed here:
+
+   - PrivateNetwork=\
+      Permits creation of Unix Domain sockets, which is required for HFP/HSP RFCOMM function. If a system does not require SCO support, then PrivateNetwork can be enabled. Note that the client PCM control sockets are actually created by D-Bus, so `bluealsa` does not need this permission for those; however see also `RestrictAddressFamilies=~AF_UNIX` below.
+   - RestrictAddressFamilies=~…\
+      The "exotic" sockets referenced here are in fact Bluetooth sockets which are required for access to the HCI through which all bluetooth data flows.
+   - DeviceAllow=\
+      This is actually a consequence of the `ProtectClock=true` directive, and is therefore not avoidable.
+   - RootDirectory=/RootImage=\
+      The purpose of this directive is to run the service in a `chroot()` jail. Since that would require a full set of the dependency libraries within the chroot, it is not possible for the BlueALSA installer to set this up in a generic way. In general, use of `User=` in combination with the other directives here gives equivalent protection. 
+   - RestrictAddressFamilies=~AF_UNIX\
+      Use of Unix domain sockets is required so that clients can connect to the `bluealsa` service.
+   - ProcSubset=\
+      Although `bluealsa` does not need access to other processes' data, it does require access to certain kernel APIs, which would be denied by setting this directive.
+
+`systemd-analyze security bluealsa-aplay.service` produces a similar report:
+```
+✗ PrivateNetwork=                     Service has access to the host's network                            0.5
+✗ User=/DynamicUser=                  Service runs as root user                                           0.4
+✗ DeviceAllow=                        Service has a device ACL with some special devices                  0.1
+✗ RootDirectory=/RootImage=           Service runs within the host's root directory                       0.1
+✗ RestrictAddressFamilies=~AF_UNIX    Service may allocate local sockets                                  0.1
+✗ ProcSubset=                         Service has full access to non-process /proc files (/proc subset=)  0.1
+✗ PrivateDevices=                     Service potentially has access to hardware devices                  0.2
+
+Overall exposure level for bluealsa-aplay.service: 1.2 OK 🙂
+```
+... and again use of a non-root user gives the same improvement:
+``` 
+Overall exposure level for bluealsa-aplay.service: 0.8 SAFE 😀
+```
+The only difference from the `bluealsa` report is that `bluealsa-aplay` does not require bluetooth sockets, but that is balanced by the need for access to hardware sound devices (`PrivateDevices=`).
 
 ## Usage
 
