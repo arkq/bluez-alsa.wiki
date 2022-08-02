@@ -33,7 +33,6 @@ The following are all format conversion plugins, and they are invoked as needed 
 - **lfloat**
 - **mulaw**
 - **rate**
-ttps://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
 
 ## Useful plugins
 
@@ -116,7 +115,7 @@ ttps://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
    }
    ```
  
-   When sending to a BlueALSA device in combination with a soundcard device we need to use BlueALSA as the first "slave". There is likely to be an uncomfortable "echo" effect to to the large delay in bluetooth audio compared to a local soundcard, but we can compensate for this by applying extra delay to the souncsrd PCM. For this we use the ALSA `upmix` plugin, which is included in the `alsa-plugins` package by most distributions. `upmix` adds a delay to channels 2 and 3 (ie rear left and rear right) when upmixing from a stereo source to a 4-channel sink, so we need to use those channels for the hardware device, and channels 0 and 1 for the BlueALSA device. So for example to apply a delay of 200ms:
+   When sending to a BlueALSA device in combination with a soundcard device we need to use BlueALSA as the first "slave". There is likely to be an uncomfortable "echo" effect due to the large delay in bluetooth audio compared to a local soundcard, but we can compensate for this by applying extra delay to the souncsrd PCM. For this we use the ALSA `upmix` plugin, which is included in the `alsa-plugins` package by most distributions. `upmix` adds a delay to channels 2 and 3 (ie rear left and rear right) when upmixing from a stereo source to a 4-channel sink, so we need to use those channels for the hardware device, and channels 0 and 1 for the BlueALSA device. So for example to apply a delay of 200ms:
    ```
    # Example PCM plays to both BlueALSA device 11:22:33:44:55:66 and the
    # first souncard, with a delay of 200 miiliseconds to the soundcard.
@@ -167,7 +166,7 @@ ttps://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
    ```
 
 - **softvol**\
-   The `softvol` plugin creates a user volume control for its "slave" PCM; the control is associated with a soundcard and appears in the mixer for that soundcard. As BlueALSA creates its own mixer device withe controls for all BlueALSA PCMs, it is not necessary to use the ALSA softvol in this way. However, there may be some circumstances in which it is desirable to have a BlueALSA control appear in the same mixer as the sound card controls, in which case these examples may be helpful. Note that once created, the control will persist, it will not be removed when the BlueALSA device disconnects.
+   The `softvol` plugin creates a user volume control for its "slave" PCM; the control is associated with a soundcard and appears in the mixer for that soundcard. As BlueALSA creates its own mixer device with controls for all BlueALSA PCMs, it is not necessary to use the ALSA softvol in this way. However, there may be some circumstances in which it is desirable to have a BlueALSA control appear in the same mixer as the sound card controls, in which case these examples may be helpful. Note that once created, the control will persist, it will not be removed when the BlueALSA device disconnects.
 
    To be useful with BlueALSA the control name must not already exist on the card, otherwise it will control the card and not the BlueALSA PCM. This example creates a volume scale control called "BlueALSA" that controls the default BlueALSA device. The control appears in the mixer for card 0.
    ```
@@ -201,7 +200,7 @@ ttps://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
    }
    ```
 
-   To remove user controls, it is not sufficient to delete the definition from the ALSA configuration as they will still persist in kernel memory. To remove ***all*** `softvol`, use the ALSA utility:
+   To remove user controls, it is not sufficient to delete the definition from the ALSA configuration as they will still persist in kernel memory. To remove ***all*** `softvol` controls, use the ALSA `alsactl` utility:
    ```
    alsactl clean
    ```
