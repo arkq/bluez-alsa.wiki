@@ -20,10 +20,14 @@
 	- [bluealsa-rfcomm](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
 	- [hcitop](https://github.com/Arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
 	- [BlueALSA ALSA plugins](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
+* [Using BlueALSA with other ALSA plugins](./Using-BueALSA-with-other-ALSA-plugins)
 * [Using BlueALSA as default ALSA PCM](./Using-BlueALSA-as-default-ALSA-PCM)
 * [Using BlueALSA with HFP and HSP devices](./Using-BlueALSA-with-HFP-and-HSP-Devices)
 * [Using BlueALSA with dmix](./Using-BlueALSA-with-dmix)
 * [Using bluealsa-aplay with dsnoop](./Using-bluealsa‐aplay-with-dsnoop)
+
+### Guidance for Specific Use Cases
+
 * [Setting up a USB audio device as a Bluetooth speaker under Ubuntu](./Setting-up-a-USB-audio-device-as-a-Bluetooth-speaker-under-Ubuntu)
 
 ## Archived Pages
