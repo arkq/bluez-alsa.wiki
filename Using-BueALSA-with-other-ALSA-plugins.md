@@ -1,0 +1,209 @@
+# Using BlueALSA with other ALSA Plugins
+
+The purpose of this article to illustrate how the BlueALSA PCM plugin can be used with the various plugins built-in to alsa-lib. Some of the ALSA plugins are designed specifically for use with sound cards and will not work with any other I/O device type such as BlueALSA; some others are not relevant beacuse they do not perform any useful function in combination with BlueALSA.
+
+It is recommended to read the [BlueALSA plugins manual page](../blob/main/doc/bluealsa-plugins.7.rst) and the [ALSA PCM plugins documentation](https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html) before proceeding with the examples here.  
+
+## Plugins that cannot be used with BlueALSA
+
+The following plugins are designed specifically for use with sound cards and cannot be used with any I/O device type except `hw`.
+- **dmix**
+- **dshare**
+- **dsnoop**
+
+## Plugins that are not relevant to BlueALSA
+
+- **null**\
+	The `null` plugin discards all playback samples, and generates a stream of null samples for capture.
+- **copy**\
+   The `copy` plugin merely introduces a copy buffer, and its only practical use is to convert the access mode from MMAP mode to RW mode.
+- **mmap_emul**\
+	The `mmap_emul` plugin coverts the access mode from RW to MMAP.
+
+BlueALSA supports both MMAP and RW access modes, so neither `copy` nor `mmap_emul` is necessary.
+ 
+
+## Trivial filter plugins
+
+The following are all format conversion plugins, and they are invoked as needed automatically by the `plug` plugin, so it is rare to need to use any of them explicitly with BlueALSA.
+- **adpcm**
+- **alaw**
+- **iec958**
+- **linear**
+- **lfloat**
+- **mulaw**
+- **rate**
+ttps://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
+
+## Useful plugins
+
+- **empty**\
+   The `empty` plugin merely passes all API calls through to its slave. Its main use is to permit binding of arguments, and creation of a new hint description. So for example, to create a bluealsa PCM specifically for one particular bluetooth device, say 00:11:22:33:44:55:66, we could use:
+   ```
+   pcm.speaker1 {
+   	type empty
+   	slave.pcm "bluealsa:DEV=00:11:22:33:44:55:66"
+   	hint.description "Bluetooth Speaker Number One"
+   }
+   ``` 
+
+- **asym**\
+   The `asym` plugin allows to use different devices for capture and playback, accessed by the same PCM id. BlueALSA can be used as capture slave, playback slave, or both. In the following example, playback streams are directed to the default BlueALSA device, and capture streams are taken from the built-in system default source (for example an on-board microphone).
+   ```
+   pcm.asym_demo {
+   	type asym
+   	playback.pcm "bluealsa"
+   	capture.pcm "sysdefault"
+   	hint.description "Playback to bluetooth, capture from local microphone"
+   }
+   ```
+   Please note that the asym plugin requires both slaves to be available, so that if no BlueALSA device is connected then it is not possible to use this PCM to capture either.
+
+- **file**\
+   The `file` plugin copies the stream to a file, fifo, or command pipeline. BlueALSA can be used as slave. For example, to save a stream as a wav file while playing or capturing from the default BlueALSA device:
+   ```
+   pcm.file_demo {
+   	type file
+   	slave.pcm "bluealsa"
+   	file "file-plugin-demo-%r:%c:%f.wav"
+   	format "wav"
+   	hint.description "Copy bluetooth audio stream to file"
+   }
+   ```
+
+-  **route**\
+   The `route` plugin defines a map from client channels to slave channels, and can optionally apply a volume adjustment to each channnel. For simple use cases, such as mapping a stereo source to a mono device (such as a HSP/HFP device) the plugin is invoked automatically by the `plug` plugin. However, it can be useful in conjunction with the `multi` plugin.
+
+- **multi**\
+   The `multi` plugin permits channels from a single client to be split between multiple slaves. So for example it can be used to play from a single application to two bluetooth headsets at the same time, or to a bluetooth speaker and wired speakers at the same time.
+
+   When using a BlueALSA device in conjunction with a hardware device, note that the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not called correctly, causing failure of the `multi`. This means that other plugins (in particular `dmix`) which also require to be "master slave" cannot be used with BlueALSA within a `multi` plugin device. Note that with many soundcards, the ALSA definition of `default` and `sysdefault` PCMs includes `dmix`, making them also incompatible with BlueALSA in a `multi`.
+
+   Because a BlueALSA PCM cannot be used by more than one process at a time, this means that the same restriction applies to any `multi` that includes a BlueALSA PCM. So the lack of compatibility with `dmix` is  not as restrictive as it may at first appear.
+
+   Note that `multi` requires all its "slave" devices to be available, so if the BlueALSA device disconnects then the whole of the `multi` will fail.
+
+   An example of using the `multi` plugin to play audio to 2 bluetooth headsets simultaneously:
+   ```
+   pcm.bluealsa-multi {
+   	type plug
+   	slave.pcm {
+   		type multi
+   		slaves {
+   			a {
+   				pcm "bluealsa:11:22:33:44:55:66"
+   				channels 2
+   			}
+   			b {
+   				pcm "bluealsa:AA:BB:CC:DD:EE:FF"
+   				channels 2
+   			}
+   		}
+   		bindings [
+   			{ slave a channel 0 }
+   			{ slave a channel 1 }
+   			{ slave b channel 0 }
+   			{ slave b channel 1 }
+   		]
+   	}
+   	ttable {
+   		0.0 1.0
+   		1.1 1.0
+   		0.2 1.0
+   		1.3 1.0
+   	}
+   	hint.description "Two Bluetooth Devices Together"
+   }
+   ```
+ 
+   When sending to a BlueALSA device in combination with a soundcard device we need to use BlueALSA as the first "slave". There is likely to be an uncomfortable "echo" effect to to the large delay in bluetooth audio compared to a local soundcard, but we can compensate for this by applying extra delay to the souncsrd PCM. For this we use the ALSA `upmix` plugin, which is included in the `alsa-plugins` package by most distributions. `upmix` adds a delay to channels 2 and 3 (ie rear left and rear right) when upmixing from a stereo source to a 4-channel sink, so we need to use those channels for the hardware device, and channels 0 and 1 for the BlueALSA device. So for example to apply a delay of 200ms:
+   ```
+   # Example PCM plays to both BlueALSA device 11:22:33:44:55:66 and the
+   # first souncard, with a delay of 200 miiliseconds to the soundcard.
+
+   pcm.bt+hw {
+   	type plug
+   	slave {
+   		# tell "plug" to convert any mono source to stereo before passing to
+   		# upmix. This guarantees that upmix will apply the delay
+   		channels 2
+   		pcm {
+   			type upmix
+   			channels 4
+   			delay 200
+   			slave.pcm {
+   				type route
+   				slave.pcm {
+   					type multi
+   					slaves {
+   						bt {
+   						pcm "bluealsa:11:22:33:44:55:66"
+   							channels 2
+   						}
+   						hw {
+   							# This device must not use "dmix"
+   							pcm "plughw:0,0"
+   							channels 2
+   						}
+   					}
+   					bindings [
+   						{ slave bt channel 0 }
+   						{ slave bt channel 1 }
+   						{ slave hw channel 0 }
+   						{ slave hw channel 1 }
+   					]
+   				}
+   				ttable {
+   					0.0 1.0
+   					1.1 1.0
+   					2.2 1.0
+   					3.3 1.0
+   				}
+   			}
+   		}
+   	}
+   	hint.description "Bluetooth and Wired Speakers Together"
+   }
+   ```
+
+- **softvol**\
+   The `softvol` plugin creates a user volume control for its "slave" PCM; the control is associated with a soundcard and appears in the mixer for that soundcard. As BlueALSA creates its own mixer device withe controls for all BlueALSA PCMs, it is not necessary to use the ALSA softvol in this way. However, there may be some circumstances in which it is desirable to have a BlueALSA control appear in the same mixer as the sound card controls, in which case these examples may be helpful. Note that once created, the control will persist, it will not be removed when the BlueALSA device disconnects.
+
+   To be useful with BlueALSA the control name must not already exist on the card, otherwise it will control the card and not the BlueALSA PCM. This example creates a volume scale control called "BlueALSA" that controls the default BlueALSA device. The control appears in the mixer for card 0.
+   ```
+   	pcm.bluealsa-vol {
+   		type softvol
+   		slave.pcm "bluealsa"
+   		control {
+   			name "BlueALSA Playback Volume"
+   			card 0
+   		}
+   	}
+   ```
+
+   To create a "simple" control that has both volume scale and mute switch it is necessary to add them individually to the PCM. For example:
+   ```
+   pcm.bluealsa-vol {
+   		type softvol
+   		resolution 2
+   		control {
+   			name "BlueALSA Playback Switch"
+   			card 0
+   		}
+   		slave.pcm {
+   			type softvol
+   			slave.pcm "bluealsa"
+   			control {
+   				name "BlueALSA Playback Volume"
+   				card 0
+   			}
+   		}
+   }
+   ```
+
+   To remove user controls, it is not sufficient to delete the definition from the ALSA configuration as they will still persist in kernel memory. To remove ***all*** `softvol`, use the ALSA utility:
+   ```
+   alsactl clean
+   ```
+
+   Do not worry that all other `softvol` created controls are also removed; ALSA will re-create them the next time the associated PCM is used.
