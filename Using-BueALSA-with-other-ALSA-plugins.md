@@ -117,7 +117,7 @@ pcm.bluealsa-multi {
 		0.2 1.0
 		1.3 1.0
 	}
-	hint.description "Two Bluetooth Devices Together"
+	hint.description "Two Bluetooth Devices Together|IOIDOutput"
 }
 ```
  
@@ -167,7 +167,7 @@ pcm.bt+hw {
 			}
 		}
 	}
-	hint.description "Bluetooth and Wired Speakers Together"
+	hint.description "Bluetooth and Wired Speakers Together|IOIDOutput"
 }
 ```
 
@@ -186,6 +186,7 @@ pcm.bluealsa-vol {
 		name "BlueALSA Playback Volume"
 		card 0
 	}
+	hint.description "Bluetooth Playback with Softvol|IOIDOutput"
 }
 ```
 
@@ -206,6 +207,7 @@ pcm.bluealsa-vol {
 			card 0
 		}
 	}
+	hint.description "Bluetooth Playback with Softvol|IOIDOutput"
 }
 ```
 
