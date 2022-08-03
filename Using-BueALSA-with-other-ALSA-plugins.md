@@ -2,7 +2,7 @@
 
 The purpose of this article to illustrate how the BlueALSA PCM plugin can be used with the various plugins built-in to alsa-lib. Some of the ALSA plugins are designed specifically for use with sound cards and will not work with any other I/O device type such as BlueALSA; some others are not relevant because they do not perform any useful function in combination with BlueALSA. However many of them can be used to good effect with BlueALSA devices.
 
-It is recommended to read the [BlueALSA plugins manual page](../blob/main/doc/bluealsa-plugins.7.rst) and the [ALSA PCM plugins documentation](https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html) before proceeding with the examples here. If you are unfamiliar with the ALSA configuration syntax, it is defined here: [ALSA Configuration files](https://www.alsa-project.org/alsa-doc/alsa-lib/conf.html).
+It is recommended to read the [BlueALSA plugins manual page](../blob/master/doc/bluealsa-plugins.7.rst) and the [ALSA PCM plugins documentation](https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html) before proceeding with the examples here. If you are unfamiliar with the ALSA configuration syntax, it is defined here: [ALSA Configuration files](https://www.alsa-project.org/alsa-doc/alsa-lib/conf.html).
 
 ## Plugins that cannot be used with BlueALSA
 
