@@ -1,6 +1,6 @@
 # Using BlueALSA with other ALSA Plugins
 
-The purpose of this article to illustrate how the BlueALSA PCM plugin can be used with the various plugins built-in to alsa-lib. Some of the ALSA plugins are designed specifically for use with sound cards and will not work with any other I/O device type such as BlueALSA; some others are not relevant because they do not perform any useful function in combination with BlueALSA. However many of them can be used to good effect with BlueALSA devices.
+The purpose of this article is to illustrate how the BlueALSA PCM plugin can be used with the various plugins built-in to alsa-lib. Some of the ALSA plugins are designed specifically for use with sound cards and will not work with any other I/O device type such as BlueALSA; some others are not relevant because they do not perform any useful function in combination with BlueALSA. However many of them can be used to good effect with BlueALSA devices.
 
 It is recommended to read the [BlueALSA plugins manual page](../blob/master/doc/bluealsa-plugins.7.rst) and the [ALSA PCM plugins documentation](https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html) before proceeding with the examples here. If you are unfamiliar with the ALSA configuration syntax, it is defined here: [ALSA Configuration files](https://www.alsa-project.org/alsa-doc/alsa-lib/conf.html).
 
@@ -74,6 +74,24 @@ pcm.file_demo {
 }
 ```
 
+The audio parameters of the audio recorded by the `file` plugin (i.e. rate, channels, sample format) are as passed from/to the client. The above example has the `file` instance called directly by the application, so the recording will have the audio parameters of the application. If we wish to record with the parameters used by the bluetooth stream we must place the `plug` plugin as *client* of the `file` plugin, and remove `plug` from the slave of the `file` plugin (remember that the `bluealsa` plugin has `plug` included in its definition). So we cannot use the pre-defined `bluealsa` PCM, and have to define our own slave PCM of type "bluealsa". To specify the "default" BlueALSA device we use the special address `00:00:00:00:00:00`.
+```
+pcm.file_demo2 {
+	type plug
+	slave.pcm {
+		type file
+		file "file-plugin-demo-%r:%c:%f.wav"
+		format "wav"
+		slave.pcm {
+			type bluealsa
+			device "00:00:00:00:00:00"
+			profile "a2dp"
+		}
+		hint.description "Copy bluetooth audio stream to file (bluetooth audio parameters)"
+	}
+}
+
+```
 ### route
 
 The `route` plugin defines a map from client channels to slave channels, and can optionally apply a volume adjustment to each channnel. For simple use cases, such as mapping a stereo source to a mono device (such as a HSP/HFP device) this plugin is invoked automatically by the `plug` plugin. However, it can be useful in conjunction with the `multi` plugin.
@@ -142,7 +160,7 @@ pcm.bt+hw {
 					type multi
 					slaves {
 						bt {
-						pcm "bluealsa:11:22:33:44:55:66"
+							pcm "bluealsa:11:22:33:44:55:66"
 							channels 2
 						}
 						hw {
