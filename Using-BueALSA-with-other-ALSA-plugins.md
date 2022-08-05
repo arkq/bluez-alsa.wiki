@@ -39,7 +39,20 @@ The following are format conversion or channel mapping plugins, and they are inv
 
 ### plug
 
-The `plug` plugin type performs automatic conversion of audio parameters where required if the "slave" device is not capable of handling the stream parameters required by the client. It does so by inserting one or more of the above conversion plugins into the audio processing chain. The BlueALSA pre-defined PCM, `bluealsa`, includes `plug` within its definition, but if you define your own PCM of type `bluealsa` then the `plug` must be added explictly if required.
+The `plug` plugin type performs automatic conversion of audio parameters where required if the "slave" device is not capable of handling the stream parameters used by the client. It does so by inserting one or more of the above conversion plugins into the audio processing chain. The BlueALSA pre-defined PCM, `bluealsa`, includes `plug` within its definition, but if you define your own PCM of type `bluealsa` then the `plug` must be added explictly if required. For example, to define a PCM called `bt-headset` that automatically converts an audio stream to the correct parameters then plays it to the bluetooth A2DP device at address 11:22:33:44:55:66, we can use either of the following equivalent forms:
+```
+pcm.bt-headset {
+	type plug
+	slave.pcm {
+		type bluealsa
+		device "11:22:33:44:55:66"
+		profile "a2dp"
+	}
+}
+```
+```
+pcm.bt-headset "bluealsa:DEV=11:22:33:44:55:66,PROFILE=a2dp"
+```
 
 ### empty
 
