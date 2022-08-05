@@ -23,9 +23,9 @@ The following plugins are designed specifically for use with sound cards and can
 BlueALSA supports both MMAP and RW access modes, so neither `copy` nor `mmap_emul` is necessary.
  
 
-## Trivial filter plugins
+## Plugins that are automatically invoked by `plug`
 
-The following are all format conversion plugins, and they are invoked as needed automatically by the `plug` plugin, so it is rare to need to use any of them explicitly with BlueALSA.
+The following are format conversion or channel mapping plugins, and they are invoked as needed automatically by the `plug` plugin, so it is rare to need to use any of them explicitly with BlueALSA.
 - **adpcm**
 - **alaw**
 - **iec958**
@@ -33,12 +33,17 @@ The following are all format conversion plugins, and they are invoked as needed 
 - **lfloat**
 - **mulaw**
 - **rate**
+- **route**
 
 ## Useful plugins
 
+### plug
+
+The `plug` plugin type performs automatic conversion of audio parameters where required if the "slave" device is not capable of handling the stream parameters required by the client. It does so by inserting one or more of the above conversion plugins into the audio processing chain. The BlueALSA pre-defined PCM, `bluealsa`, includes `plug` within its definition, but if you define your own PCM of type `bluealsa` then the `plug` must be added explictly if required.
+
 ### empty
 
-The `empty` plugin merely passes all API calls through to its slave. Its main use is to permit binding of arguments, and creation of a new hint description. So for example, to create a bluealsa PCM specifically for one particular bluetooth device, say 00:11:22:33:44:55:66, we could use:
+The `empty` plugin type merely passes all API calls through to its slave. Its main use is to permit binding of arguments, and creation of a new hint description. So for example, to create a bluealsa PCM specifically for one particular bluetooth device, say 00:11:22:33:44:55:66, we could use:
 ```
 pcm.speaker1 {
 	type empty
@@ -49,7 +54,7 @@ pcm.speaker1 {
 
 ### asym
 
-The `asym` plugin allows to use different devices for capture and playback, accessed by the same PCM id. BlueALSA can be used as capture slave, playback slave, or both. In the following example, playback streams are directed to the default BlueALSA device, and capture streams are taken from the built-in system default source (for example an on-board microphone).
+The `asym` plugin type allows to use different devices for capture and playback, accessed by the same PCM id. BlueALSA can be used as capture slave, playback slave, or both. In the following example, playback streams are directed to the default BlueALSA device, and capture streams are taken from the built-in system default source (for example an on-board microphone).
 ```
 pcm.asym_demo {
 	type asym
@@ -63,7 +68,7 @@ Please note that the asym plugin requires both slaves to be available; if no Blu
 
 ### file
 
-The `file` plugin copies the stream to a file, fifo, or command pipeline. BlueALSA can be used as slave. For example, to save a stream as a wav file while playing or capturing from the default BlueALSA device:
+The `file` plugin type copies the stream to a file, fifo, or command pipeline. BlueALSA can be used as slave. For example, to save a stream as a wav file while playing or capturing from the default BlueALSA device:
 ```
 pcm.file_demo {
 	type file
@@ -74,7 +79,7 @@ pcm.file_demo {
 }
 ```
 
-The audio parameters of the audio recorded by the `file` plugin (i.e. rate, channels, sample format) are as passed from/to the client. The above example has the `file` instance called directly by the application, so the recording will have the audio parameters of the application. If we wish to record with the parameters used by the bluetooth stream we must place the `plug` plugin as *client* of the `file` plugin, and remove `plug` from the slave of the `file` plugin (remember that the `bluealsa` plugin has `plug` included in its definition). So we cannot use the pre-defined `bluealsa` PCM, and have to define our own slave PCM of type "bluealsa". To specify the "default" BlueALSA device we use the special address `00:00:00:00:00:00`.
+The audio parameters of the audio recorded by the `file` plugin (i.e. rate, channels, sample format) are as passed from/to the client. The above example has the `file` instance called directly by the application, so the recording will have the audio parameters of the application. If we wish to record with the parameters used by the bluetooth stream we must place the `plug` plugin as *client* of the `file` plugin, and remove `plug` from the slave of the `file` plugin (remember that the `bluealsa` pre-defined PCM has `plug` included in its definition). So we cannot use the pre-defined `bluealsa` PCM, and have to define our own slave PCM of type "bluealsa". To specify the "default" BlueALSA device we use the special address `00:00:00:00:00:00`.
 ```
 pcm.file_demo2 {
 	type plug
@@ -92,13 +97,10 @@ pcm.file_demo2 {
 }
 
 ```
-### route
-
-The `route` plugin defines a map from client channels to slave channels, and can optionally apply a volume adjustment to each channnel. For simple use cases, such as mapping a stereo source to a mono device (such as a HSP/HFP device) this plugin is invoked automatically by the `plug` plugin. However, it can be useful in conjunction with the `multi` plugin.
 
 ### multi
 
-The `multi` plugin permits channels from a single client to be split between multiple slaves. So for example it can be used to play from a single application to two bluetooth headsets at the same time, or to a bluetooth speaker and wired speakers at the same time.
+The `multi` plugin type permits channels from a single client to be split between multiple slaves. So for example it can be used to play from a single application to two bluetooth headsets at the same time, or to a bluetooth speaker and wired speakers at the same time.
 
 When using a BlueALSA device in conjunction with a hardware device, the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not called correctly, causing failure of the `multi`. This means that other plugins (in particular `dmix`) which also require to be "master slave" cannot be used with BlueALSA within a `multi` plugin device. Note that with many soundcards, the ALSA definition of `default` and `sysdefault` PCMs includes `dmix`, making them also incompatible with BlueALSA in a `multi`.
 
@@ -155,33 +157,24 @@ pcm.bt+hw {
 			channels 4
 			delay 200
 			slave.pcm {
-				type route
-				slave.pcm {
-					type multi
-					slaves {
-						bt {
-							pcm "bluealsa:11:22:33:44:55:66"
-							channels 2
-						}
-						hw {
-							# This device must not use "dmix"
-							pcm "plughw:0,0"
-							channels 2
-						}
+				type multi
+				slaves {
+					bt {
+						pcm "bluealsa:11:22:33:44:55:66"
+						channels 2
 					}
-					bindings [
-						{ slave bt channel 0 }
-						{ slave bt channel 1 }
-						{ slave hw channel 0 }
-						{ slave hw channel 1 }
-					]
+					hw {
+						# This device must not use "dmix"
+						pcm "plughw:0,0"
+						channels 2
+					}
 				}
-				ttable {
-					0.0 1.0
-					1.1 1.0
-					2.2 1.0
-					3.3 1.0
-				}
+				bindings [
+					{ slave bt channel 0 }
+					{ slave bt channel 1 }
+					{ slave hw channel 0 }
+					{ slave hw channel 1 }
+				]
 			}
 		}
 	}
@@ -191,7 +184,7 @@ pcm.bt+hw {
 
 ### softvol
 
-The `softvol` plugin creates a user volume control for its "slave" PCM; the control is associated with a soundcard and appears in the mixer for that soundcard. As BlueALSA creates its own mixer device with controls for all BlueALSA PCMs, it is not necessary to use the ALSA softvol in this way. However, there may be some circumstances in which it is desirable to have a BlueALSA control appear in the same mixer as the sound card controls, in which case these examples may be helpful. Note that once created, the control will persist, it will not be removed when the BlueALSA device disconnects.
+The `softvol` plugin type creates a user volume control for its "slave" PCM; the control is associated with a soundcard and appears in the mixer for that soundcard. As BlueALSA creates its own mixer device with controls for all BlueALSA PCMs, it is not necessary to use the ALSA softvol in this way. However, there may be some circumstances in which it is desirable to have a BlueALSA control appear in the same mixer as the sound card controls, in which case these examples may be helpful. Note that once created, the control will persist, it will not be removed when the BlueALSA device disconnects.
 
 The ALSA softvol control is distinct from, and not connected to, the BlueALSA volume controls. The volume scaling is applied by alsa-lib within the application before the stream is sent to BlueALSA. Any volume scaling then applied by BlueALSA will be *in addition to* the scaling already applied by ALSA softvol.
 
