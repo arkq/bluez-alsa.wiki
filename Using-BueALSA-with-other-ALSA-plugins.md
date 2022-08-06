@@ -235,9 +235,7 @@ pcm.bluealsa-vol {
 }
 ```
 
-To remove user controls, it is not sufficient to delete the definitions from the ALSA configuration as they will still persist in kernel memory. To remove ***all*** `softvol` controls, use the ALSA `alsactl` utility:
+To remove user controls, it is not sufficient to delete the definitions from the ALSA configuration as they will still persist in kernel memory. With `alsa-utils` release 1.2.5 and later you can use the ALSA `alsactl` utility:
    ```
-   alsactl clean
+   alsactl clean 0 "name='BlueALSA Playback Volume'" "name='BlueALSA Playback Switch'"
    ```
-
-   Do not worry that all other `softvol` created controls are also removed; ALSA will re-create them the next time the associated PCM is used.
