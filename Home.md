@@ -25,7 +25,7 @@
 * [Using BlueALSA with HFP and HSP devices](./Using-BlueALSA-with-HFP-and-HSP-Devices)
 * [Using BlueALSA with dmix](./Using-BlueALSA-with-dmix)
 * [Using bluealsa-aplay with dsnoop](./Using-bluealsa‐aplay-with-dsnoop)
-* [Using ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa%u2010aplay)
+* [Using ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa‐aplay)
 
 ### Guidance for Specific Use Cases
 
