@@ -52,7 +52,7 @@ Note that the DEV argument is always a number, only the CARD argument will accep
 
 You can obtain a list of all available device numbers using
 ```
-aplay -L
+aplay -l
 ```
 Example output:
 ```
