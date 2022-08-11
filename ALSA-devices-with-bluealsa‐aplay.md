@@ -2,11 +2,11 @@ Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-apla
 
 # 1. Audio Output Device
 
-`bluealsa-aplay` plays the audio stream using ALSA, so the output device must be specified as an ALSA PCM device. If no device is specified on the command line `bluealsa-aplay` will select the ALSA `default` PCM, which on most systems will be the analogue output of the first sound card with automatic conversions, channel mapping and stream mixing enabled (assuming the user's ALSA config has not modified the definiton of `default`). The user can use `bluealsa-aplay` command-line options to specify any alternative PCM device to use, and also to fine-tune some of the parameters of that device.
+`bluealsa-aplay` plays the audio stream using ALSA, so the output device must be specified as an ALSA PCM device. If no device is specified on the command line `bluealsa-aplay` will select the ALSA `default` PCM, which on most systems will be the analogue output of the first sound card with automatic conversions, channel mapping and stream mixing enabled (assuming the user's ALSA config has not modified the definition of `default`). The user can use `bluealsa-aplay` command-line options to specify any alternative PCM device to use, and also to fine-tune some of the parameters of that device.
    
 ## Selecting the output device
 
-If the simple `default` ALSA device is not on the correct sound card on your system, you can tell `bluealsa-aplay` to use a different card, but still with all default settings. A card can be specified by index or by name. The `index` of a card is allocated sequentially as it is "discovered" by the kernel, and is therefore dependent on the order in which the kernel probes for devices on boot, and also the order in which removable cards such as USB audio adapters are added or removed by the user. Cards are numbered from 0, and if the card is not specified ALSA will assume card 0. For example the following will use the default device on card 0:
+If the simple `default` ALSA device is not on the correct sound card on your system, you can tell `bluealsa-aplay` to use a different card, but still with all default settings. A card can be specified by index or by name. The `index` of a card is allocated sequentially as it is "discovered" by the kernel, and is therefore dependent on the order in which the kernel probes for devices on boot, and also the order in which removable cards such as USB audio adapters are added or removed by the user. Cards are numbered from 0, and if the card is not specified ALSA will assume card 0. For example, the following will use the default device on card 0:
 ```
 bluealsa-aplay --pcm=default
 ```
@@ -37,7 +37,7 @@ If `default` does not give the desired result, even when a specific card is sele
 
 #### hw
 
-The `hw` PCM device gives an application direct access to the sound card; alsa-lib does not apply any additional processing to the stream. Therefore this PCM gives the highest possible fidelity and efficiency, but is also the least flexible. The stream configurations available are exactly those provided by the hardware so may not always be compatible with the `bluealsa-aplay` audio output streams. `hw` is the best choice when the sound card directly supports the bluetooth audio PCM formats and only one client connection at a time is required. Most sound cards will support only one client connection per PCM device, so with such cards `bluealsa-aplay` will only be able to support one connected bluetooth client at a time when using the `hw` PCM.
+The `hw` PCM device gives an application direct access to the sound card; alsa-lib does not apply any additional processing to the stream. Therefore, this PCM gives the highest possible fidelity and efficiency, but is also the least flexible. The stream configurations available are exactly those provided by the hardware so may not always be compatible with the `bluealsa-aplay` audio output streams. `hw` is the best choice when the sound card directly supports the bluetooth audio PCM formats and only one client connection at a time is required. Most sound cards will support only one client connection per PCM device, so with such cards `bluealsa-aplay` will only be able to support one connected bluetooth client at a time when using the `hw` PCM.
 
 `hw` allows to specify the desired sound card and the device on that card as arguments. By default the first card and first device on that card are selected, so `hw` is equivalent to `hw:0,0`. For example, to output audio directly to device number 2 on card number 1, with no conversions:
 ```
@@ -83,13 +83,13 @@ Here device 0 is the analog output and devices 3,7,8,9 and 10 are HDMI digital o
 The `plughw` PCM device applies some conversions to the audio stream where necessary before passing it to the sound card. This PCM can modify:
 * access - `bluealsa-aplay` always opens its output PCM in interleaved read-write mode, if the card requires non-interleaved or memory-mapped mode `plughw` will perform this conversion automatically. This conversion does not degrade the audio stream in any way.
 
-* sample rate - `bluealsa-aplay` outputs audio at the sample rate sent by the bluetooth client; `plughw` can re-sample the stream to a different rate, however any such conversion will inevitably result in some loss of information and some "artefacts" which may potentially result in a noticable loss of fidelity. Also the conversion may be approximate in which case there may be dropouts in the sound caused by underruns or overruns of the PCM buffer.
+* sample rate - `bluealsa-aplay` outputs audio at the sample rate sent by the bluetooth client; `plughw` can re-sample the stream to a different rate, however any such conversion will inevitably result in some loss of information and some "artefacts" which may potentially result in a noticeable loss of fidelity. Also the conversion may be approximate in which case there may be dropouts in the sound caused by underruns or overruns of the PCM buffer.
 
-* sample format - `bluealsa-aplay` outputs audio samples with the same PCM format as sent by the bluetooth client. Typically this is signed, 16-bit, integers ("S16_LE"). `plughw` can re-sample to a different format if necessary; this can lead to some loss of fidelity, especially is the number of bits per sample is reduced.
+* sample format - `bluealsa-aplay` outputs audio samples with the same PCM format as sent by the bluetooth client. Typically, this is signed 16-bit integer ("S16_LE"). `plughw` can re-sample to a different format if necessary; this can lead to some loss of fidelity, especially if the number of bits per sample is reduced.
 
-* channels - A2DP streams are generally stereo (2 channels), HSP/HFP streams are always mono (1 channel). If the card supports more channels than the bluetooth stream, then `plughw` will leave the additional channels of the card unused, except in the case of a mono stream feeding a stereo output device in which case it will copy the mono stream to channels 0 and 1 of the card, each at 50% volume. If the output PCM supports only one channel, then for a stereo stream `plughw` will combine the two channels by averaging. 
+* channels - A2DP streams are generally stereo (2 channels), HSP/HFP streams are always mono (1 channel). If the card supports more channels than the Bluetooth stream, then `plughw` will leave the additional channels of the card unused, except in the case of a mono stream feeding a stereo output device in which case it will copy the mono stream to channels 0 and 1 of the card, each at 50% volume. If the output PCM supports only one channel, then for a stereo stream `plughw` will combine the two channels by averaging. 
 
-`plughw` performs only those conversions that are necessary to make the stream compatible with the card. So it is a good general choice when support for only one bluetooth device at a time is required. It accepts the same arguments, with the same defaults, as the `hw` PCM to select card and device.
+`plughw` performs only those conversions that are necessary to make the stream compatible with the card. So it is a good general choice when support for only one Bluetooth device at a time is required. It accepts the same arguments, with the same defaults, as the `hw` PCM to select card and device.
 
 For example, to use `plughw` with card 0, device 0:
 ```
@@ -102,11 +102,11 @@ bluealsa-aplay --pcm=plughw:CARD=1,DEV=3
 
 #### default
 
-The purpose of the ALSA `default` PCM device is to ensure, as far as is possible, that there is always at least one PCM available that will just "work" with any stream. It will try to apply whatever converters and other plugins are required to permit multiple simultaneous client connections sending any stream format to some device on the selected card. It takes one argument, which specifies which card to use, and defaults to card 0. Note that the `default` PCM device does not accept a `DEV` argument: the default device for a card is pre-set in the ALSA configuration (it is almost aways device 0).
+The purpose of the ALSA `default` PCM device is to ensure, as far as is possible, that there is always at least one PCM available that will just "work" with any stream. It will try to apply whatever converters and other plugins are required to permit multiple simultaneous client connections sending any stream format to some device on the selected card. It takes one argument, which specifies which card to use, and defaults to card 0. Note that the `default` PCM device does not accept a `DEV` argument: the default device for a card is pre-set in the ALSA configuration (it is almost always device 0).
 
 It is common practice to re-define `default` in user configurations to support some specific application. If for any reason you have found it necessary to re-define `default` to support some other application, then `bluealsa-aplay` will use this new definition.
 
-`default` is the best choice for initial testing, and in production for many budget or low-quality cards (eg the RaspberryPi on-board jack-plug audio output). It is also a good choice in general, unless you require output to a card that has multiple devices (e.g. digital outputs) or multiple channels, and the output you require is not configured as default for the card.
+`default` is the best choice for initial testing, and in production for many budget or low-quality cards (e.g. the Raspberry Pi on-board jack-plug audio output). It is also a good choice in general, unless you require output to a card that has multiple devices (e.g. digital outputs) or multiple channels, and the output you require is not configured as default for the card.
 
 Example:
 ```
@@ -124,7 +124,7 @@ bluealsa-aplay --pcm=sysdefault:CARD=1
 
 The `dmix` PCM device implements stream mixing in software before passing the resulting mixed stream directly to a `hw` PCM device. This allows multiple clients to connect simultaneously to a card that would otherwise not allow this. This device requires that all clients use the same audio format and sample rate, and the same buffer and period sizes. All of the hardware parameters are set by the `dmix` PCM device. It ignores the values requested by the clients for buffer and period. The default values used are:
 - period size: 1024 frames
-- buffer size: 16384 frames (i.e 16 periods)
+- buffer size: 16384 frames (i.e. 16 periods)
 
 Channels, rate and format can be selected by the first client to open the `dmix` device, but only by using arguments to the device name when it is opened. The default values are:
 - channels: 2
@@ -143,15 +143,15 @@ To use a different card (e.g. card 1), or different device on the card (e.g. dev
 bluealsa-aplay --pcm=dmix:CARD=1,DEV=2,RATE=44100,FORMAT=S16_LE
 ```
 
-The `dmix` PCM device can be a good choice when the user knows that the all bluetooth clients will use the same audio parameters (ie channels, rate and format). Note that a standard-compliant bluetooth speaker must allow A2DP clients to use either 48000 or 44100 sample rate, so in general it is _not_ guaranteed that all clients will use the same audio parameters. See the [plug](#plug) PCM device below for more information.
+The `dmix` PCM device can be a good choice when the user knows that the all Bluetooth clients will use the same audio parameters (i.e. channels, rate and format). Note that a standard-compliant Bluetooth speaker must allow A2DP clients to use either 48000 or 44100 sample rate, so in general it is _not_ guaranteed that all clients will use the same audio parameters. See the [plug](#plug) PCM device below for more information.
 
 #### dsnoop
 
-`dsnoop` is for audio capture only, so is not relevant tp `bluealsa-aplay`.
+`dsnoop` is for audio capture only, so is not relevant to `bluealsa-aplay`.
 
 #### file
 
-The `file` PCM device stores the output stream to a file or FIFO (it can also create a command pipeline and send the PCM stream to the pipeline standard input). It does not send the audio to any sound card or other audio device. The file path must be provided as a parameter. By default the file will contain raw PCM; if you wish to create a `.wav` file, add `wav` as a second parameter.For example:
+The `file` PCM device stores the output stream to a file or FIFO (it can also create a command pipeline and send the PCM stream to the pipeline standard input). It does not send the audio to any sound card or other audio device. The file path must be provided as a parameter. By default the file will contain raw PCM; if you wish to create a `.wav` file, add `wav` as a second parameter. For example:
 ```
 bluealsa-aplay --pcm=file:/tmp/recording.wav,wav
 ```
@@ -178,7 +178,7 @@ There is also a PCM device called `front` that may be useful with a multi-channe
 
 ### Digital Outputs
 
-If the card has digital audio outputs, and ALSA has a configuration for the card, then PCM devices are available for these ouptuts. These devices perform no audio conversions or channel mapping.
+If the card has digital audio outputs, and ALSA has a configuration for the card, then PCM devices are available for these outputs. These devices perform no audio conversions or channel mapping.
 There are two types:
 * `hdmi`
 * `spdif`
@@ -220,7 +220,7 @@ bluealsa-aplay --pcm="tee:SLAVE='plughw:CARD=1,DEV=2',FILE=/tmp/recording.wav,FO
 
 ### Advanced configuration
 
-The ALSA configuration can be extended by defining new PCMs, and the default values for various parameters can be modified by defining special keys in the configuration or by setting some special enviroment variables. These are advanced topics which are out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
+The ALSA configuration can be extended by defining new PCMs, and the default values for various parameters can be modified by defining special keys in the configuration or by setting some special environment variables. These are advanced topics which are out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
 
 ## Output device parameters
 
