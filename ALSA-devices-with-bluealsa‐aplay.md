@@ -236,7 +236,7 @@ To avoid drop-outs when the sound card cannot natively support the BlueALSA audi
 
 Note that, for A2DP at least, the default values of buffer time and period time used by `bluealsa-aplay` work well and it is not normally necessary to set them explicitly.
 
-# 4. Volume Control
+# 2. Volume Control
 
 Bluetooth allows an audio source (e.g. phone) to control the playback volume of the audio sink (e.g. headphones, speaker). This requires that both devices support the necessary protocols.
 
