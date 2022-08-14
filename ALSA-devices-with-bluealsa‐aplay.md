@@ -155,6 +155,10 @@ The `file` PCM device stores the output stream to a file or FIFO (it can also cr
 ```
 bluealsa-aplay --pcm=file:/tmp/recording.wav,wav
 ```
+or
+```
+bluealsa-aplay --pcm=file:FILE=/tmp/recording.wav,FORMAT=wav
+```
 The filename can contain placeholders which are substituted by the sample format (%f), sample rate (%r) and channels (%c). This can be especially useful when creating a raw PCM file, which otherwise would include no information about its contents. For example:
 ```
 bluealsa-aplay --pcm=file:/tmp/recording-%f-%r-%c.pcm
@@ -248,7 +252,7 @@ BlueALSA supports remote volume control for both A2DP and HSP/HFP, but enabling 
 
 ## ALSA mixers
 
-In ALSA, a mixer is a CTL device. There are some standard pre-defined CTLs in ALSA, and it is also possible to define new CTL devices within the configuration. We will only consider the standard CTL devices here, use of `bluealsa` does not normally require bespoke definitions. The CTL devices of interest here are:
+In ALSA, a mixer is a CTL device. There are some standard pre-defined CTLs in ALSA, and it is also possible to define new CTL devices within the configuration. We will only consider the standard CTL devices here, use of `bluealsa-aplay` does not normally require bespoke definitions. The CTL devices of interest here are:
 
 #### default
 
