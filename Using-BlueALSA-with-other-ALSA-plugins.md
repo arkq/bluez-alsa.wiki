@@ -18,7 +18,7 @@ The following plugin types are designed specifically for use with sound cards an
 - **mmap_emul**\
 	The `mmap_emul` plugin coverts the access mode from RW to MMAP.
 
-BlueALSA supports both MMAP and RW access modes, so `mmap_emul` is necessary.
+BlueALSA supports both MMAP and RW access modes, so `mmap_emul` is not necessary.
  
 
 ## Plugins that are automatically invoked by `plug`
@@ -49,6 +49,7 @@ pcm.bt-headset {
 	}
 }
 ```
+or
 ```
 pcm.bt-headset "bluealsa:DEV=11:22:33:44:55:66,PROFILE=a2dp"
 ```
