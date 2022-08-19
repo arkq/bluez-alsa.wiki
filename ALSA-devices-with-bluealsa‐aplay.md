@@ -187,22 +187,46 @@ There are two types:
 * `hdmi`
 * `spdif`
 
-`spdif` may also be called `iec958`. Both types accept the card id as an argument. Note that some HDMI devices only enable the audio when there is also a video stream. An HDMI output may address a number of different connected devices, and so there may be several PCM devices for HDMI on a card. Examples:
+`spdif` may also be called `iec958`. Both types accept the card id and a device number as arguments. Note that some HDMI devices only enable the audio when there is also a video stream. Examples:
+
+Use the S/PDIF output on the default card:
+```
+bluealsa-aplay --pcm=spdif
+```
 
 Use the default HDMI output:
 ```
 bluealsa-aplay --pcm=hdmi
 ```
 
-Use HDMI device 3 on card 1:
+The `hdmi` PCM has its own device numbering scheme. Looking at the example `aplay -l` output above, we see on that particular card `hw` device 3 is HDMI device 0, and `hw` device 7 is HDMI device 1, etc. When using the `hdmi` PCM the DEV argument is the HDMI number. Most HDMI devices will identify themselves when connected, and if so `aplay -l` will indicate that device identity in its output. So for example, if an HDMI socket on the computer is connected to an LG TV, the output from `aplay -l` may be:
 ```
-bluealsa-aplay --pcm=hdmi:CARD=1,DEV=3
+**** List of PLAYBACK Hardware Devices ****
+card 0: PCH [HDA Intel PCH], device 0: ALC236 Analog [ALC236 Analog]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 0: PCH [HDA Intel PCH], device 3: HDMI 0 [HDMI 0]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 0: PCH [HDA Intel PCH], device 7: HDMI 1 [LG TV]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 0: PCH [HDA Intel PCH], device 8: HDMI 2 [HDMI 2]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 0: PCH [HDA Intel PCH], device 9: HDMI 3 [HDMI 3]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 0: PCH [HDA Intel PCH], device 10: HDMI 4 [HDMI 4]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+```
+This tells us that HDMI device 1 is the connection to the TV. So we can use that with:
+```
+bluealsa-aplay --pcm=hdmi:CARD=0,DEV=1
 ```
 
-Use the S/PDIF output on the default card:
-```
-bluealsa-aplay --pcm=spdif
-```
+Neither of these digital devices perform any audio conversions, so it may be necessary to use the [plug](#plug) PCM device to make them compatible with `bluealsa-aplay`. 
 
 ### Wrappers
 
