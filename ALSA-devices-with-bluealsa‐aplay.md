@@ -248,7 +248,29 @@ bluealsa-aplay --pcm="tee:SLAVE='plughw:CARD=1,DEV=2',FILE=/tmp/recording.wav,FO
 
 ### Advanced configuration
 
-The ALSA configuration can be extended by defining new PCMs, and the default values for various parameters can be modified by defining special keys in the configuration or by setting some special environment variables. These are advanced topics which are out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
+The ALSA configuration can be extended by defining new PCMs, and the default values for various parameters can be modified by defining special keys in the configuration or by setting some special environment variables.
+
+To set configuration keys they should be defined in either `/etc/asound.conf` (for all users, choose this if running `bluealsa-aplay` as root or some service account) or `~/.asoundrc` (if running `bluealsa-aplay` under your own account). Some useful configuration keys:
+
+- defaults.pcm.card\
+   This key is used by all the above ALSA standard PCM devices to set the card ***number***. Card names will not work here, so its usefulness is limited if removable cards are used. This key can be used instead of setting the card via the CARD argument when selecting the output device. If the CARD argument is used, the argument overrides this defaults key value. For example:
+   ```
+   defaults.pcm.card 1
+   ```
+
+- defaults.key.ctl\
+   Similarly, this key sets the default mixer card.
+
+- defaults.pcm.device\
+   Sets the default device number for all the above ALSA standard PCM devices.
+
+- defaults.pcm.file_format\
+   Sets the default file format for the `file` and `tee` PCM devices. Takes the values `raw` or `wav`. The initial value is `raw`.
+
+- defaults.pcm.file_truncate\
+   If set to `true`, the file used by the `file` and `tee` PCM devices will be overwritten, if set to `false` then new audio data will be appended to the file. The initial value is `true`.
+
+Defining your own PCMs is an advanced topic which are is out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
 
 ## Output device parameters
 
@@ -259,6 +281,19 @@ bluealsa-aplay --buffer-time=320000 --period-time=80000
 To avoid drop-outs when the sound card cannot natively support the BlueALSA audio sample rate, it is advisable to ensure that the period time represents a whole number of audio frames at both the BlueALSA rate and the sound card rate. See the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for more details. In practice this can achieved by ensuring that the period time is a multiple of 10000 µs.
 
 Note that, for A2DP at least, the default values of buffer time and period time used by `bluealsa-aplay` work well and it is not normally necessary to set them explicitly.
+
+`dmix` is a special case worth mentioning here. As noted above, it ignores the `buffer_time` and `period_time` settings requested by the application and applies its own default values, which are not multiples of 10000µs. This can a problem when the Bluetooth audio is not sampled at the rate set by `dmix` for the card, for example if the Bluetooth client sends audio sampled at 44100Hz.
+
+To overcome this it is necessary to set new defaults for the `dmix` PCM device. This is achieved by setting special configuration keys. The defaults are specific to a card ***name***. So, to set a period time of 100000µs with buffer of 5 periods using the example system above with an i2s card and a USB card, for the IQaudio card we need to define:
+```
+defaults.dmix.IQaudIODAC.period_time 100000
+defaults.dmix.IQaudIODAC.periods 5
+```
+and for the USB card:
+```
+defaults.dmix.Device.period_time 100000
+defaults.dmix.Device.periods 5
+```
 
 # 2. Volume Control
 
