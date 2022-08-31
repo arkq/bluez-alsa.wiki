@@ -307,7 +307,9 @@ AVRCP volume control version
 
 BlueALSA supports remote volume control for both A2DP and HSP/HFP, but enabling support for A2DP requires that the `bluealsa` daemon is run with `--a2dp-volume`. When this option is used the daemon will inform `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` will then apply the requested change to its configured ALSA mixer control.
 
-`bluealsa-aplay` by default will attempt to implement the volume change request by operating a control called `Master` in a mixer called `default`. Not all mixers have a control called `Master` so it is often necessary to give the correct name on the command-line. This is generally the case when using USB or i2c sound cards. `default` may not refer to the correct mixer if more than one sound card is attached, so it may also be necessary to specify the mixer device on the command line.  
+`bluealsa-aplay` by default will attempt to implement the volume change request by operating a control called `Master` in a mixer called `default`. Not all mixers have a control called `Master` so it is often necessary to give the correct name on the command-line. This is generally the case when using USB or i2c sound cards. `default` may not refer to the correct mixer if more than one sound card is attached, so it may also be necessary to specify the mixer device on the command line.
+
+Note that the ALSA in-built digital PCM devices (`hdmi` and `s/pdif`,`iec958`) do not normally have hardware volume controls, so without any advanced configuration only software volume control is available to `bluealsa-aplay` with these devices.
 
 ## ALSA mixers
 
