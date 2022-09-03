@@ -1,6 +1,10 @@
 > @borine wrote: This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
 
-This page shows step by step the installation process of `bluez-alsa` from the source code for various Linux distributions. This installation manual does not cover `bluealsa` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
+This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
+
+BlueALSA uses the GNU autoconf/automake build system. Given its aim of small size and minimum redundancy, BlueALSA makes many of its features optional and only includes them if explicitly requested when configuring the build. This guide lists all the available options and gives details of any extra dependencies introduced by each option. The guide aims to provide sufficient instruction so that no special knowledge of GNU `automake` or `autoconf` is required to be able to complete this task.
+
+This installation guide does not cover `bluealsa` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
 
 ## 1. Install Required Tools and Essential Development Libraries
 
@@ -53,7 +57,7 @@ Prepare the auto configuration tools to use your development environment. It is 
 autoreconf --install --force
 ```
 
-The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated. 
+The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated, for example after using `git pull`. 
 
 Create a new directory in which to perform the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
