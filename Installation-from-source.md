@@ -2,7 +2,9 @@
 
 This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
 
-BlueALSA uses the GNU autoconf/automake build system. Given its aim of small size and minimum redundancy, BlueALSA makes many of its features optional and only includes them if explicitly requested when configuring the build. This guide lists all the available options and gives details of any extra dependencies introduced by each option. The guide aims to provide sufficient instruction so that no special knowledge of GNU `automake` or `autoconf` is required to be able to complete this task.
+BlueALSA uses the GNU autoconf/automake build system. Given its aim of small size and minimum redundancy, BlueALSA makes many of its features optional and only includes them if explicitly requested when configuring the build. This guide lists all the available options and gives details of any extra dependencies introduced by each option.
+
+For general help with using autoconf, see the GNU autoconf manual [Running configure scripts](https://www.gnu.org/savannah-checkouts/gnu/autoconf/manual/autoconf-2.71/html_node/Running-configure-Scripts.html). There are also many tutorials on the web, just search for `gnu autotools tutorial`. However, this guide aims to provide sufficient instructions so no prior special knowledge of GNU `automake` or `autoconf` is required to complete the task of BlueALSA installation.
 
 This installation guide does not cover `bluealsa` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
 
