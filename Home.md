@@ -2,6 +2,7 @@
 
 ## Building and Installing BlueALSA
 
+* [Patents and copyright relating to Bluetooth codecs](./Patents-and-copyright-relating-to-Bluetooth-codecs)
 * [Installation from source](./Installation-from-source)
 * [Yocto/OE recipe](./Yocto-OE-recipe)
 
