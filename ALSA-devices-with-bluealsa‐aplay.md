@@ -258,7 +258,7 @@ To set configuration keys they should be defined in either `/etc/asound.conf` (f
    defaults.pcm.card 1
    ```
 
-- defaults.key.ctl\
+- defaults.ctl.card\
    Similarly, this key sets the default mixer card.
 
 - defaults.pcm.device\
@@ -270,7 +270,7 @@ To set configuration keys they should be defined in either `/etc/asound.conf` (f
 - defaults.pcm.file_truncate\
    If set to `true`, the file used by the `file` and `tee` PCM devices will be overwritten, if set to `false` then new audio data will be appended to the file. The initial value is `true`.
 
-Defining your own PCMs is an advanced topic which are is out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
+Defining your own PCMs is an advanced topic which is out of scope for this document, please consult your distribution's documentation or the ALSA documentation for more information.
 
 ## Output device parameters
 
