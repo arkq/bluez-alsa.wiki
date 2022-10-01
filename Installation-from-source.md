@@ -26,14 +26,14 @@ Here are some example install instructions for a few linux distributions; in eac
 ### Debian/Raspberry Pi OS/Ubuntu
 
 ```sh
-sudo apt-get install git automake build-essential libtool pkg-config python-docutils
+sudo apt-get install git automake build-essential libtool pkg-config python3-docutils
 sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 ```
 
 ### Fedora
 
 ```sh
-sudo dnf install git automake libtool pkgconfig gcc python-docutils
+sudo dnf install git automake libtool pkgconfig gcc python3-docutils
 sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 ```
 
