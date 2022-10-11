@@ -243,3 +243,16 @@ With `alsa-utils` release 1.2.5 and later you can use the ALSA `alsactl` utility
 alsactl clean 0 "name='BlueALSA Playback Volume'" "name='BlueALSA Playback Switch'"
 ```
 For earlier releases you should consult your distribution's documentation.
+
+Many ALSA card configurations include a user control called "PCM" in their definition of the `default` device (for example cards using the Intel HDA codec; some other cards, notably USB cards, do not have this control defined). This control can also be used for bluetooth devices, so that the same volume control is used for both `default` and BlueALSA devices.
+
+As a simple example, the following creates a PCM called `a2dp` which sends audio to the most recently connected bluetooth A2DP playback device and has its volume scaled by a control called `PCM` on card 0. This same control also scales the volume of the `default` device on card 0 with many ALSA card configurations:
+```
+pcm.a2dp {
+	type softvol
+	slave.pcm "bluealsa:PROFILE=a2dp"
+	control.name "PCM Playback Volume"
+	control.card 0
+	hint.description "Bluetooth A2DP with PCM volume control" 
+}
+```  
