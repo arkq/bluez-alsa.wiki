@@ -122,6 +122,37 @@ sudo systemctl start bluealsa.service
 sudo systemctl stop bluealsa.service
 ```
 
+If it becomes necessary to modify a systemd service unit after installation, it is best not to edit the original unit file. This is because such changes will be lost if BlueALSA is later re-installed or upgraded. Instead, the `systemctl edit` utility can be used.
+
+To make small changes, for example to the bluealsa service file, create a drop-in override by using:
+```
+sudo systemctl edit bluealsa.service
+```
+In this file, just place the directives you wish to override. Note that although most directives allow only one value and are completely replaced by the override, some others permit multiple instances and so the override value is used in addition to the existing value.
+
+A notable example of the multiple instance type is `ExecStart`. To completely replace a multiple instance directive it is necessary to first clear it by specifying an empty value. So, for example to enable the AptX codec, the override file should be:
+```
+ExecStart=
+ExecStart=/usr/bin/bluealsa -p a2dp-source -p a2dp-sink -c aptx
+```
+
+If you wish to make many changes, the whole file can be replaced with:
+```
+sudo systemctl edit --full bluealsa.service
+```
+This creates a complete copy of the installed file. The copy "hides" the installed file so that the copy is not overwritten if BlueALSA is re-installed or upgraded.
+
+To undo the overrides and restore the original installed file, use:
+```
+sudo systemctl revert bluealsa.service
+```
+
+Drop-in override changes take effect the next time the service is started. So to apply the changes immediately:
+```
+sudo systemctl restart bluealsa.service
+``` 
+See the `systemctl` manual page for more information.
+
 ## Debugging and Troubleshooting
 
 When BlueALSA is built with the option `--enable-debug` the `bluealsa` daemon and `bluealsa-aplay` application both produce large amounts of debug output. This output is sent to `stderr`, which by default systemd redirects to its journal file. This makes such builds less suitable for use with `systemd`, especially on embedded and other small systems with limited file space. It is therefore recommended not to run debug builds using systemd.
