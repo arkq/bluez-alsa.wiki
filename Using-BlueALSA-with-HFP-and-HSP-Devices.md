@@ -22,8 +22,9 @@ BlueALSA does not implement any telephony functions, so it supports only a subse
 
 ### HSP-HS Role
 
-Support for the HSP-HS role was not added to Bluez 5 until release 5.55 (September 2020).
-So although BlueALSA has support for HSP-HS, it cannot be used with earlier releases of Bluez. With Bluez 5.55 and later, BlueALSA takes care of the audio connection setup when a client opens a PCM, so no other action is required by the client. Capture and Playback PCMs can be opened at the same time, so full duplex operation is permitted.
+Support for the HSP-HS role was not added to Bluez 5 until release 5.55 (September 2020). So although BlueALSA has support for HSP-HS, it cannot be used with earlier releases of Bluez. With Bluez 5.55 and later, Capture and Playback PCMs can be opened at the same time, so full duplex operation is permitted.
+
+The audio connection is created by the AG device, and the HS device can only wait for that to happen. The HSP specification allows the AG to create the audio connection at any time after the profile is connected; but the HS device cannot request or force an audio connection. For BlueALSA this means that although The PCMs exist and clients can connect to them, there may not be any audio streams available. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below for more information.
 
 ### HSP-AG Role
 
@@ -36,6 +37,10 @@ BlueALSA has full support for audio connections in the HSP-AG role. A client mer
 In the HFP-HF role BlueALSA is playing the part of the hands-free unit in the HFP model, so the bluetooth devices connected are typically mobile 'phones. Most 'phones, perhaps all, require full support for the HFP specification. So although it may be (theoretically) possible to implement this using the BlueALSA D-Bus RFCOMM API, it would certainly not be trivial and is beyond the scope of this article. We recommend the use of oFono to handle the HFP-HF protocol messaging in combination with BlueALSA to handle the audio connection.
 
 Start the bluealsa service with the option `-p hfp-ofono` (you can also enable the a2dp profile options too if required). It will detect a running instance of ofono and register with it to provide audio support. When a 'phone initiates an audio connection BlueALSA will present the connection to ALSA as two PCMs, for Playback and Capture.
+
+HFP, like HSP, requires that the audio connection is created by the AG device, and this causes similar issues for BlueALSA in the HFP-HF role as in the HSP-HS role. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below for more information.
+
+When using oFono it may be possible to use the D-Bus VoiceCall interface of oFono to identify when an HFP audio connection is available.
 
 ### HFP-AG Role
 
@@ -215,6 +220,11 @@ To avoid this latency you can set more appropriate period and buffer sizes from 
 { sleep 1; arecord -D plughw:0,0 -t raw -r 8000 -f s16_le -c 1 --period-time=10000 --buffer-time=30000; } | aplay -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000
 ```
 
+To avoid potential issues (XRUNs, excessively large delays) when used on HFP-HF or HSP-HS devices it is advisable to avoid starting outgoing audio applications until after it is known that the HSP audio connection is available. For incoming audio streams, `arecord` will simply block until the stream starts, without any issues.
+```
+arecord -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000  | aplay -D plughw:0,0 -t raw -f s16_le -c 1 -r 8000  --period-time=10000 --buffer-time=30000
+```
+
 ### `alsaloop`
 
 `alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. 
@@ -232,6 +242,8 @@ alsaloop -g /dev/stdin <<EOF
 -C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 2
 EOF
 ```
+
+`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available.
 
 ## Hints on local microphone setup
 
@@ -272,12 +284,13 @@ The following steps are taken to test HFP on this chip.
     1. bluetoothctl --timeout 30 scan on
 1. Configure BT agents for the chip
 
->    bluetoothctl << EOF <br>
->    trust [remote BT mac] <br>
->    agent KeyboardDisplay <br>
->    default-agent <br>
->    EOF
-
+```
+bluetoothctl << EOF <br>
+trust [remote BT mac] <br>
+agent KeyboardDisplay <br>
+default-agent <br>
+EOF
+```
 Launch bluetoothctl cli to pair and connect the local device to the remote device.
 1. bluetoothctl
 1. bluetooth> pair [remote BT mac]
