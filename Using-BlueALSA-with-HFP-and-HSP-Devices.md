@@ -220,11 +220,21 @@ To avoid this latency you can set more appropriate period and buffer sizes from 
 { sleep 1; arecord -D plughw:0,0 -t raw -r 8000 -f s16_le -c 1 --period-time=10000 --buffer-time=30000; } | aplay -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000
 ```
 
-To avoid potential issues (XRUNs, excessively large delays) when used on HFP-HF or HSP-HS devices it is advisable to avoid starting outgoing audio applications until after it is known that the HSP audio connection is available. For incoming audio streams, `arecord` will simply block until the stream starts, without any issues.
+To avoid potential issues (XRUNs, excessively large delays) when used with HFP-HF or HSP-HS profile it is advisable to avoid starting outgoing audio applications until after it is known that the HFP/HSP audio connection is available. When using HFP-HF with oFono, one way to detect audio availablility is to monitor the property `State` of the VoiceCall interface: when the state is "active" then audio is guaranteed to be available.
+
+For incoming audio streams, `arecord` will simply block until the stream starts, without any issues.
 ```
 arecord -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000  | aplay -D plughw:0,0 -t raw -f s16_le -c 1 -r 8000  --period-time=10000 --buffer-time=30000
 ```
 
+SCO audio streams are always duplex, so when the AG opens the audio connection both incoming and outgoing audio is unblocked. So another strategy for avoiding large delays in outgoing audio on HS/HF nodes is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsa-cli` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
+```
+bluealsa-cli open SOURCE_PCM_PATH | dd bs=2 count=1 of=/dev/null 
+```
+`SOURCE_PCM_PATH` must be the D-Bus object path of the BlueALSA **source** PCM, as printed by `bluealsa-cli list-pcms`. For example `/org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source`
+
+The above command pipeline blocks until `dd` has read one audio sample (or until the AG device disconnects). When it returns then start the incoming and outgoing audio applications. This method results in a loss of a tiny amount of incoming audio (typically less than 10 milliseconds). In most use cases this is not noticeable.
+ 
 ### `alsaloop`
 
 `alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. 
@@ -243,8 +253,8 @@ alsaloop -g /dev/stdin <<EOF
 EOF
 ```
 
-`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available.
-
+`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above.
+ 
 ## Hints on local microphone setup
 
 Setting local microphone control levels with alsamixer or amixer is critical to avoid high noise levels and clipping. Unfortunately there does not appear to be any general, reliable, guidance on this. Here are some simple tips to get you started - they assume you are using the *internal* microphone on card 0 ("Internal Mic" on "hw:0"); you will need to adjust those names for other devices.
