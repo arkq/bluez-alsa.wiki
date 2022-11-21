@@ -210,6 +210,49 @@ In the above example, the RX sco: packet count is **sco:601**, so we know that t
 
 ## Using ALSA utilities for audio transfer
 
+## General hints
+
+1. Avoid resampling if possible. If resampling is necessary, try to do it only on the playback device (card for incoming audio, BlueALSA for outgoing audio) and use natively supported formats and rates for the capture device.
+
+2. If the hardware device supports the Bluetooth audio parameters natively, then use those parameters for capture and playback. If it does not support the Bluetooth rate (8000Hz for CVSD and 16000Hz for mSBC), then try to choose a supported rate that is a multiple of the Bluetooth rate (e.g. most hardware devices will support a rate of 48000Hz)
+
+   To find the native parameters of your hardware devices you can use `aplay` and `arecord`. Select the correct card and device number on that card by using the `-D` option.
+
+   For playback devices (speakers):
+   ```
+   aplay -D hw:0,0 --dump-hw-params -t raw /dev/null
+   ```
+   For capture devices (microphones):
+   ```
+   arecord -D hw:0,0 --dump-hw-params | :
+   ```
+   Ignore any warning or error messages at the start and end of the output, we are only    interested in HW Params of the device. The output will be something like:
+   ```
+   HW Params of device "hw:0,0":
+   --------------------
+   ACCESS:  MMAP_INTERLEAVED RW_INTERLEAVED
+   FORMAT:  S16_LE S32_LE
+   SUBFORMAT:  STD
+   SAMPLE_BITS: [16 32]
+   FRAME_BITS: [32 64]
+   CHANNELS: 2
+   RATE: [44100 192000]
+   PERIOD_TIME: (83 11888617)
+   PERIOD_SIZE: [16 524288]
+   PERIOD_BYTES: [128 2097152]
+   PERIODS: [2 32]
+   BUFFER_TIME: (166 23777234)
+   BUFFER_SIZE: [32 1048576]
+   BUFFER_BYTES: [128 4194304]
+   TICK_TIME: ALL
+   --------------------
+   ```
+   So we see that this device has rates from 44100 to 192000. We want a multiple of 8000 or 16000, so the nearest available is 48000 and we choose that.
+
+3. Avoid use of ALSA `dmix` and `dsnoop` plugins if possible. See the [bluealsa-aplay manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst#dmix) and the wiki page [ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa%E2%80%90aplay) for more information and work-arounds if these plugins cannot be avoided. For best results, use the ALSA `hw` PCM device, or if resampling is necessary use the ALSA `plughw` device. Note that for many cards, the `default` ALSA PCM will include `dmix` or `dsnoop`.
+
+4. Do not start microphone capture until the BlueALSA playback device is ready. On AG nodes this means waiting for the codec to be set, and on HF/HS nodes this means waiting until the audio connection is open.  BlueALSA creates the PCM when the service connection is established. The audio connection is opened by the AG device some time after the service connection is established, so there is a period after the PCM is created during which it is not capable of transfering audio. Depending on the configuration of your application this can lead to very high latency if captured samples are stored in a buffer waiting for the BlueALSA PCM to begin transferring (e.g. a Linux pipe can store over 4 seconds of 16-bit audio sampled at 8000Hz). At the present time BlueALSA does not emit any signal when the audio connection is ready.
+
 ### `arecord` and `aplay`
 
 In order to capture audio from a local microphone and transfer it to a bluetooth device, it is possible to pipe from `arecord` into `aplay`. In their default configurations this will lead to very high latency because of the way they configure their buffers and because of the time taken to establish a bluetooth SCO connection.
@@ -237,7 +280,7 @@ The above command pipeline blocks until `dd` has read one audio sample (or until
  
 ### `alsaloop`
 
-`alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. 
+`alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. It uses the delay value reported by the ALSA devices to calculate the latency, so it is important that the BlueALSA PCM `DELAY` parameter is set to 0 so as not to exaggerate the Bluetooth delay.
 
 It is best to avoid resampling if possible, however if the local device does not support the SCO audio format (for example many budget cards do not support mono streams or 8000Hz sample rate) then avoid resampling the rate by the capture device as the ALSA `rate` plugin can cause problems here. So it is recommended to use the SCO format (s16_le) and channels (1) for both directions, and the SCO rate (8000) when capturing from BlueALSA but a rate directly supported by the local microphone (eg 48000) when capturing from local device.
 
