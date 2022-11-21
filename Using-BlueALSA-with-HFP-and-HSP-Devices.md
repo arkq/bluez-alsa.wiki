@@ -210,7 +210,7 @@ In the above example, the RX sco: packet count is **sco:601**, so we know that t
 
 ## Using ALSA utilities for audio transfer
 
-## General hints
+### General hints
 
 1. Avoid resampling if possible. If resampling is necessary, try to do it only on the playback device (card for incoming audio, BlueALSA for outgoing audio) and use natively supported formats and rates for the capture device.
 
