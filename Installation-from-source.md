@@ -202,9 +202,11 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the bash-completion package to be installed on the runtime host.
 
 + `--enable-systemd`&emsp;&emsp;[since v4.0.0]\
-   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`.
+   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`. Due to an inconsistency between systemd and the GNU
+   coding standards, if you have used `--prefix=` then you must also use `--localstatedir=/var` when enabling systemd; otherwise
+   `bluealsa` will not find the correct location for its persistent state files.
 
-+ `--with-systemdsystemunitdir=DIR&emsp;&emsp;[since v4.0.0]\`
++ `--with-systemdsystemunitdir=DIR`&emsp;&emsp;[since v4.0.0]\
    path to systemd unit files.
 
 + ` --with-systemdbluealsaargs=ARGS`&emsp;&emsp;[since v4.0.0]\
