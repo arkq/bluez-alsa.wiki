@@ -46,10 +46,7 @@ When using oFono it may be possible to use the D-Bus VoiceCall interface of oFon
 
 When BlueALSA is in the HFP-AG role it is playing the part of the 'phone within the HFP model, so the bluetooth devices it connects to are headsets or speakers.
 
-oFono, by design, does not implement the HFP-AG role. It uses the 'phone as a modem to provide a
-gateway to the 'phone network and uses local speaker/microphone to effectively use the linux system as a hands-free device. So it always assumes it is in the HFP-HF role.
-
-We can use BlueALSA's in-built HFP support in the HFP-AG role. BlueALSA's internal HFP-AG implementation is incomplete, so does not comply with the HFP specification, but it is sufficient to enable most HFP hands-free units and headphones to successfully transfer audio in both directions. There is no support for dialling or other call management functions though.
+BlueALSA does not support using oFono in the HFP-AG role. We can use BlueALSA's in-built HFP support in the HFP-AG role. BlueALSA's internal HFP-AG implementation is incomplete, so does not comply with the HFP specification, but it is sufficient to enable most HFP hands-free units and headphones to successfully transfer audio in both directions. There is no support for dialling or other call management functions though.
 
 The Bluetooth Hands-Free Profile specification mandates that compliant devices must allow audio connections to be established during a call, but it is only optional for them to allow audio connections outside of a call. This choice has given rise to varied behaviours among different hands-free devices. For the purposes of this article, we distinguish three types of Hands-Free device:
 
