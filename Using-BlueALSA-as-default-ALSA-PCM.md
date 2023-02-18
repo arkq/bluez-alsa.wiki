@@ -27,10 +27,11 @@ certain limitations:
 
 - Many applications assume that the volume control for the default PCM is called
   "Master". Therefore their internal volume controls will be ineffective with a
-  bluetooth default device. The ALSA "remap" ctl plugin which defines aliases
-  for control elements can only be used with hardware devices, so it is not
-  possible to define aliases for BlueALSA control elements in an ALSA
-  configuration.
+  bluetooth default device. The ALSA "remap" ctl plugin, introduced in als-lib
+  version 1.2.5, which defines aliases for control elements can sometimes be used
+  to overcome this limitation, see
+  [Using BlueALS wit other ALSA plugins](https://github.com/arkq/bluez-alsa/wiki/Using-BlueALSA-with-other-ALSA-plugins/_edit#remap)
+  for more information.
 
 - If the BlueALSA mixer is used as default (ctl.default) then it will be used
   as default for both Playback and Capture by all applications.
