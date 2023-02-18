@@ -255,4 +255,46 @@ pcm.a2dp {
 	control.card 0
 	hint.description "Bluetooth A2DP with PCM volume control" 
 }
-```  
+``` 
+
+## CTL Plugin Types
+
+alsa-lib also includes 2 CTL plugin types that may be used with BlueALSA.
+
+### empty
+
+The `empty` CTL plugin type just redirects the control device to another plugin. As with the "empty" PCM plugin type, its main uses are for binding arguments and adding hint description. Example:
+```
+ctl.speaker1 {
+	type empty
+	child {
+		type bluealsa
+		device "00:11:22:33:44:55:66"
+	}
+	hint.description "Bluetooth Speaker Number One"
+}
+```
+
+### remap
+
+This plugin can create new names for control elements. 
+
+So for example to create a mixer for the default BlueALSA PCM in which the "A2DP"
+playback control is called "Master", we could use:
+```
+ctl.bluealsa-default {
+	type remap
+	child {
+		type bluealsa
+		device "00:00:00:00:00:00"
+	}
+	remap {
+		'name="A2DP Playback Volume"' 'name="Master Playback Volume"'
+		'name="A2DP Playback Switch"' 'name="Master Playback Switch"'
+	}
+}
+```
+
+Note that the names of the low-level ("primitive") controls must be used, so
+that to rename the "A2DP" control as "Master" we must rename both the volume
+component and the switch (mute) component.
