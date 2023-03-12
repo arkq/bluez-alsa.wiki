@@ -14,40 +14,65 @@ BlueALSA does not implement any telephony functions, so it supports only a subse
 
 1. Make absolutely sure that `PulseAudio` is not running - otherwise it will certainly ruin your day. Not only does it steal the bluetooth audio profile endpoints from BlueALSA, but it also steals the ALSA PCM devices, making it difficult, or impossible, for ALSA applications to access the devices directly.
 
-2. `bluealsa-aplay` is *not* duplex. It captures from bluetooth and plays back to a local speaker. Some other application is required to capture from local microphone and play back to bluetooth. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below.
+1. `bluealsa-aplay` is *not* duplex. It captures from bluetooth and plays back to a local speaker. Some other application is required to capture from local microphone and play back to bluetooth. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below.
 
-3. Not all bluetooth adapters are capable of supporting SCO data links with Linux. Most work fine, some allow outgoing (playback) streams only, others do not work at all. There does not appear to be any on-line database of known working modules, and no certain pattern to which brands or types will work. BlueALSA implements a workaround that enables SCO in most Broadcom modules, and there is also a workaround for some Texas Instruments' modules, but there is no known equivalent for other brands. See [The SCO Routing Issue](#The-SCO-Routing-Issue) below.
+1. Not all bluetooth adapters are capable of supporting SCO data links with Linux. Most work fine, some allow outgoing (playback) streams only, others do not work at all. There does not appear to be any on-line database of known working modules, and no certain pattern to which brands or types will work. BlueALSA implements a workaround that enables SCO in most Broadcom modules, and there is also a workaround for some Texas Instruments' modules, but there is no known equivalent for other brands. See [The SCO Routing Issue](#The-SCO-Routing-Issue) below.
+
+## Gateway (AG), Headset (HS) and Handsfree (HF)
+
+Both HSP and HFP profiles distinguish two roles: a gateway role (HSP-AG, HFP-AG) and a headset/handsfree role (HSP-HS, HFP-HF). A profile connection consists of one device in each role. A typical device acting as AG is a mobile phone or personal computer; whereas a typical HS/HF device is a headset, speaker, in-car handsfree unit, etc.
+
+BlueALSA can be used to support either role, or even both roles in the same device, for both profiles. The scope of BlueALSA is to provide access to the audio connection used by these profiles, other aspects such as telephone call management are out of scope.
+
+Many devices implement both HSP and HFP. In general such devices will attempt to connect HFP first, and only use HSP as a fall-back when the HFP connection request fails. BlueALSA cannot support both HSP and HFP connections at the same time to a single device; that is in line with normal practice.
+
+Connecting either HSP or HFP establishes a service level connection, which allows the two devices to exchange control messages, but does not immediately open the audio connection. So although BlueALSA creates the PCMs associated with the HFP or HSP service as soon as the device connects, it is not immediately possible to send or receive audio. It is the AG role that creates the audio connection. The HS device can only wait for that to happen. Both HFP and HSP allow the AG to create the audio connection at any time after the profile is connected; but the HS device cannot force an audio connection.
+
+When acting as AG, BlueALSA opens the audio connection on demand when a client opens a PCM. When acting as HF/HS, BlueALSA will accept client PCM open requests, but the audio streams will not flow unless and until the remote AG device opens the audio connection. So BlueALSA clients in the HF/HS role may experience a significant delay after opening the PCM before audio starts, and this has particular consequences for ALSA clients. See [Using ALSA utilities for audio transfer on an HFP-HF or HSP-HS host](#Using-ALSA-utilities-for-audio-transfer-on-an-HFP-HF-or-HSP-HS-host) below for more information.
 
 ## HSP
-
-### HSP-HS Role
-
-Support for the HSP-HS role was not added to Bluez 5 until release 5.55 (September 2020). So although BlueALSA has support for HSP-HS, it cannot be used with earlier releases of Bluez. With Bluez 5.55 and later, Capture and Playback PCMs can be opened at the same time, so full duplex operation is permitted.
-
-The audio connection is created by the AG device, and the HS device can only wait for that to happen. The HSP specification allows the AG to create the audio connection at any time after the profile is connected; but the HS device cannot request or force an audio connection. For BlueALSA this means that although The PCMs exist and clients can connect to them, there may not be any audio streams available. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below for more information.
 
 ### HSP-AG Role
 
 BlueALSA has full support for audio connections in the HSP-AG role. A client merely needs to open a PCM on the device and the audio connection is created. Capture and Playback PCMs can be opened at the same time.
 
+Initially, the remote HS device will treat the incoming audio stream as an "in-band ring tone". So playing audio from the BlueALSA device to the headset device
+will be heard on the headset. Many headsets do not enable the microphone until the user presses a button, so with these devices a BlueALSA capture application will receive only silence until the button is pressed. If still no sound is captured on the BlueALSA device after pressing the headset button, it is possible that the headset is waiting for an acknowledgment from BlueALSA. BlueALSA does not acknowledge the HS button press message, so in these (rare) cases it may be necessary to use the BlueALSA RFCOMM interface. See [BlueALSA RFCOMM Interface](#BlueALSA-RFCOMM-Interface) below for more information.
+
+### HSP-HS Role
+
+Support for the HSP-HS role was not added to Bluez 5 until release 5.55 (September 2020). So although BlueALSA has support for HSP-HS, it cannot be used with earlier releases of Bluez. With Bluez 5.55 and later, Capture and Playback PCMs can be opened at the same time, so full duplex operation is permitted.
+
+The audio streams will begin once the AG device has created the audio connection (which may be some time after the profile connection was made). If a BlueALSA client opens a PCM during this time, it will be blocked until the audio connection is ready. BlueALSA does not wait for a user button press event, nor does it send the HSP button press message to the AG. It is possible to use the BlueALSA RFCOMM interface to implement your own button press functionality if required.
+
 ## HFP
+
+BlueALSA has limited built-in support for HFP-AG and HFP-HF roles. It can establish and release the service level connection, and it can perform audio connection setup (initiated by the AG) and audio connection release. It does not implement any of the call management features of HFP.
+
+BlueALSA also has support for oFono, so that oFono handles all of the service level and call management functions, and BlueALSA then acts as the audio agent making the audio streams available to applications.
 
 ### HFP-HF Role
 
-In the HFP-HF role BlueALSA is playing the part of the hands-free unit in the HFP model, so the bluetooth devices connected are typically mobile 'phones. Most 'phones, perhaps all, require full support for the HFP specification. So although it may be (theoretically) possible to implement this using the BlueALSA D-Bus RFCOMM API, it would certainly not be trivial and is beyond the scope of this article. We recommend the use of oFono to handle the HFP-HF protocol messaging in combination with BlueALSA to handle the audio connection.
+In the HFP-HF role BlueALSA is playing the part of the hands-free unit in the HFP model, so the bluetooth devices connected are typically mobile 'phones.
 
-Start the bluealsa service with the option `-p hfp-ofono` (you can also enable the a2dp profile options too if required). It will detect a running instance of ofono and register with it to provide audio support. When a 'phone initiates an audio connection BlueALSA will present the connection to ALSA as two PCMs, for Playback and Capture.
+BlueALSA's in-built HFP-HF support is limited to service level connection establishment, accepting audio connections, volume control and battery level indicators. So without any external application to handle the necessary RFCOMM interactions all calls must be initiated or accepted, rejected or terminated, by the 'phone. Once a call is established, then the 'phone is able to transfer the audio connection to BlueALSA. If the 'phone sends an in-band dialtone then that too will be received by BlueALSA.
 
-HFP, like HSP, requires that the audio connection is created by the AG device, and this causes similar issues for BlueALSA in the HFP-HF role as in the HSP-HS role. See [Using ALSA utilities for audio transfer](#Using-ALSA-utilities-for-audio-transfer) below for more information.
+It is possible to implement certain simple call functions, such as accept or reject incoming call, terminate an ongoing call, by using BlueALSA's RFCOMM API.
 
-When using oFono it may be possible to use the D-Bus VoiceCall interface of oFono to identify when an HFP audio connection is available.
+We recommend the use of oFono to handle the HFP-HF protocol messaging in combination with BlueALSA to handle the audio connection. In this case, all HFP control messaging is handled by oFono, including volume control. BlueALSA has no access to the RFCOMM connection. So it is necesssary to use oFono clients for all user interaction. BlueALSA has a passive role, making the HFP audio paths available to applications under the control of oFono.
+
+Start the bluealsa service with the option `-p hfp-ofono` (you can also enable the a2dp profile options too if required). It will detect a running instance of ofono and register with it to provide audio support.
+
+HFP, like HSP, requires that the audio connection is created by the AG device, and this causes similar issues for BlueALSA in the HFP-HF role as in the HSP-HS role. See [Using ALSA utilities for audio transfer on an HFP-HF or HSP-HS host](#Using-ALSA-utilities-for-audio-transfer-on-an-HFP-HF-or-HSP-HS-host) below for more information.
 
 ### HFP-AG Role
 
 When BlueALSA is in the HFP-AG role it is playing the part of the 'phone within the HFP model, so the bluetooth devices it connects to are headsets or speakers.
 
 Currently, BlueALSA does not support using oFono in the HFP-AG role when mSBC is enabled; it is not possible to acquire the transport
-(i.e. open a SCO audio connection) because of the way that oFono establishes the "codec connection". oFono only registers the HFP-AG profile role when the local host has a phone modem attached, so it is not generally appropriate for systems designed exclusively for internet audio (e.g. IP phones, web-based on-line meetings, etc.) 
+(i.e. open a SCO audio connection) because of the way that oFono establishes the "codec connection".
+
+oFono only registers the HFP-AG profile role when the local host has a phone modem attached, so it is not generally appropriate for systems designed exclusively for internet audio (e.g. IP phones, web-based on-line meetings, etc.) 
 
 We can use BlueALSA's in-built HFP support in the HFP-AG role. BlueALSA's internal HFP-AG implementation is incomplete, so does not comply with the HFP specification, but it is sufficient to enable most HFP hands-free units and headphones to successfully transfer audio in both directions. There is no support for dialling or other call management functions though.
 
@@ -57,21 +82,49 @@ The Bluetooth Hands-Free Profile specification mandates that compliant devices m
 
    These devices accept full duplex audio connections without any need for call setup commands. They can be used in much the same way as HSP devices above.
 
-2. Playback-only support for out-of-call audio connections
+1. Playback-only support for out-of-call audio connections
 
    These devices allow audio connections to be opened outside of a call, but do not enable their microphone until a call is established. With these a BlueALSA client can playback audio without any need for call management commands, but must begin a call session before it can capture audio from the device microphone (otherwise it will capture only silence).
 
-3. No support for out-of-call audio connections
+1. No support for out-of-call audio connections
 
    These devices do not permit audio connections until a call session has begun.
 
-Unfortunately the specification does not define any way for the AG to enquire whether the HF device supports out-of-call audio connections, so it is not possible for BlueALSA to determine this. So BlueALSA implements enough of the specification to be able to set up an out-of-call audio connection (i.e. it works with devices of group 1 in the above classification). For HF devices in group 2 BlueALSA will playback audio to the device speaker, but will not enable the device microphone; and for group 3 neither the microphone nor the speaker will be enabled. BlueALSA does however provide a D-Bus RFCOMM API to clients so that they can implement their own support for devices in groups 2 and 3.
+Unfortunately the specification does not define any way for the AG to enquire whether the HF device supports out-of-call audio connections, so it is not possible for BlueALSA to determine this. So BlueALSA implements enough of the specification to be able to set up an out-of-call audio connection (i.e. it works with devices of group 1 in the above classification). For HF devices in group 2 BlueALSA will playback audio to the device speaker, but will not enable the device microphone; and for group 3 neither the microphone nor the speaker will be enabled. BlueALSA does however provide a D-Bus RFCOMM API and command-line utility to clients so that they can implement their own support for devices in groups 2 and 3.
 
-The bluez-alsa project also includes a simple utility called `bluealsa-rfcomm` to give access to that API from the command-line or scripts.
+## BlueALSA RFCOMM Interface
 
-The D-Bus API is documented here: https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-api.txt
+BlueALSA includes an RFCOMM interface so that clients can implement their own support for additional HSP/HFP features (however, this interface is not available when using oFono).
 
-Possibly the simplest way to create an audio connection to a HF when an in-progress call is required is to simulate the message sequence that is used by a 'phone to transfer the audio of an in-progress call to a hands-free unit. The sequence is this:
+The D-Bus API is documented here: https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-api.txt
+
+The bluez-alsa project includes a simple utility called `bluealsa-rfcomm` to give access to that API from the command-line or scripts.
+
+### RFCOMM with HSP
+
+It is not usually necessary to use RFCOMM to achieve audio connections with HSP. However, if you are building a headset device and wish to implement a button press to accept audio from an AG, then the command to send when the button is pressed is:
+```
+AT+CKPD=200
+```
+The AG should respond with a simple `OK`, but most commercial headset devices accept the audio connection without waiting for the `OK` response.
+
+Using the `bluealsa-rfcomm` utility interactively, this would look like:
+```shell
+user@host:~ bluealsa-rfcomm /org/bluealsa/hci0/dev_01_23_45_67_89_AB 
+01:23:45:67:89:AB> AT+CKPD=200
+> :OK
+```
+Similarly, if you are implementing a gateway device and wish to send a dial tone before starting the "real" audio stream, you can wait for the RFCOMM message:
+```shell
+user@host:~ bluealsa-rfcomm /org/bluealsa/hci0/dev_01_23_45_67_89_AB 
+> AT+CKPD=200
+01:23:45:67:89:AB> OK
+```
+Send the `OK` when the "real" audio stream has been started.
+
+### RFCOMM with HFP
+ 
+Possibly the simplest way to create an audio connection from a HFP-AG to a HFP-HF when an in-progress call is required is to simulate the message sequence that is used by a 'phone to transfer the audio of an in-progress call to a hands-free unit. The sequence is this:
 
 - inform the HF that we have a connection to our service provider:
 ```
@@ -157,7 +210,7 @@ bluealsa-rfcomm "/org/bluealsa/hci0/dev_$device" <<EOF
 EOF
 ```
 
-# The SCO Routing Issue
+## The SCO Routing Issue
 
 The bluetooth module used by an adapter generally has a number of physical interfaces. The HCI (host-controller interface) is a virtual interface implemented on a physical serial interface (typically USB or UART, but other types can also be used). Other common hardware interfaces that are *not* used for HCI include i2s/PCM, i2c, etc. The Bluetooth Core Specification allows manufacturers to route SCO traffic through any interface, so they do not have to use the HCI for this. 
 
@@ -205,16 +258,13 @@ hci0:	Type: Primary  Bus: USB
 ```
 In the above example, the RX sco: packet count is **sco:601**, so we know that the adapter is suitable for use with SCO on Linux. If the **RX** bytes still reports `sco:0` then your adapter does not route SCO over the HCI. If you *did* hear the sound from the device even though RX sco: is zero, that indicates that the adapter will process SCO packets sent from the host over the HCI but will not send the return packets by the same route. In that case it is possible to playback to a HFP/HSP speaker but not to capture from a HFP/HSP microphone. If the **TX** sco: packet count is zero, that indicates audio is not passing from your application to BlueALSA; there must be some issue other than SCO routing.
 
-
-# Appendix
-
-## Using ALSA utilities for audio transfer
+## Using ALSA utilities for audio transfer on an HFP-HF or HSP-HS host
 
 ### General hints
 
 1. Avoid resampling if possible. If resampling is necessary, try to do it only on the playback device (card for incoming audio, BlueALSA for outgoing audio) and use natively supported formats and rates for the capture device.
 
-2. If the hardware device supports the Bluetooth audio parameters natively, then use those parameters for capture and playback. If it does not support the Bluetooth rate (8000Hz for CVSD and 16000Hz for mSBC), then try to choose a supported rate that is a multiple of the Bluetooth rate (e.g. most hardware devices will support a rate of 48000Hz)
+1. If the hardware device supports the Bluetooth audio parameters natively, then use those parameters for capture and playback. If it does not support the Bluetooth rate (8000Hz for CVSD and 16000Hz for mSBC), then try to choose a supported rate that is a multiple of the Bluetooth rate (e.g. most hardware devices will support a rate of 48000Hz)
 
    To find the native parameters of your hardware devices you can use `aplay` and `arecord`. Select the correct card and device number on that card by using the `-D` option.
 
@@ -249,9 +299,23 @@ In the above example, the RX sco: packet count is **sco:601**, so we know that t
    ```
    So we see that this device has rates from 44100 to 192000. We want a multiple of 8000 or 16000, so the nearest available is 48000 and we choose that.
 
-3. Avoid use of ALSA `dmix` and `dsnoop` plugins if possible. See the [bluealsa-aplay manual page](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst#dmix) and the wiki page [ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa%E2%80%90aplay) for more information and work-arounds if these plugins cannot be avoided. For best results, use the ALSA `hw` PCM device, or if resampling is necessary use the ALSA `plughw` device. Note that for many cards, the `default` ALSA PCM will include `dmix` or `dsnoop`.
+1. Avoid use of ALSA `dmix` and `dsnoop` plugins if possible. See the [bluealsa-aplay manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst#dmix) and the wiki page [ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa%E2%80%90aplay) for more information and work-arounds if these plugins cannot be avoided. For best results, use the ALSA `hw` PCM device, or if resampling is necessary use the ALSA `plughw` device. Note that for many cards, the `default` ALSA PCM will include `dmix` or `dsnoop`.
 
-4. Do not start microphone capture until the BlueALSA playback device is ready. On AG nodes this means waiting for the codec to be set, and on HF/HS nodes this means waiting until the audio connection is open.  BlueALSA creates the PCM when the service connection is established. The audio connection is opened by the AG device some time after the service connection is established, so there is a period after the PCM is created during which it is not capable of transfering audio. Depending on the configuration of your application this can lead to very high latency if captured samples are stored in a buffer waiting for the BlueALSA PCM to begin transferring (e.g. a Linux pipe can store over 4 seconds of 16-bit audio sampled at 8000Hz). At the present time BlueALSA does not emit any signal when the audio connection is ready.
+1. Do not start microphone capture until the BlueALSA playback device is ready. On AG nodes this means waiting for the codec to be set, and on HF/HS nodes this means waiting until the audio connection is open.  BlueALSA creates the PCM when the service connection is established. The audio connection is opened by the AG device some time after the service connection is established, so there is a period after the PCM is created during which it is not capable of transfering audio. Depending on the configuration of your application this can lead to very high latency if captured samples are stored in a buffer waiting for the BlueALSA PCM to begin transferring (e.g. a Linux pipe can store over 4 seconds of 16-bit audio sampled at 8000Hz).
+
+To avoid potential issues (XRUNs, excessively large delays) when used with HFP-HF or HSP-HS profile it is advisable to avoid starting audio applications until after it is known that the HFP/HSP audio connection is available.
+
+The current BlueALSA sources \[not yet released\] provide a PCM property, "Running" that indicates when the PCM is actively transferring audio to/from Bluetooth. This property can be used to determine when to start the audio applications. See [An example scripted solution for HFP-HF and HSP-HS](#An-example-scripted-solution-for-HFP-HF-and-HSP-HS) below.
+
+A simpler strategy for avoiding large delays in audio on HS/HF nodes (which also works when when using BlueALSA 4.0.0 or earlier), is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsa-cli` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
+```
+bluealsa-cli open SOURCE_PCM_PATH | dd bs=2 count=1 of=/dev/null 
+```
+`SOURCE_PCM_PATH` must be the D-Bus object path of the BlueALSA **source** PCM, as printed by `bluealsa-cli list-pcms`. For example `/org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source`
+
+The above command pipeline blocks until `dd` has read one audio sample (or until the AG device disconnects). When it returns then start the incoming and outgoing audio applications. This method results in a loss of a tiny amount of incoming audio (typically less than 10 milliseconds). In most use cases this is not noticeable.
+ 
+
 
 ### `arecord` and `aplay`
 
@@ -263,21 +327,11 @@ To avoid this latency you can set more appropriate period and buffer sizes from 
 { sleep 1; arecord -D plughw:0,0 -t raw -r 8000 -f s16_le -c 1 --period-time=10000 --buffer-time=30000; } | aplay -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000
 ```
 
-To avoid potential issues (XRUNs, excessively large delays) when used with HFP-HF or HSP-HS profile it is advisable to avoid starting outgoing audio applications until after it is known that the HFP/HSP audio connection is available. When using HFP-HF with oFono, one way to detect audio availablility is to monitor the property `State` of the VoiceCall interface: when the state is "active" then audio is guaranteed to be available.
-
 For incoming audio streams, `arecord` will simply block until the stream starts, without any issues.
 ```
 arecord -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8000 --period-time=20000 --buffer-time=60000  | aplay -D plughw:0,0 -t raw -f s16_le -c 1 -r 8000  --period-time=10000 --buffer-time=30000
 ```
 
-SCO audio streams are always duplex, so when the AG opens the audio connection both incoming and outgoing audio is unblocked. So another strategy for avoiding large delays in outgoing audio on HS/HF nodes is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsa-cli` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
-```
-bluealsa-cli open SOURCE_PCM_PATH | dd bs=2 count=1 of=/dev/null 
-```
-`SOURCE_PCM_PATH` must be the D-Bus object path of the BlueALSA **source** PCM, as printed by `bluealsa-cli list-pcms`. For example `/org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source`
-
-The above command pipeline blocks until `dd` has read one audio sample (or until the AG device disconnects). When it returns then start the incoming and outgoing audio applications. This method results in a loss of a tiny amount of incoming audio (typically less than 10 milliseconds). In most use cases this is not noticeable.
- 
 ### `alsaloop`
 
 `alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. It uses the delay value reported by the ALSA devices to calculate the latency, so it is important that the BlueALSA PCM `DELAY` parameter is set to 0 so as not to exaggerate the Bluetooth delay.
@@ -296,8 +350,255 @@ alsaloop -g /dev/stdin <<EOF
 EOF
 ```
 
-`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above.
- 
+`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above, but note that `alsaloop` will *not* wait for the incoming stream like `arecord` does, so it is important `alsaloop` must not be started for either direction until that PCM has started running.
+
+### `bluealsa-cli` with `aplay` and `arecord`
+
+It is also possible to use `bluealsa-cli` to interface with the BlueALSA server, and then pipe the audio to `aplay` or from `arecord`. This approach has the advantage that the audio streams only pass once through `alsalib`. For example:
+```
+bluealsa-cli open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source | aplay -D plughw:0,0 -t raw -r 8000 -c 1 -f s16_le
+```
+and
+```
+arecord -D plughw:0,0 -t raw -r 8000 -c1 -f s16_le | bluealsa-cli open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/sink
+```
+
+Once again, neither direction should be started until the PCM has entered the "Running" state.
+
+### An example scripted solution for HFP-HF and HSP-HS
+
+We present here a bash script to manage starting and stopping the ALSA applications when the BlueALSA PCMs enter or leave the "Running" state. This example requires the latest BlueALSA source. BlueALSA versions 4.0.0 and earlier do not have the necessary PCM "Running" property. The idea is to start this at boot (or when the Bluetooth subsystem starts) and then it will transfer audio between BlueALSA and the ALSA soundcard whenever a Bluealsa PCM is running.
+It is a very simple example that will not work if more than one Bluetooth device is connected at once.
+
+The script can be used either with oFono, or with BlueALSA's built-in HFP-HF and HSP-HS support. It can be started by `systemd`, but it is recommended not to run it as `root`. It must be run by an account that is a member of the `audio` group so that it can access BlueALSA and the soundcard.
+
+There are no command-line options. To specify the chosen ALSA devices, set the environment variables `BA_HF_SPEAKER` and `BA_HF_MICROPHONE`. If these variables are not set, then the script uses the ALSA `default` device. To enable only the speaker and disable the microphone, use `BA_HF_MICROPHONE=none`.
+
+It is also possible to set the target latency by setting the environment variable 
+`BA_HF_LATENCY` to an integer value in milliseconds. Increasing the latency will reduce the likelihood of overruns and underruns in the ALSA devices, but will also increase the delay. The default latency is 100 milliseconds.
+
+For example, assuming the script is saved as "bluealsa-audio-agent" in a directory in your PATH:
+```
+BA_HF_SPEAKER="plughw:0,0" BA_HF_MICROPHONE="plughw:0,0" BA_HF_LATENCY=60 bluealsa-audio-agent
+```
+
+```sh
+#!/bin/bash
+
+# Default ALSA speaker, microphone, and latency
+# override by defining in environment 
+BA_HF_SPEAKER="${BA_HF_SPEAKER:-default}"
+BA_HF_MICROPHONE="${BA_HF_MICROPHONE:-default}"
+BA_HF_LATENCY="${BA_HF_LATENCY:-100}"
+
+declare -A device=( [path]="" [codec]="" [sink]="" [source]="" )
+declare -A audio
+declare -A sink
+declare -A source
+declare -A monitor=( [fifo]=-1 [pid]=-1 )
+declare -A alsa=( [spk]="$BA_HF_SPEAKER" [mic]="$BA_HF_MICROPHONE" )
+
+reset_sink() {
+	sink=( [running]= [pid]=-1 )
+}
+
+reset_source() {
+	source=( [running]= [pid]=-1 )
+}
+
+reset_state() {
+	audio=()
+	reset_sink
+	reset_source
+}
+
+init_alsa_properties() {
+	BA_HF_LATENCY=$(( (BA_HF_LATENCY + 10)/ 20 * 20 )) 
+	(( BA_HF_LATENCY >= 20 )) || BA_HF_LATENCY=20
+	alsa[threshold]="$(( BA_HF_LATENCY * 1000 ))"
+	alsa[period]=$(( alsa[threshold] / 2 ))
+	alsa[buffer]=$(( alsa[period] * 4 ))
+
+	cat <<-EOF >&2
+	ALSA CONFIG:
+	period: ${alsa[period]}us, buffer: ${alsa[buffer]}us, latency: ${alsa[threshold]}us
+	Speaker: ${alsa[spk]}
+	Microphone: ${alsa[mic]}
+	EOF
+}
+
+set_codec() {
+	local codec="${1,,}"
+	case "$codec" in
+		cvsd)
+			audio[format]=s16_le
+			audio[channels]=1
+			audio[rate]=8000
+			device[codec]="$codec"
+			;;
+		msbc)
+			audio[format]=s16_le
+			audio[channels]=1
+			audio[rate]=16000
+			device[codec]="$codec"
+			;;
+	esac
+}
+
+start_monitor() {
+	local fd path=$(mktemp -u)
+	mkfifo $path
+	exec {fd}<>$path
+	rm $path
+	bluealsa-cli --quiet --verbose monitor --properties=Codec,Running >&$fd &
+	monitor[pid]=$!
+	monitor[fifo]=$fd
+}
+
+stop_monitor() {
+	if 	[[ ${monitor[pid]} != -1 ]] ; then
+		kill ${bluealsa_monitor[pid]}
+		bluealsa_monitor[pid] = -1
+	fi
+	exec {bluealsa_monitor[fifo]}>&-
+}
+
+start_source() {
+	[[ "${device[source]}" ]] || return
+	bluealsa-cli open "${device[path]}source" > >(aplay -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -D "${alsa[spk]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}") &
+	source[pid]=$!
+}
+
+stop_source() {
+	[[ "${source[pid]}" != -1 ]] || return
+	kill -TERM "${source[pid]}"
+	source[pid]=-1
+}
+
+start_sink() {
+	[[ "${device[sink]}" ]] || return
+	[[ "${alsa[mic],,}" = none ]] && return
+	arecord -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}" -D ${alsa[mic]} | bluealsa-cli open "${device[path]}sink" &
+	sink[pid]=$!
+}
+
+stop_sink() {
+	[[ "${sink[pid]}" != -1 ]] || return
+	kill -TERM "${sink[pid]}"
+	sink[pid]=-1
+}
+
+cleanup() {
+	stop_sink
+	stop_source
+	stop_monitor
+	kill -- -$$
+}
+
+# @param $1 device path
+get_device_codec() {
+	local REPLY
+	while read -r ; do
+		case "$REPLY" in
+			"Selected codec:"*)
+				set_codec "${REPLY#*: }"
+				;;
+		esac
+	done <<<$(bluealsa-cli info "$1")
+}
+
+trap 'trap "" EXIT INT TERM; cleanup 2>/dev/null; exit' EXIT INT TERM
+
+reset_state
+init_alsa_properties
+start_monitor
+
+stream=
+properties=
+
+while read -u ${monitor[fifo]} ; do
+	case "$REPLY" in
+		ServiceStopped*)
+			[[ "${sink[running]}" ]] && stop_sink
+			[[ "${source[running]}" ]] && stop_source
+			reset_state
+			continue
+			;;
+		*": ")
+			[[ "$stream" && "$properties" ]] || continue
+			property_name="${REPLY%%:*}"
+			property_value="${REPLY##*: }"
+			case "$property_name" in
+				"Selected codec")
+					set_codec "${property_value}"
+					;;
+			esac
+			continue
+			;;
+		"")
+			properties=
+			stream=""
+			continue
+			;;
+	esac
+
+	reply=( $REPLY )
+	path="${reply[1]}"
+	[[ "$path" == */hfphf/* || "$path" == */hsphs/* ]] || continue
+
+	stream="${path##*/}"
+	dev_path="${path%$stream}"
+	if [[ "${device[path]}" && "${device[path]}" != "$dev_path" ]] ; then
+		stream=""
+		continue
+	fi
+
+	case "${reply[0]}" in
+		PCMAdded)
+			device[path]="$dev_path"
+			device[$stream]=1
+			properties=1
+			;;
+		PCMRemoved)
+			stop_sink
+			stop_source
+			reset_state
+			device[path]=""
+			device[$stream]=""
+			stream=""
+			properties=""
+			;;
+		PropertyChanged)
+			property_name="${reply[2]}"
+			property_value="${reply[3]}"
+			if [[ -z "${device[path]}" ]] ; then
+				device[path]="$dev_path"
+				device["$stream"]=1
+				get_device_codec "$path"
+			fi
+			case "$property_name" in
+				Codec)
+					set_codec "${property_value}"
+					;;
+				Running)
+					declare -n pcm=$stream
+					if [[ "$property_value" = "false" ]] ; then
+						stop_$stream
+						pcm[running]=
+					else
+						pcm[running]=1
+						if [[ "${sink[running]}" && "${source[running]}" ]] ; then
+							start_sink
+							start_source
+						fi
+					fi
+					;;
+			esac
+			;;
+	esac
+done
+```
+
 ## Hints on local microphone setup
 
 Setting local microphone control levels with alsamixer or amixer is critical to avoid high noise levels and clipping. Unfortunately there does not appear to be any general, reliable, guidance on this. Here are some simple tips to get you started - they assume you are using the *internal* microphone on card 0 ("Internal Mic" on "hw:0"); you will need to adjust those names for other devices.
