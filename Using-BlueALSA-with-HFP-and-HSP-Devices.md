@@ -391,28 +391,17 @@ BA_HF_SPEAKER="${BA_HF_SPEAKER:-default}"
 BA_HF_MICROPHONE="${BA_HF_MICROPHONE:-default}"
 BA_HF_LATENCY="${BA_HF_LATENCY:-100}"
 
-declare -A device=( [path]="" [codec]="" [sink]="" [source]="" )
-declare -A audio
-declare -A sink
-declare -A source
-declare -A monitor=( [fifo]=-1 [pid]=-1 )
-declare -A alsa=( [spk]="$BA_HF_SPEAKER" [mic]="$BA_HF_MICROPHONE" )
-
-reset_sink() {
-	sink=( [running]= [pid]=-1 )
-}
-
-reset_source() {
-	source=( [running]= [pid]=-1 )
-}
+declare -A alsa audio device monitor sink source
 
 reset_state() {
 	audio=()
-	reset_sink
-	reset_source
+	sink[running]=
+	source[running]=
 }
 
 init_alsa_properties() {
+	alsa[spk]="$BA_HF_SPEAKER"
+	alsa[mic]="$BA_HF_MICROPHONE"
 	BA_HF_LATENCY=$(( (BA_HF_LATENCY + 10)/ 20 * 20 )) 
 	(( BA_HF_LATENCY >= 20 )) || BA_HF_LATENCY=20
 	alsa[threshold]="$(( BA_HF_LATENCY * 1000 ))"
@@ -456,11 +445,12 @@ start_monitor() {
 }
 
 stop_monitor() {
-	if 	[[ ${monitor[pid]} != -1 ]] ; then
+	if 	[[ "${monitor[pid]}" ]] ; then
 		kill ${bluealsa_monitor[pid]}
-		bluealsa_monitor[pid] = -1
+		bluealsa_monitor[pid]=
 	fi
 	exec {bluealsa_monitor[fifo]}>&-
+	bluealsa_monitor[fifo]=
 }
 
 start_source() {
@@ -470,9 +460,9 @@ start_source() {
 }
 
 stop_source() {
-	[[ "${source[pid]}" != -1 ]] || return
+	[[ "${source[pid]}" ]] || return
 	kill -TERM "${source[pid]}"
-	source[pid]=-1
+	source[pid]=
 }
 
 start_sink() {
@@ -483,9 +473,9 @@ start_sink() {
 }
 
 stop_sink() {
-	[[ "${sink[pid]}" != -1 ]] || return
+	[[ "${sink[pid]}" ]] || return
 	kill -TERM "${sink[pid]}"
-	sink[pid]=-1
+	sink[pid]=
 }
 
 cleanup() {
@@ -509,7 +499,6 @@ get_device_codec() {
 
 trap 'trap "" EXIT INT TERM; cleanup 2>/dev/null; exit' EXIT INT TERM
 
-reset_state
 init_alsa_properties
 start_monitor
 
@@ -524,7 +513,7 @@ while read -u ${monitor[fifo]} ; do
 			reset_state
 			continue
 			;;
-		*": ")
+		*": "*)
 			[[ "$stream" && "$properties" ]] || continue
 			property_name="${REPLY%%:*}"
 			property_value="${REPLY##*: }"
