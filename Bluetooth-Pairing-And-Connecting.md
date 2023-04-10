@@ -13,7 +13,7 @@ In this article we look at 2 such tools: `bluetoothctl` from the [Bluez][] proje
 [Bluetooth Pairing Part 1]: https://www.bluetooth.com/blog/bluetooth-pairing-part-1-pairing-feature-exchange/
 [bluealsa(8) manual page]: https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst
 
-Bluetooth specifies a number of different pairing algorithms, and the devices choose which to use depending on their ability to interact with the user. For this to work each device must inform the other of its "capablility". The Bluetooth specification defines a standard set of input and output capabilities which are discussed in [Bluetooth Pairing Part 1][].
+Bluetooth specifies a number of different pairing algorithms, and the devices choose which to use depending on their ability to interact with the user. For this to work each device must inform the other of its "capability". The Bluetooth specification defines a standard set of input and output capabilities which are discussed in [Bluetooth Pairing Part 1][].
 
 When receiving pairing requests from a remote device, Bluez delegates pairing interaction to an "agent". `bluetoothctl` has its own built-in agent while `bluez-tools` uses a dedicated tool (`bt-agent`) for this purpose. So we need to tell the agent which "capability" we want our BlueALSA host to use. In this article we focus on having as little user interaction as possible on the BlueALSA host, so we tell our agent to use the "NoInputNoOutput" capability.
 
@@ -23,7 +23,7 @@ Conversely, when pairing with a mobile phone, we use the pairing tool to act in 
 
 ## Connecting
 
-Each of the Bluetooth profiles consists of one or more services which must be "connected" before use. Most devices will connect all profiles as a single "connection" as far as the user is concerned, but "under the hood" each of them must be individually authorized. For the device from which the connection request originates each service is automatically authorised, but for the device receiving the connection request some form of action must be taken for authorization.
+Each of the Bluetooth profiles consists of one or more services which must be "connected" before use. Most devices will connect all profiles as a single "connection" as far as the user is concerned, but "under the hood" each of them must be individually authorized. For the device from which the connection request originates each service is automatically authorized, but for the device receiving the connection request some form of action must be taken for authorization.
 
 Bluez can be set either to accept all service connection requests (from a paired device) by setting the "Trusted" property for that device, or to delegate service connection authorization to the agent. However, the agent "capability" property applies only to pairing requests, not to connection requests, so if the authorization is delegated to the agent then the agent may still prompt the user even when using NoInputNoOutput capability. In this article we consider only the "Trusted" method.
 
@@ -59,7 +59,7 @@ Agent registered
 [bluetooth]# 
 ```
 
-On the headphones, enable pairing mode (consult the headphones documentation for instructions). Pairing mode is usually time-limited, typically 3 minutes or so. Now back in the `bluetoothctl` session start a scan to discover the headpones:
+On the headphones, enable pairing mode (consult the headphones documentation for instructions). Pairing mode is usually time-limited, typically 3 minutes or so. Now back in the `bluetoothctl` session start a scan to discover the headphones:
 
 ```
 [bluetooth]# scan on
@@ -157,7 +157,7 @@ Agent registered
 [bluetooth]# 
 ```
 
-When the `[bluetooth]# ` prompt appears, register this session as the "default agent"; this ensures that all incoming requests from remote devies will be handled by this program.
+When the `[bluetooth]# ` prompt appears, register this session as the "default agent"; this ensures that all incoming requests from remote devices will be handled by this program.
 
 ```
 [bluetooth]# default-agent 
@@ -278,7 +278,7 @@ user@host:~$ bluetoothctl connect C4:67:B5:37:02:02
 
 #### BlueALSA host as target
 
-Begin by starting a bluetooth agent in the background. Unfortunately `bt-agent` still asks for approval of service connections even in "NoInputNoOutput" mode. So it correctly handles the pairing process without user interaction, but if the headphones then try to connect it will then wait for confirmation from the user. If running in the background this will cause it to be stopped as background processes are not permitted to read from the terminal. We can work around this by using the `yes` command which will automatically reply "y" whenever bt-agent asks for user input.
+Begin by starting a bluetooth agent in the background. Unfortunately `bt-agent` still asks for approval of service connections even in "NoInputNoOutput" mode. So it correctly handles the pairing process without user interaction, but if the phone then tries to connect it will wait for confirmation from the user. If running in the background this will cause it to be stopped as background processes are not permitted to read from the terminal. We can work around this by using the `yes` command which will automatically reply "y" whenever bt-agent asks for user input.
 
 ```
 user@host:~$ /usr/bin/yes | bt-agent -c NoInputNoOutput &
@@ -296,7 +296,7 @@ user@host:~$ bt-adapter --set Discoverable on
 Discoverable: 0 -> 1
 ```
 
-Now on the 'phone search for bluetooth devices, and when it finds the BlueALSA host tell it to pair with the BlueALSA host. When the pairing is complete the phone will show the BlueALSA host in its list of paired devices, and may try to connect. This initial connection request, if attempted, will be accepted by `bt-agent`.
+Now on the phone search for bluetooth devices, and when it finds the BlueALSA host tell it to pair with the BlueALSA host. When the pairing is complete the phone will show the BlueALSA host in its list of paired devices, and may try to connect. This initial connection request, if attempted, will be accepted by `bt-agent`.
 
 We can now stop the agent. `bt-agent` does not stop when sent a SIGTERM signal, so we use SIGHUP:
 ```
@@ -312,7 +312,7 @@ user@host:~$ bt-adapter --set Discoverable off
 Discoverable: 1 -> 0
 ```
 
-Since we do not wish to have an agent running permanently to accept service connection requests, we set the "Trusted" property for the headphones:
+Since we do not wish to have an agent running permanently to accept service connection requests, we set the "Trusted" property for the phone:
 
 ```
 user@host:~$ bt-device --set B8:27:EB:B5:03:03 Trusted on
