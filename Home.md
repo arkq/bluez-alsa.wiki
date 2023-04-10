@@ -8,6 +8,7 @@
 
 ## System Integration
 
+* [Bluetooth pairing and connecting](./Bluetooth-Pairing-And-Connecting)
 * [Systemd integration](./Systemd-integration)
 * [JACK integration](./Using-BlueALSA-with-the-JACK-Audio-Connection-Kit)
 * [PulseAudio integration](./PulseAudio-integration) ( *experimental* )
