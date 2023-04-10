@@ -17,9 +17,9 @@ Bluetooth specifies a number of different pairing algorithms, and the devices ch
 
 When receiving pairing requests from a remote device, Bluez delegates pairing interaction to an "agent". `bluetoothctl` has its own built-in agent while `bluez-tools` uses a dedicated tool (`bt-agent`) for this purpose. So we need to tell the agent which "capability" we want our BlueALSA host to use. In this article we focus on having as little user interaction as possible on the BlueALSA host, so we tell our agent to use the "NoInputNoOutput" capability.
 
-The majority of bluetooth headphones or speakers do not have any method to initiate the pairing process; they generally have a button or other control that puts them into a "pairable" mode, and then it is up to the other device (typically a mobile phone) to handle the user interaction. So when connecting the BlueALSA host to such devices we must use our chosen pairing tool to drive the pairing process. In this role we refer to the BlueALSA host as the "origin" of the pairing request.
+The majority of bluetooth headphones or speakers do not have any method to initiate the pairing process; they generally have a button or other control that puts them into a "pairable" mode, and then it is up to the other device (typically a mobile phone) to handle the user interaction. So when connecting the BlueALSA host to such devices we must use our chosen pairing tool to drive the pairing process. In this role we refer to the BlueALSA host as the "initiator" of the pairing request.
 
-Conversely, when pairing with a mobile phone, we use the pairing tool to act in the passive "discoverable" mode and drive the pairing process from the phone. In this role we refer to the BlueALSA host as the "target" of the pairing request.
+Conversely, when pairing with a mobile phone, we use the pairing tool to act in the passive "discoverable" mode and drive the pairing process from the phone. In this role we refer to the BlueALSA host as the "responder" of the pairing request.
 
 ## Connecting
 
@@ -46,14 +46,14 @@ Make sure that the `bluealsa` daemon is running, with the required command-line 
 
 The examples here were created using Bluez version 5.64. Later versions may produce more verbose output, but the user command sequence is the same. In the following example `bluetoothctl` sessions, lines beginning `[bluetooth]# ` are prompts asking for the next user command, other lines are output by `bluetoothctl`.
 
-#### BlueALSA host as origin
+#### BlueALSA host as initiator
 
 An example `bluetoothctl` interactive session to pair with headphones (or speakers, or hands-free devices).
 
-When originating the pairing process there is no need for an agent, so we can start `bluetoothctl` simply as:
+By default `bluetoothctl` will register the capability "KeyboardDisplay" when started. This may cause the remote device to require us to input a PIN, so we start `bluetoothctl` as:
 
 ```
-user@host:~$ bluetoothctl
+user@host:~$ bluetoothctl --agent=NoInputNoOutput
 Agent registered
 [CHG] Controller 04:42:1A:55:01:01 Pairable: yes
 [bluetooth]# 
@@ -146,7 +146,7 @@ Connection successful
 user@host:~$
 ```
 
-#### BlueALSA host as target
+#### BlueALSA host as responder
 
 When receiving the pairing request from the remote device, we need an agent, so we tell `bluetoothctl` to use the NoInputNoOutput agent capability. This method is normally used when building a bluetooth speaker with BlueALSA, and pairing it with a mobile phone (or computer).
 
@@ -235,7 +235,7 @@ user@host:~$
 
 For a simpler user interface, that is easier to use in scripts for example, there is a project called `bluez-tools` (https://github.com/khvzak/bluez-tools) which provides a set of non-interactive command-line tools for managing bluetooth devices. It appears that the project is no longer actively maintained, but the tools are still compatible with current Bluez releases and many Linux distributions include a `bluez-tools` package in their repositories. If the remote device bluetooth address is known then these tools can be used to complete the pairing process without any user interaction.
 
-#### BlueALSA host as origin
+#### BlueALSA host as initiator
 
 We begin by putting the headphones into pairing mode (consult the headphones documentation for instructions). Pairing mode is usually time-limited, typically 3 minutes or so.
 
@@ -276,7 +276,7 @@ If we chose not to trust the headphones, then we will need to connect manually t
 user@host:~$ bluetoothctl connect C4:67:B5:37:02:02
 ```
 
-#### BlueALSA host as target
+#### BlueALSA host as responder
 
 Begin by starting a bluetooth agent in the background. Unfortunately `bt-agent` still asks for approval of service connections even in "NoInputNoOutput" mode. So it correctly handles the pairing process without user interaction, but if the phone then tries to connect it will wait for confirmation from the user. If running in the background this will cause it to be stopped as background processes are not permitted to read from the terminal. We can work around this by using the `yes` command which will automatically reply "y" whenever bt-agent asks for user input.
 
