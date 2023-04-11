@@ -59,18 +59,32 @@ A default install, with user `root` for both services, results in the following 
 ✗ User=/DynamicUser=                 Service runs as root user                                           0.4
 ✗ RestrictAddressFamilies=~…         Service may allocate exotic sockets                                 0.3
 ✗ DeviceAllow=                       Service has a device ACL with some special devices                  0.1
+✗ PrivateUsers=                                               Service has access to other users               0.2
+✗ AmbientCapabilities=                                        Service process receives ambient capabilities   0.1
+✗ CapabilityBoundingSet=~CAP_NET_(BIND_SERVICE|BROADCAST|RAW) Service has elevated networking privileges      0.1
 ✗ RootDirectory=/RootImage=          Service runs within the host's root directory                       0.1
 ✗ RestrictAddressFamilies=~AF_UNIX   Service may allocate local sockets                                  0.1
 ✗ ProcSubset=                        Service has full access to non-process /proc files (/proc subset=)  0.1
 
-Overall exposure level for bluealsa.service: 1.2 OK 🙂
+Overall exposure level for bluealsa.service: 1.6 OK 🙂
 ```
 
 The exposure level can be further reduced by running the service as a non-root user as described in [Installation](#Installation) above. This removes the `User=/DynamicUser=` score resulting in an overall rating of:
 ```
-Overall exposure level for bluealsa.service: 0.8 SAFE 😀
+Overall exposure level for bluealsa.service: 1.2 OK 🙂
+
 ```
 
+The directives `PrivateUsers=false`, `AmbientCapabilities=CAP_NET_RAW`, and `CapabilityBoundingSet=CAP_NET_RAW` are required only to permit the `bluealsa` daemon to modify SCO routing for Broadcom bluetooth adapters. If your system does not use Broadcom adapters, or if the system has its own means of setting the SCO routing, then these directives can be tightened. Change them to:
+```
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateUsers=true
+```
+and the overall exposure level is further reduced:
+```
+Overall exposure level for bluealsa.service: 0.8 SAFE 😀
+```
 The remaining directives cannot be further tightened because they are required for the function of the `bluealsa` service. Each of the exposure report scoring items is discussed here:
 
    - PrivateNetwork=\
