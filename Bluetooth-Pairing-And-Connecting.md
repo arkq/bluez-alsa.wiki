@@ -4,7 +4,7 @@
 
 A Bluetooth device must be paired with the BlueALSA host to establish its identity and create encryption keys before any profile services can be connected. BlueALSA does not participate directly in the pairing process itself, but the `bluealsa` daemon must be running so that BlueZ advertises support for the audio profiles to the remote device.
 
-So it is possible to use any Bluetooth pairing tool on our BlueALSA host, so long as that tool does not itself depend on PulseAudio or Pipewire. Given that the main focus of BlueALSA is on small, possibly embedded, devices, they often do not have a GUI and sometimes no user interface at all. In these cases we need a tool that can be run either from the command line in an SSH session, or within a script running as a background service.
+So it is possible to use any Bluetooth pairing tool on our BlueALSA host, so long as that tool does not itself depend on PulseAudio or Pipewire (for example the Gnome desktop Bluetooth settings application works fine with BlueALSA, so long as the PulseAudio bluetooth modules are disabled). Given that the main focus of BlueALSA is on small, possibly embedded, devices, they often do not have a GUI and sometimes no user interface at all. In these cases we need a tool that can be run either from the command line in an SSH session, or within a script running as a background service.
 
 In this article we look at 2 such tools: `bluetoothctl` from the [Bluez][] project and [bluez-tools][] by Alex Orlenko.
 
