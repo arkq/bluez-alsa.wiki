@@ -59,6 +59,14 @@ Agent registered
 [bluetooth]# 
 ```
 
+Register this program as the default agent, to ensure that it is our chosen capability (NoInputNoOutput) that is reported to the remote device.
+
+```
+[bluetooth]# default-agent 
+Default agent request successful
+[bluetooth]#
+```
+
 On the headphones, enable pairing mode (consult the headphones documentation for instructions). Pairing mode is usually time-limited, typically 3 minutes or so. Now back in the `bluetoothctl` session start a scan to discover the headphones:
 
 ```
