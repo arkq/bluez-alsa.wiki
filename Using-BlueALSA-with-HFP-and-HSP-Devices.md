@@ -69,10 +69,7 @@ HFP, like HSP, requires that the audio connection is created by the AG device, a
 
 When BlueALSA is in the HFP-AG role it is playing the part of the 'phone within the HFP model, so the bluetooth devices it connects to are headsets or speakers.
 
-Currently, BlueALSA does not support using oFono in the HFP-AG role when mSBC is enabled; it is not possible to acquire the transport
-(i.e. open a SCO audio connection) because of the way that oFono establishes the "codec connection".
-
-oFono only registers the HFP-AG profile role when the local host has a phone modem attached, so it is not generally appropriate for systems designed exclusively for internet audio (e.g. IP phones, web-based on-line meetings, etc.) 
+Currently, BlueALSA does not support using oFono in the HFP-AG role.
 
 We can use BlueALSA's in-built HFP support in the HFP-AG role. BlueALSA's internal HFP-AG implementation is incomplete, so does not comply with the HFP specification, but it is sufficient to enable most HFP hands-free units and headphones to successfully transfer audio in both directions. There is no support for dialling or other call management functions though.
 
