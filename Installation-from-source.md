@@ -189,6 +189,8 @@ From alsa release 1.1.7 or later, the main alsa runtime configuration file conta
 
 For alsa release 1.1.6 and earlier, the bluealsa configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
 
+The latest BlueALSA code [not yet released] includes persistent storage for device volume settings. By default, `configure` will set the directory used for this storage to be `/var/lib/bluealsa`. However, if the `--prefix=PREFIX` option is given, then this default will be changed to `PREFIX/var/lib/bluealsa`. To select some other directory, use the `--localstatedir=DIR` standard option; in this case the BlueALSA storage directory will be `DIR/lib/bluealsa`. Note that when using `systemd`, the `bluealsa` executable will use the directory given by the systemd `StateDirectory=` directive relative to systemd's preset path for state files, resulting in `/var/lib/bluealsa`, overriding the compiled-in value set here by `configure`.
+
 + `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
    path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config --variable=sysconfdir dbus-1` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
