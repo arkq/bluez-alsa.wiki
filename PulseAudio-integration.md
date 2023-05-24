@@ -212,13 +212,13 @@ The procedure for a capture (source) device is the same, except to use 'source' 
 MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
-It is not possible to use PulseAudio's `module-loopback` module with a BlueALSA source or sink, because the latency calculation algorithm used by that module fails with sinks and sources that do not have an associated card. (In PulseAudio latency is a property of a "port" which in turn is a component of a "card"; so no card means no ports, which means no valid latency, which means loopback module failure.)
+It is not possible to use PulseAudio's `module-loopback` module with a BlueALSA source, because the latency calculation algorithm used by that module fails with sources that do not have an associated card. (In PulseAudio latency is a property of a "port" which in turn is a component of a "card"; so no card means no ports, which means no valid latency, which means loopback module failure.)
 
 > If anyone knows a solution or workaround for `module-loopback` please do edit this document to share that knowledge with others.
  
 ## Automating The Addition Of BlueALSA Devices to PulseAudio
 
-It is possible to automate the above procedure by running a service that listens for D-Bus ObjectManager events from org.bluealsa and invokes the above `pactl` commands in response to the addition and removal of BlueALSA PCMs. The following example script demonstrates how that might be done by using the BlueALSA utilty `bluealsa-cli` to perform the event monitoring. The script was developed and tested using BlueALSA 4.1.0 on Ubuntu 22.04.2 LTS (Bluez 5.64, ALSA 1.2.6.
+It is possible to automate the above procedure by running a service that listens for D-Bus ObjectManager events from org.bluealsa and invokes the above `pactl` commands in response to the addition and removal of BlueALSA PCMs. The following example script demonstrates how that might be done by using the BlueALSA utilty `bluealsa-cli` to perform the event monitoring. The script was developed and tested using BlueALSA 4.1.0 on Ubuntu 22.04.2 LTS (Bluez 5.64, PulseAudio 15.99.1, ALSA 1.2.6.)
 
 On Bluetooth source nodes (a2dp-source, hfp-ag, hsp-ag) the PulseAudio sinks and sources are created as soon as the device connects; on target nodes (a2dp-sink, hfp-hf, hsp-hs) the sinks and sources are created only when the audio stream is started by the remote device.
 
