@@ -19,7 +19,7 @@ It is generally considered best practice not to run services as root unless abso
 - have no shell
 - have logins disabled
 
-Distributions vary in the way that user and group accounts are created, so you should consult you distribution's documentation for instructions. As an example, on Debian and derivatives you can create suitable accounts called `bluealsa` and `bluealsa-aplay` with
+Distributions vary in the way that user and group accounts are created, so you should consult your distribution's documentation for instructions. As an example, on Debian and derivatives you can create suitable accounts called `bluealsa` and `bluealsa-aplay` with
 
 ```
 sudo adduser --system --group --no-create-home bluealsa
@@ -45,7 +45,7 @@ systemctl daemon-reload
 If using BlueALSA v3.1.0 or earlier, systemd unit files are not included in the sources. The file templates can be obtained from the latest sources: [bluealsa service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa.service.in) and [bluealsa-aplay service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa-aplay.service.in). It is necessary to modify the `User=` and `ExecStart=` directives in both templates then save them without the `.in` suffix to create usable systemd service files. For example, the `bluealsa.service` file may be edited to contain the lines
 ```
 User=root
-ExecStart=/usr/bin/bluealsa -p a2dp-source -p a2dp-sink
+ExecStart=/usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
 ```
 
 ## Security Sandbox
@@ -142,12 +142,13 @@ To make small changes, for example to the bluealsa service file, create a drop-i
 ```
 sudo systemctl edit bluealsa.service
 ```
-In this file, just place the directives you wish to override. Note that although most directives allow only one value and are completely replaced by the override, some others permit multiple instances and so the override value is used in addition to the existing value.
+In this file, just place the directives you wish to override, including the appropriate group header (e.g. `[Service]` etc). Note that although most directives allow only one value and are completely replaced by the override, some others permit multiple instances and so the override value is used in addition to the existing value.
 
-A notable example of the multiple instance type is `ExecStart`. To completely replace a multiple instance directive it is necessary to first clear it by specifying an empty value. So, for example to enable the AptX codec, the override file should be:
+A notable example of the multiple instance type is `ExecStart`. To completely replace a multiple instance directive it is necessary to first clear it by specifying an empty value. So, for example to enable the aptX codec, the override file should be:
 ```
+[Service]
 ExecStart=
-ExecStart=/usr/bin/bluealsa -p a2dp-source -p a2dp-sink -c aptx
+ExecStart=/usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink -c aptx
 ```
 
 If you wish to make many changes, the whole file can be replaced with:
