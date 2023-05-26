@@ -1,4 +1,3 @@
-
 # dmix: Using a BlueALSA playback device with multiple applications
 
 __*Important note: this solution requires features of BlueALSA introduced in release 3.0.0. It is not suitable for earlier releases (release 2.1.0 or earlier); those versions are not compatible with `alsaloop`.*__
@@ -49,14 +48,17 @@ Each output substream is paired with the corresponding input substream. So, for 
 
 ### alsaloop
 
-The second piece of the puzzle is `alsaloop`. Just as Loopback is a device that connects two applications, so alsaloop is an application that connects two devices. It is a standard alsa utility, along with aplay and arecord, and is included by most Linux distributions. We will use it to capture a stream from the Loopback output device and send it to a bluealsa PCM device.
+The second piece of the puzzle is `alsaloop`. Just as Loopback is a device that connects two applications, so `alsaloop` is an application that connects two devices. It is a standard ALSA utility, along with `aplay` and `arecord`, and is included by most Linux distributions. We will use it to capture a stream from the Loopback output device and send it to a BlueALSA PCM device.
 
-alsaloop will try to manage the end-to-end latency between the devices, and we need to choose the target latency carefully to avoid underruns. It also allows the user to specify a desired audio format for the loop, which we can use to avoid unnecessary format conversions.
+`alsaloop` will try to manage the end-to-end latency between the devices, and we need to choose the target latency carefully to avoid underruns. It also allows the user to specify a desired audio format for the loop, which we can use to avoid unnecessary format conversions.
 
-alsaloop will also attempt to compensate for different clocks in the capture and playback devices by modifying the audio stream in various ways according to the `--sync` argument. It is recommended to use `--sync=none` in this use case and rely on the buffering within BlueALSA to smooth out minor sync variations. So a simple usage scenario setting the latency to 200 milliseconds would be:
+`alsaloop` will also attempt to compensate for different clocks in the capture and playback devices by modifying the audio stream in various ways according to the `--sync` argument. If `alsaloop` is unable to achieve the requested latency then this clock drift compensation calculation can cause it to become unstable; it may enter a state whereby it consumes 100% of one CPU core.
+Since BlueALSA release 4.1.0 the latency reporting is good enough that `alsaloop` can successfully maintain a stable audio stream; however for earlier releases it is recommended to use `--sync=none` and rely on the buffering within BlueALSA to smooth out minor sync variations. BlueALSA release 3.0.0 and earlier lacked some functionality required by `alsaloop` and are not suitable for use in this solution.
+
+So a simple usage scenario setting the latency to 200 milliseconds using BlueALSA 4.1.0 or later would be:
 
 ```
-alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp --sync=none -c 2 -r 48000 -f s16_le -t 200000
+alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp -c 2 -r 48000 -f s16_le -t 200000
 ```
 If this is run before an application connects to the Loopback input device, the Loopback will be configured as stereo S16_LE format with a sample rate of 48000Hz. This avoids any conversion by the BlueALSA device.
 
@@ -65,17 +67,17 @@ Now an application that wishes to playback to the BlueALSA device can do so as:
 aplay -D plughw:Loopback,0,0 music.wav
 ```
 
-For more information on alsaloop command line options, consult the man page
+For more information on `alsaloop` command line options, consult the man page
 ```
 man alsaloop
 ```
 #### A note about latency and the BlueALSA DELAY parameter
 
-alsaloop tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns or very high CPU usage, and sometimes alsaloop may fail completely.
+`alsaloop` tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns or very high CPU usage, and sometimes `alsaloop` may fail completely.
 
-For this reason it is advisable to set the BlueALSA DELAY parameter to 0 when using with alsaloop so that BlueALSA understates, rather than overstating, the actual playback delay. The latest bluez-alsa source uses a default of 0 for DELAY, but release v3.0.0 and earlier used a DELAY value of 20000 (frames).
+For this reason it is advisable to set the BlueALSA DELAY parameter to 0 when using with `alsaloop` so that BlueALSA understates, rather than overstating, the actual playback delay. Recent releases of BlueALSA source uses a default of 0 for DELAY, but release v3.0.0 and earlier used a DELAY value of 20000 (frames).
 
-If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 ` (i.e. 500ms); if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 100000`, and increase the value if underruns occur.
+If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 ` (i.e. 500ms); if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 100000 `, and increase the value if underruns occur.
 
 ### dmix
 
@@ -99,7 +101,7 @@ pcm.loopback0 {
     }
 }
 ```
-That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in combination with the alsaloop example above, then the sound will play on the bluetooth device XX:XX:XX:XX:XX:XX. To use it, copy the above configuration entry to your .asoundrc file, then:
+That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in combination with the alsaloop example above, then the audio will play on the bluetooth device XX:XX:XX:XX:XX:XX. To use it, copy the above configuration entry to your .asoundrc file, then:
 
 0. load the snd-aloop module if not already done
 
@@ -115,7 +117,7 @@ That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in 
 
    `aplay -D loopback0 music.wav`
 
-The above example alsa configuration is very basic; for more information on the dmix plugin, and other official ALSA plugins, see here: https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
+The above example ALSA configuration is very basic; for more information on the dmix plugin, and other official ALSA plugins, see here: https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
 
 
 ## Limitations
@@ -126,15 +128,15 @@ When a bluetooth device is disconnected, it is normally expected that an applica
 
 ### Maximum 8 pcms
 
-The alsa Loopback device imposes a maximum of 8 substreams, which in turn means that we can have a maximum of 8 pcm devices connected at any one time. Note that a bluetooth device that offers both A2DP and HFP/HSP profiles will appear as 2 distinct bluealsa pcms, so will use 2 Loopback substreams. In most situations, this limit is sufficient - (typically only one or two bluetooth playback devices will be in use at any one time). However, if paired devices auto-connect and there are many in the local bluetooth environment, then this limit can become a problem.
+The ALSA Loopback device imposes a maximum of 8 substreams, which in turn means that we can have a maximum of 8 pcm devices connected at any one time. Note that a bluetooth device that offers both A2DP and HFP/HSP profiles will appear as 2 distinct BlueALSA pcms, so will use 2 Loopback substreams. In most situations, this limit is sufficient - (typically only one or two bluetooth playback devices will be in use at any one time). However, if paired devices auto-connect and there are many in the local bluetooth environment, then this limit can become a problem.
 
 ### Synchronization
 
-The alsa Loopback device does not propagate the delay (latency) reporting from the output device to the input device. So applications will see only the (negligible) delay within the snd-aloop module, and not the (considerable) delay with the bluetooth system. This means that applications that try to dynamically synchronize audio playback (with video etc) will not be able to do so.
+The ALSA Loopback device does not propagate the delay (latency) reporting from the output device to the input device. So applications will see only the (negligible) delay within the snd-aloop module, and not the (considerable) delay with the bluetooth system. This means that applications that try to dynamically synchronize audio playback (with video etc) will not be able to do so.
 
 ### Complexity
 
-This solution is complex; setting up the dmix wrapper requires writing alsa configuration entries and identifying the correct arguments with which to start alsaloop. If only one or two bluetooth playback devices are used, then it is feasible to write the ALSA configuration into `~/.asoundrc` and to start alsaloop manually when required. But when multiple bluetooth playback devices are in use this becomes onerous and error-prone. It is possible to automate much of the setup, and one possible approach is described in the next section.
+This solution is complex; setting up the dmix wrapper requires writing ALSA configuration entries and identifying the correct arguments with which to start alsaloop. If only one or two bluetooth playback devices are used, then it is feasible to write the ALSA configuration into `~/.asoundrc` and to start alsaloop manually when required. But when multiple bluetooth playback devices are in use this becomes onerous and error-prone. It is possible to automate much of the setup, and one possible approach is described in the next section.
 
 ---
 
@@ -142,14 +144,16 @@ This solution is complex; setting up the dmix wrapper requires writing alsa conf
 
 This section describes one possible method for automating the set-up of dmix wrappers for BlueALSA pcms. We call this solution `bmix`. In order to guarantee that a Loopback substream is always allocated to the same BlueALSA pcm, this solution places a hard limit of 8 playback pcms that can be configured.
 
+This solution was developed and tested using BlueALSA 4.1.0 on Ubuntu 22.04.2 LTS (Bluez 5.64, ALSA 1.2.6)
+
 ### Objectives
 
 - monitor bluetooth playback device connection and disconnection;
 - launch an instance of alsaloop for each new device connection;
 - dynamically create an ALSA pcm configuration node for the appropriate loopback substream, using the same name as the control shown by amixer;
 - remove the configuration node and terminate alsaloop when the device disconnects;
-- a particular device always uses the same Loopback substream so that applications that cache the alsa configuration are not confused when a device disconnects then re-connects.
-
+- a particular device always uses the same Loopback substream so that applications that cache the ALSA configuration are not confused when a device disconnects then re-connects.
+ 
 ### Components
 
 - service account - for managing permissions;
@@ -275,9 +279,9 @@ pcm.bmix {
 					card "Loopback"
 					device 0
 					subdevice $LOOP
-					format "s16_le"
-					rate $RATE
 				}
+				format "s16_le"
+				rate $RATE
 				period_time $PERIOD
 			}
 		}
@@ -362,18 +366,15 @@ This script is the active component of the bmix system, it detects when a blueto
 
 Ownership and permissions:
 
-`-rwxr-xr-x 1 root root 4932 Jun  4 16:49 /usr/local/bin/bmixd.bash`
+`-rwxr-xr-x 1 root root 6183 Jun  4 16:49 /usr/local/bin/bmixd.bash`
 
 ```
 #!/bin/bash
 
-# revision 0.7
+# revision 0.8
 
 # select which profile types to use: "a2dp", "sco", or "all"
 profiles="${BMIX_PROFILE:-all}"
-
-# d-bus service name for bluealsa
-servicename="${BMIX_BLUEALSA_SRV:-org.bluealsa}"
 
 # experiment with higher latency if you experience underruns/overruns
 latency="${BMIX_LATENCY:-100000}"
@@ -388,187 +389,265 @@ ipc_key_start=${BMIX_IPC_KEY:-30000}
 lowest_loop_substream=${BMIX_LOOPBACK:-0}
 
 # extra arguments to apply to alsaloop
-alsaloop_args="${BMIX_ALSALOOP_ARGS:---sync=none}"
+alsaloop_args="${BMIX_ALSALOOP_ARGS}"
 
 ALSALOOP="alsaloop $alsaloop_args"
 
-declare -A formats
-formats[264]=U8
-formats[33296]=S16_LE
-formats[33560]=S24_3LE
-formats[33816]=S24_LE
-formats[33824]=S32_LE
+declare -A pcms
 
-declare -A pids
-declare -A loopbacks
-declare -A name
+pcm_added() {
+	local pcm_var="${pcms["$1"]}"
+	if [[ "$pcm_var" ]] ; then
+		remove_loop "$pcm_var"
+		return
+	fi
 
-declare -A new_pcm
-
-get_loopback() {
-	local substream
-	substream=$(grep closed /proc/asound/Loopback/pcm1c/sub*/status | head -1)
-	substream=${substream%/status:closed}
-	echo ${substream#/proc/asound/Loopback/pcm1c/sub}
-}
-
-add_loop() {
-	local substream
-	substream=$(get_loopback)
-	[[ -n "$substream" ]] || return 1
-	$ALSALOOP -f "${new_pcm[format]}" -c "${new_pcm[channels]}" -r "${new_pcm[rate]}" -C hw:Loopback,1,$substream -P bluealsa_raw:DEV="${new_pcm[addr]}",PROFILE="${new_pcm[profile]}" -t "$latency" >/dev/null 2>&1 &
-
-	pids["${new_pcm[id]}"]=$!
-	loopbacks["${new_pcm[id]}"]="$substream"
-}
-
-# get device alias from Bluez
-# $1 device dbus object
-get_alias() {
-	local alias
-	alias=$(dbus-send --print-reply=literal --system --dest=org.bluez "$1" \
-	    org.freedesktop.DBus.Properties.Get \
-		string:"org.bluez.Device1" string:"Alias")
-	echo ${alias#   variant}
-}
-
-set_property() {
-	local temp
-	case "$1" in
-		Device*)
-			new_pcm[device]="${1#Device: }"
-			;;
-		Transport*)
-			temp="${1#Transport: }"
-			case "$temp" in
-				A2DP*)
-					new_pcm[profile]=A2DP
-					;;
-				*)
-					new_pcm[profile]=SCO
-					;;
-			esac
-			;;
-		Mode*)
-			new_pcm[mode]="${1#Mode: }"
-			;;
-		Format*)
-			new_pcm[format]="${1#Format: }"
-			;;
-		Channels*)
-			new_pcm[channels]="${1#Channels: }"
-			;;
-		Sampling*)
-			temp="${1#Sampling: }"
-			new_pcm[rate]="${temp% Hz}"
-			;;
-	esac
-}
-
-add_pcm() {
-	local alias
-	alias=$(get_alias "${new_pcm[device]}")
-	[[ "$alias" ]] || return
-
-	name["${new_pcm[id]}"]="${alias} - ${new_pcm[profile]}"
-
-	add_loop
-
-	if [[ $? -eq 1 ]] ; then
+	local REPLY substream
+	for dir in /proc/asound/Loopback/pcm1c/sub*; do 
+		read -r <"${dir}/status";
+		[[ "$REPLY" == "closed" ]] || continue
+		substream="${dir: -1}"
+		[[ "$substream" -ge "$lowest_loop_substream" ]] && break
+		substream=
+	done
+	if [[ "$substream" != [0-7] ]] ; then
 		echo "No Loopback devices available" >&2
 		return 1
 	fi
 
-	declare -i ipc_key=$((ipc_key_start + loopbacks[${new_pcm[id]}]))
+	local names=" ${pcms[@]} "
+	local index=0
+	while [[ " $names " = *" pcm$index "* ]] ; do
+		index=$((index+1))
+	done
+	pcm_var="pcm$index"
+	pcms["$1"]="$pcm_var"
+	declare -g -A "$pcm_var"
+	declare -n pcm="$pcm_var"
+
+	local addr="${1#*dev_}"
+	addr="${addr%%/*}"
+	pcm[addr]="${addr//_/:}"
+	pcm[loopback]="$substream"
+	lowest_loop_substream=$((lowest_loop_substream + 1))
+}
+
+pcm_ready() {
+	declare -n pcm="$1"
+
+	[[ "${pcm[profile]}" && "${pcm[format]}" && "${pcm[channels]}" && "${pcm[rate]}" -gt 0 && "${pcm[mode]}" ]] || return 1
+
+	[[ "${pcm[role]}" == "origin" || "${pcm[running]}" ]] || return 1
+
+	return 0
+}
+
+set_property() {
+	declare -n pcm="$1"
+	local temp
+	case "$2" in
+		Device*)
+			pcm[device]="${2#Device: }"
+			local alias=$(dbus-send --print-reply=literal --system --dest=org.bluez "${pcm[device]}" org.freedesktop.DBus.Properties.Get string:"org.bluez.Device1" string:"Alias")
+			alias="${alias#   variant       }"
+			pcm[alias]="${alias##*[[:space:]]}"
+			[[ "${pcm[alias]}" ]] || pcm[alias]="${pcm[addr]}"
+			;;
+		Transport*)
+			temp="${2#Transport: }"
+			case "$temp" in
+				A2DP*)
+					pcm[profile]="a2dp"
+					;;
+				HFP*|HSP*)
+					pcm[profile]="sco"
+					;;
+			esac
+			case "$temp" in
+				*-source|*-AG)
+					pcm[role]="origin"
+					;;
+				*)
+					pcm[role]="target"
+					;;
+			esac
+			;;
+		Mode*)
+			pcm[mode]="${2#Mode: }"
+			;;
+		Format*)
+			pcm[format]="${2#Format: }"
+			;;
+		Channels*)
+			pcm[channels]="${2#Channels: }"
+			;;
+		Sampling*)
+			temp="${2#Sampling: }"
+			pcm[rate]="${temp% Hz}"
+			;;
+		"Selected codec"*)
+			pcm[codec]="${2#Selected codec: }"
+			;;
+		Running*)
+			[[ "${2#Running: }" == "true" ]] && pcm[running]=1
+			;;
+	esac
+}
+
+add_loop() {
+	declare -n pcm="$1"
+	[[ "$profiles" == "all" || "${profiles,,}" == "${pcm[profile]}" ]] || return
+
+	$ALSALOOP -f "${pcm[format]}" -c "${pcm[channels]}" -r "${pcm[rate]}" -C hw:Loopback,1,${pcm[loopback]} -P bluealsa_raw:DEV="${pcm[addr]}",PROFILE="${pcm[profile]}" -t "$latency" &>/dev/null &
+
+	pcm[pid]=$!
+	pcm[name]="${pcm[alias]} ${pcm[profile]^^}"
+
+	declare -i ipc_key=$((ipc_key_start + substream))
 
 	cat >> "$conffile" <<-EOF
-	pcm."$alias - ${new_pcm[profile]}".type empty
-	pcm."$alias - ${new_pcm[profile]}".slave.pcm "bmix:IPC_KEY=${ipc_key},LOOP=${loopbacks[${new_pcm[id]}]},CHANNELS=${new_pcm[channels]},RATE=${new_pcm[rate]},PERIOD=$(($latency / 2))"
-	pcm."$alias - ${new_pcm[profile]}".hint.show.@func refer
-	pcm."$alias - ${new_pcm[profile]}".hint.show.name defaults.namehint.basic
-	pcm."$alias - ${new_pcm[profile]}".hint.description "$alias (${new_pcm[profile]}) Bluetooth Audio Playback"
+	pcm."${pcm[name]}".type empty
+	pcm."${pcm[name]}".slave.pcm "bmix:IPC_KEY=${ipc_key},LOOP=${pcm[loopback]},CHANNELS=${pcm[channels]},RATE=${pcm[rate]},PERIOD=$(($latency / 2))"
+	pcm."${pcm[name]}".hint.show.@func refer
+	pcm."${pcm[name]}".hint.show.name defaults.namehint.basic
+	pcm."${pcm[name]}".hint.description "$alias (${pcm[profile]^^}) Bluetooth Audio Playback"
 	EOF
 }
 
+remove_loop() {
+	declare -n pcm="$1"
+	if [[ "${pcm[pid]}" ]] ; then
+		kill "${pcm[pid]}" 2>/dev/null
+		pcm[pid]=
+	fi
+	[[ "${pcm[name]}" ]] && sed -i '/^pcm."'"${pcm[name]}"'/d' "$conffile"
+}
+
+update_property() {
+	declare -n pcm="$1"
+
+	case "$2" in
+		Codec)
+			remove_loop "$1"
+			pcm[codec]="$3"
+			case "$3" in
+				CVSD)
+					pcm[rate]=8000
+					;;
+				mSBC)
+					pcm[rate]=16000
+					;;
+			esac
+			pcm_ready "$1" && add_loop "$1"
+			;;
+		Running)
+			case "$3" in
+				"true")
+					pcm[running]=1
+					;;
+				"false")
+					pcm[running]=
+					;;
+			esac
+			[[ "${pcm[role]}" == "origin" ]] && return
+
+			if pcm_ready "$1" ; then
+				add_loop "$1"
+			else
+				remove_loop "$1"
+			fi
+			;;
+	esac
+}
+
 remove_pcm() {
-	sed -i '/^pcm."'"${name["$1"]}"'/d' "$conffile"
-	kill "${pids["$1"]}" 2>/dev/null
+	local pcm_var="${pcms["$1"]}"
+	[[ "$pcm_var" ]] && remove_loop "$pcm_var"
 }
 
 add_initial_pcms() {
-	local addr
+	local REPLY pcm_var addr
 	while read; do
 		case "$REPLY" in
 			/*)
-				[[ "${new_pcm[mode]}" = sink ]] && add_pcm
-				new_pcm=()
-				new_pcm[id]=${REPLY}
-				addr=${REPLY#*dev_}
-				addr=${addr%%/*}
-				new_pcm[addr]=${addr//_/:}
+				[[ "${REPLY##*/}" = sink ]] || continue
+				pcm_added "$REPLY"
+				pcm_var="${pcms["$REPLY"]}"
+				;;
+			"")
+				[[ "$pcm_var" ]] && pcm_ready "$pcm_var" && add_loop "$pcm_var"
+				pcm_var=
 				;;
 			*)
-				set_property "$REPLY"
+				[[ "$pcm_var" ]] && set_property "$pcm_var" "$REPLY"
 				;;
 		esac
 	done <<< $(bluealsa-cli --quiet --verbose list-pcms)
-	[[ "${new_pcm[mode]}" = sink ]] && add_pcm
+	[[ "$pcm_var" ]] && pcm_ready "$pcm_var" && add_loop "$pcm_var"
 }
 
-# remove all pcms if bluealsa service terminates
-handle_service_stopped_event() {
-	local item
-        for item in "${!name[@]}" ; do
-			remove_pcm "$item"
-        done
+service_stopped() {
+	local loop
+	for loop in "${pcms[@]}" ; do
+		remove_loop "$loop"
+	done
 }
 
-# delete all stale entries from alsa config file
 echo "# DO NOT EDIT - automatically managed by bmixd" > "$conffile"
 
-# create a temporary fifo to communicate with dbus monitor
-FIFO=$(mktemp -u)
-mkfifo $FIFO
-# attach it to unused file descriptor FD
-exec {MONITOR_FD}<>$FIFO
-# unlink the named pipe
-rm $FIFO
+monitor_finished() {
+	service_stopped
+	monitor_stop=1
+}
 
-# make sure the pipeline is shut down if this script interrupted
-trap "kill %1; exec {MONITOR_FD}>&-; handle_service_stopped_event; exit 0" INT TERM
+fifo=$(mktemp -u)
+mkfifo $fifo
+exec {monitor_fd}<>$fifo
+rm $fifo
 
-# start bluealsa-cli monitor in background
-bluealsa-cli --quiet --verbose monitor >&$MONITOR_FD &
+bluealsa-cli --quiet --verbose monitor --properties=Codec,Running >&$monitor_fd &
+cli_pid=$!
+trap "monitor_finished; exec {monitor_fd}>&-" INT TERM
 
-# load initial set of connected devices
 add_initial_pcms
 
-# now listen for dbus signals
-while read -u $MONITOR_FD
+unset monitor_stop
+path=
+pcm_var=
+while [[ -z "$monitor_stop" ]] && read -u $monitor_fd 2>/dev/null
 do
 	case "$REPLY" in
 		PCMAdded*)
-			new_pcm[id]=${REPLY#PCMAdded }
-			addr=${REPLY#*dev_}
-			addr=${addr%%/*}
-			new_pcm[addr]=${addr//_/:}
+			[[ "${REPLY##*/}" = sink ]] || continue
+			path="${REPLY#PCMAdded }"
+			pcm_added "$path"
+			pcm_var="${pcms["$path"]}"
 			;;
 		"")
-			[[ "${new_pcm[mode]}" = sink ]] && add_pcm
-			new_pcm=()
+			[[ "$pcm_var" ]] || continue
+			pcm_ready "$pcm_var" && add_loop "$pcm_var"
+			pcm_var=
+			;;
+		PropertyChanged*)
+			argv=( $REPLY )
+			[[ "${argv[1]##*/}" = sink ]] || continue
+			pcm_var="${pcms["${argv[1]}"]}"
+			[[ "$pcm_var" ]] || continue
+			update_property "$pcm_var" "${argv[2]}" "${argv[3]}"
+			pcm_var=
 			;;
 		PCMRemoved*)
-			[[ "${new_pcm[mode]}" = sink ]] && remove_pcm "${REPLY#PCMRemoved }"
+			remove_pcm "${REPLY#PCMRemoved }"
 			;;
 		ServiceStopped*)
-			new_pcm=()
-			handle_service_stopped_event
+			service_stopped
 			;;
 		*)
-			set_property "$REPLY"
+			[[ "$pcm_var" ]] && set_property "$pcm_var" "$REPLY"
 			;;
 	esac
 done
+kill "$cli_pid"
 ```
 
 The daemon should _*not*_ be run as root, as that might present a security risk. Run it as user "bmix" in group "audio" as described in the "Service account" section above.
@@ -577,11 +656,7 @@ There are no command-line arguments, but some properties can be modified by sett
 
 - **BMIX_PROFILE** \
   select which profile types to use: "a2dp", "sco", or "all" \
-  *default* "all"
-
-- **BMIX_BLUEALSA_SRV** \
-  d-bus name of the bluealsa service \
-  *default* "org.bluealsa"
+  *default* "a2dp"
 
 - **BMIX_LATENCY** \
   experiment with higher latency if you experience underruns/overruns. \
@@ -599,13 +674,8 @@ There are no command-line arguments, but some properties can be modified by sett
   to reserve some Loopback substreams for other applications, set the lowest substream to use \
   *default* 0
 
-- **BMIX_DEFAULT_PCM_NAME** \
-  name to be used for default bluetooth pcm \
-  *default* bluetooth
-
 - **BMIX_ALSALOOP_ARGS** \
-  extra arguments to apply to alsaloop \
-  *default* --sync=none
+  extra arguments to apply to alsaloop
 
 #### Systemd unit
 
@@ -616,7 +686,7 @@ For systems using systemd, the bmix daemon can be managed by installing the foll
 ```
 [Unit]
 Description=Bluealsa Dmix daemon
-Documentation=https://github.com/Arkq/bluez-alsa/wiki/Using-bluealsa-with-dmix
+Documentation=https://github.com/arkq/bluez-alsa/wiki/Using-bluealsa-with-dmix
 After=bluealsa.service
 Wants=bluealsa.service
 ConditionPathExists=/proc/asound/Loopback
@@ -670,21 +740,21 @@ options snd_aloop index=-2
 
 ### Usage
 
-The bmix daemon hides all the complexity of setting up the loopback. When a bluetooth playback device is connected, the system creates an ALSA pcm configuration for a dmix interface to the device. The name is generated using the same algorithm as BlueALSA uses for the corresponding control device. So, for example, when a device called `Jabra MOVE v2.3.0` is connected using the A2DP profile, then `amixer -D bluealsa scontrols` will show:
+The bmix daemon hides all the complexity of setting up the loopback. When a bluetooth playback device is connected, the system creates an ALSA pcm configuration for a dmix interface to the device. The name is generated using a similar algorithm as BlueALSA uses for the corresponding control device. So, for example, when a device called `Jabra MOVE v2.3.0` is connected using the A2DP profile, then `amixer -D bluealsa scontrols` will show:
 
 ```
-Simple mixer control 'Jabra MOVE v2.3.0 - A2DP',0
+Simple mixer control 'Jabra MOVE v2.3.0 A2DP',0
 ```
 
 and `aplay -L` will show
 ```
-Jabra MOVE v2.3.0 - A2DP
+Jabra MOVE v2.3.0 A2DP
     Jabra MOVE v2.3.0 (A2DP) Bluetooth Audio Playback
 ```
 
 Sending audio to the bluetooth device is then as simple as:
 ```
-aplay -D 'Jabra MOVE v2.3.0 - A2DP' music.wav
+aplay -D 'Jabra MOVE v2.3.0 A2DP' music.wav
 ```
 Multiple programs can use the pcm at the same time: no other setup by the user is necessary.
 
