@@ -49,7 +49,7 @@ sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 Clone the BlueALSA source code from Github into your workarea:
 
 ```sh
-git clone https://github.com/Arkq/bluez-alsa.git
+git clone https://github.com/arkq/bluez-alsa.git
 cd bluez-alsa
 ```
 
@@ -70,7 +70,7 @@ cd build
 
 ## 3. Configure The Build Directory
 
-At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utilities you must install additional dependencies. For more information on obtaining each individual dependency, see the section [Additional Dependencies](#Additional-Dependencies) below. (Note that some codecs [require a license](https://github.com/Arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use).
+At this stage you need to decide which optional features you wish to include (if any). In order to compile additional codecs and utilities you must install additional dependencies. For more information on obtaining each individual dependency, see the section [Additional Dependencies](#Additional-Dependencies) below. (Note that some codecs [require a license](https://github.com/arkq/bluez-alsa/wiki/Patents-and-copyright-relating-to-Bluetooth-codecs), especially for commercial use).
 
 The BlueALSA configure script offers all the standard autoconf options, and in addition the following specific options are available.
 
@@ -94,7 +94,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` development headers and libraries
 
 + `--enable-aptx`&emsp;&emsp;[since v1.3.0]\
-   enable aptX support - BlueALSA supports two alternative aptX libraries: `openaptx` by @Arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` by @Arkq unless `--with-libopenaptx` is used.
+   enable aptX support - BlueALSA supports two alternative aptX libraries: `openaptx` by @arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` by @arkq unless `--with-libopenaptx` is used.
 
 + `--enable-aptx-hd`&emsp;&emsp;[since v2.0.0]\
    enable aptX HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
@@ -253,9 +253,9 @@ In order to compile additional codecs and utilitis, one must install additional 
 (***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include this library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
-+ [openaptx](https://github.com/Arkq/openaptx)
++ [openaptx](https://github.com/arkq/openaptx)
 + [ldacBT](https://github.com/EHfive/ldacBT)
-+ LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479](https://github.com/Arkq/bluez-alsa/issues/479).
++ LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479 (comment)](https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445).
 
 ### Running configure
 
