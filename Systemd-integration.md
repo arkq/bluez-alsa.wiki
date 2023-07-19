@@ -52,7 +52,9 @@ ExecStart=/usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
 
 The BlueALSA service unit files include comprehensive security sandbox directives aimed at providing the most complete lock-down possible and thereby reducing the security risk exposure to an absolute minimum.
 
-A default install, with user `root` for both services, results in the following security analysis report for `bluealsa.service` from `systemd-analyze security bluealsa.service` (showing only those items identified as security risks):
+### bluealsa service
+
+A default install, with user `root` for the `bluealsa` service, results in the following security analysis report for `bluealsa.service` from `systemd-analyze security bluealsa.service` (showing only those items identified as security risks):
 
 ```
 ✗ PrivateNetwork=                    Service has access to the host's network                            0.5
@@ -100,7 +102,32 @@ The remaining directives cannot be further tightened because they are required f
    - ProcSubset=\
       Although `bluealsa` does not need access to other processes' data, it does require access to certain kernel APIs, which would be denied by setting this directive.
 
-`systemd-analyze security bluealsa-aplay.service` produces a similar report:
+#### Real-time priority
+
+The latest BlueALSA source code [not yet released] includes the ability to run the `bluealsa` service with real-time capabilities, and this is recommended when using the SCO profiles. See the [bluealsa manual page](../blob/master/doc/bluealsa.8.rst) for more information. This option requires some relaxing of the sandbox restrictions, which by default prevent the use of real-time priority. Note that misuse of this capability can cause a system-wide denial of service, and so should only be enabled for those services which genuinely require it and can be trusted. The additional service directives required are:
+```
+AmbientCapabilities=CAP_SYS_NICE
+CapabilityBoundingSet=CAP_SYS_NICE
+RestrictRealtime=false
+SystemCallFilter=@resources
+```
+
+See the [Usage](#usage) section below for advice on editing the systemd configuration.
+
+This naturally results in an increased security exposure risk:
+
+```
+✗ CapabilityBoundingSet=~CAP_SYS_(NICE|RESOURCE) Service has privileges to change resource use parameters        0.1
+✗ RestrictRealtime=                              Service may acquire realtime scheduling                         0.1
+✗ SystemCallFilter=~@resources                   System call allow list defined for service, and @resources is included (e.g. ioprio_set is allowed)      0.2
+
+→ Overall exposure level for bluealsa.service: 1.9 OK 🙂
+```
+ 
+### bluealsa-aplay service
+
+A default install, with user `root` for the `bluealsa-aplay` service, produces the following report from `systemd-analyze security bluealsa-aplay.service`:
+
 ```
 ✗ PrivateNetwork=                     Service has access to the host's network                            0.5
 ✗ User=/DynamicUser=                  Service runs as root user                                           0.4
