@@ -53,7 +53,41 @@ or
 ```
 pcm.bt-headset "bluealsa:DEV=11:22:33:44:55:66,PROFILE=a2dp"
 ```
-
+`plug` will handle mono-to-stereo and stereo-to-mono conversions correctly,
+but by default will simply drop all channels except front-left and front-right
+if playing a multi-channel file (e.g. surrouund-sound 4.0, 5.1, 7.1 etc.) to
+a stereo device such as a BlueALSA A2DP PCM. To play such files correctly
+we need to provide additional information to the `plug` plugin in our PCM
+definition. For this we need to add a `ttable` section to the `plug`. For
+example, to play a surround 5.1 file, with the both left channels playing
+to the BlueALSA left channel, both right channels to BlueALSA right, and centre
+and LFE channels sent to both left and right BlueALSA channels:
+```
+pcm.bt-headset51 {
+	type plug
+	ttable {
+		0 { 0 0.3 }
+		1 { 1 0.3 }
+		2 { 0 0.3 }
+		3 { 1 0.3 }
+		4 { 0 0.3 }
+		4 { 1 0.3 }
+		5 { 0 0.1 }
+		5 { 1 0.1 }
+	}
+	slave.pcm {
+		type bluealsa
+		device "00:00:00:00:00:00"
+		profile "a2dp"
+	}
+}
+```
+The decimal values in the above example tell `plug` to scale the front and rear
+channel volumes to 30%, center volume to 30% and LFE volume to 10%. So the
+overall volume scaling for each output channel is 100%. You can vary the values
+to vary the relative level of each input channel in the mix, but should aim to
+have a total of 1.0 (i.e. 100%) for each BlueALSA channel to avoid possible
+clipping of the samples.
 ### empty
 
 The `empty` plugin type merely passes all API calls through to its slave. Its main use is to permit binding of arguments, and creation of a new hint description. So for example, to create a BlueALSA PCM specifically for one particular Bluetooth device, say 00:11:22:33:44:55:66, we could use:
