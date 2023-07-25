@@ -55,7 +55,7 @@ pcm.bt-headset "bluealsa:DEV=11:22:33:44:55:66,PROFILE=a2dp"
 ```
 `plug` will handle mono-to-stereo and stereo-to-mono conversions correctly,
 but by default will simply drop all channels except front-left and front-right
-if playing a multi-channel file (e.g. surrouund-sound 4.0, 5.1, 7.1 etc.) to
+if playing a multi-channel file (e.g. surround-sound 4.0, 5.1, 7.1 etc.) to
 a stereo device such as a BlueALSA A2DP PCM. To play such files correctly
 we need to provide additional information to the `plug` plugin in our PCM
 definition. For this we need to add a `ttable` section to the `plug`. For
@@ -88,6 +88,10 @@ overall volume scaling for each output channel is 100%. You can vary the values
 to vary the relative level of each input channel in the mix, but should aim to
 have a total of 1.0 (i.e. 100%) for each BlueALSA channel to avoid possible
 clipping of the samples.
+
+See the [vdownmix](#vdownmix) plugin below for an alternative approach to
+handling multi-channel streams.
+
 ### empty
 
 The `empty` plugin type merely passes all API calls through to its slave. Its main use is to permit binding of arguments, and creation of a new hint description. So for example, to create a BlueALSA PCM specifically for one particular Bluetooth device, say 00:11:22:33:44:55:66, we could use:
@@ -332,3 +336,93 @@ ctl.bluealsa-default {
 Note that the names of the low-level ("primitive") controls must be used, so
 that to rename the "A2DP" control as "Master" we must rename both the volume
 component and the switch (mute) component.
+
+## External Plugin Types
+
+In addition to the plugin types included within alsa-lib, it is possible to
+use BlueALSA with other plugin types defined by other libraries. The ALSA
+project also maintains a library called "alsa-plugins" which contains some
+filter plugins that may be useful with BlueALSA, and there is also a number of
+third-party plugins available.
+
+The `alsa-plugins` library contains an assortment of plugin types including
+I/O plugins, filter plugins, and conversion plugins. Of particular interest are
+the two mix plugins `upmix` and `vdownmix`. `Upmix` is for use with
+multi-channel devices, (i.e. devices with more than 2 channels) so is not
+directly relevant to BlueALSA, but can be useful in combination with the
+`multi` plugin. See [multi](#multi) above for details.
+
+### vdownmix
+
+The `vdownmix` plugin converts a multi-channel stream (4, 5 or 6 channels) to
+stereo, applying a signal processing algorithm to generate a virtual
+surround-sound experience. Therefore this is an alternative to using the
+`ttable` approach described in the [plug](#plug) section above, and may give
+a more satisfactory result. This plugin accepts only S16 format samples, so it
+is generally necessary to use the `plug` plugin. For example, to use the
+default BlueALSA device:
+```
+pcm.!bluealsa_surround40 {
+	type plug
+	slave {
+		channels 4
+		pcm {
+			type vdownmix
+			slave.pcm bluealsa
+		}
+	}
+}
+
+pcm.!bluealsa_surround51 {
+	type plug
+	slave {
+		channels 6
+		pcm {
+			type vdownmix
+			slave.pcm bluealsa
+		}
+	}
+}
+
+```
+
+### alsaequal
+
+The `alsaequal` PCM plugin type
+[raedwulf/alsaequal](https://github.com/raedwulf/alsaequal)
+passes the PCM stream through a graphic equalizer before passing the result on
+to BlueALSA. The equalizer is controlled by a CTL plugin type which can be used
+with applications such as `alsamixer` etc. This plugin is packaged by many
+distributions, for example Debian and derivatives include it as package
+`libasound2-plugins-equal`.
+
+By default all devices share the same equalizer settings, so to have a
+different setting for each device it is necessary to define a CTL device for
+each PCM device. Each CTL is given a unique `controls` file name, and the
+corresponding PCM must use that same `controls` value. For example:
+```
+ctl.bt-headset-equal {
+	type equal
+	controls ".alsaequal-bt-headset.bin"
+}
+
+pcm.bt-headset-equal {
+	type plug
+	slave.pcm {
+		type equal
+		slave.pcm {
+			type plug
+			slave.pcm {
+				type bluealsa
+				device "11:22:33:44:55:66"
+				profile "a2dp"
+			}
+		}
+		controls ".alsaequal-bt-headset.bin"
+	}
+}
+```
+`alsaequal` requires the sample format to be floating-point, so it is usually
+necessary to use a `plug` instance on the client side and also on the slave
+(Bluetooth audio uses signed 16-bit integer samples), as in the above example.
+This can lead to a noticeable loss of fidelity.
