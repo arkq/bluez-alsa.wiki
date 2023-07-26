@@ -180,6 +180,8 @@ For cards that are known to ALSA, the standard configuration also includes some 
 
 There is also a PCM device called `front` that may be useful with a multi-channel card if the `hw` device directs the audio to the rear or side speakers of a multi-channel card. Like the other multi-channel abstractions if performs no audio conversions.
 
+See the [upmix plugin](#upmix) below for a way to generate a synthetic multi-channel output from a BlueALSA stereo stream.
+ 
 ### Digital Outputs
 
 If the card has digital audio outputs, and ALSA has a configuration for the card, then PCM devices are available for these outputs. These devices perform no audio conversions or channel mapping.
@@ -244,6 +246,23 @@ bluealsa-aplay --pcm="plug:'dmix:CARD=1,DEV=2'"
 The `tee` PCM device copies the audio stream to a file (or fifo, or command pipeline) and also sends it to an output PCM device. See the `file` PCM device description above for details of the file naming. It requires the output PCM device, file name, and optional file format as arguments. For example:
 ```
 bluealsa-aplay --pcm="tee:SLAVE='plughw:CARD=1,DEV=2',FILE=/tmp/recording.wav,FORMAT=wav"
+```
+
+#### upmix
+
+If the sound card has 4, 6, or 8 output channels, then it is possible to create a *virtual* surround effect from a BlueALSA stereo stream using the ALSA `upmix` plugin. `upmix` is an external plugin, not included within the alsa-lib `libasound2` library, it is part of the ALSA `alsa-plugins` repository. Most distributions include it in a package; some (e.g. Fedora) call the package `alsa-plugins` others (e.g. Debian and derivatives) call the package `libasound2-plugins`.
+
+`upmix` has parameters SLAVE, CHANNELS, and DELAY, with defaults "plug:hw", 6, and 0 respectively. So, for example to create a virtual 5.1 sound effect using a sound card with 6 channels:
+```
+bluealsa-aplay --pcm=upmix
+```
+or a virtual 4.0 sound effect using the default device on card 1 (which must have 4 channels for this to work):
+```
+bluealsa-aplay --pcm="upmix:SLAVE='default:CARD=1',CHANNELS=4"
+```
+The DELAY parameter adds a delay (in milliseconds) to the rear channels, which can enhance the 3-D effect:
+```
+bluealsa-aplay --pcm="upmix:SLAVE='default:CARD=1',CHANNELS=4,DELAY=50"
 ```
 
 ### Advanced configuration
