@@ -59,7 +59,7 @@ if playing a multi-channel file (e.g. surround-sound 4.0, 5.1, 7.1 etc.) to
 a stereo device such as a BlueALSA A2DP PCM. To play such files correctly
 we need to provide additional information to the `plug` plugin in our PCM
 definition. For this we need to add a `ttable` section to the `plug`. For
-example, to play a surround 5.1 file, with the both left channels playing
+example, to play a surround 5.1 file, with both the left channels playing
 to the BlueALSA left channel, both right channels to BlueALSA right, and centre
 and LFE channels sent to both left and right BlueALSA channels:
 ```
@@ -87,7 +87,11 @@ channel volumes to 30%, center volume to 30% and LFE volume to 10%. So the
 overall volume scaling for each output channel is 100%. You can vary the values
 to vary the relative level of each input channel in the mix, but should aim to
 have a total of 1.0 (i.e. 100%) for each BlueALSA channel to avoid possible
-clipping of the samples.
+clipping of the samples. For example to give equal weight to each channel,
+including LFE, from a 5.1 stream, use the value `0.25` for each channel. To
+omit the LFE channel simply leave out the lines for channel number 5 and
+adjust the relative volume levels of the others accordingly (0.2 for equal
+weight). 
 
 See the [vdownmix](#vdownmix) plugin below for an alternative approach to
 handling multi-channel streams.
@@ -192,7 +196,7 @@ pcm.bluealsa-multi {
 }
 ```
  
-When sending to a BlueALSA device in combination with a sound card device we need to use BlueALSA as the first "slave". There is likely to be an uncomfortable "echo" effect due to the large latency in Bluetooth audio compared to a local sound card, but we can compensate for this by applying extra delay to the sound card PCM. For this we use the ALSA `upmix` plugin, which is included in the `alsa-plugins` package by most distributions. `upmix` adds a delay to channels 2 and 3 (ie rear left and rear right) when upmixing from a stereo source to a 4-channel sink, so we need to re-purpose those channels of the `multi` for the hardware device, and use channels 0 and 1 for the BlueALSA device. So for example to apply a delay of 200ms:
+When sending to a BlueALSA device in combination with a sound card device we need to use BlueALSA as the first "slave". There is likely to be an uncomfortable "echo" effect due to the large latency in Bluetooth audio compared to a local sound card, but we can compensate for this by applying extra delay to the sound card PCM. For this we use the ALSA `upmix` plugin, which is included in the `alsa-plugins` package by most distributions (Debian and derivatives call this package `libasound2-plugins`). `upmix` adds a delay to channels 2 and 3 (ie rear left and rear right) when upmixing from a stereo source to a 4-channel sink, so we need to re-purpose those channels of the `multi` for the hardware device, and use channels 0 and 1 for the BlueALSA device. So for example to apply a delay of 200ms:
 ```
 # Example PCM plays to both BlueALSA device 11:22:33:44:55:66 and the
 # first sound card, with a delay of 200 milliseconds to the sound card.
@@ -342,7 +346,8 @@ component and the switch (mute) component.
 In addition to the plugin types included within alsa-lib, it is possible to
 use BlueALSA with other plugin types defined by other libraries. The ALSA
 project also maintains a library called "alsa-plugins" which contains some
-filter plugins that may be useful with BlueALSA, and there is also a number of
+filter plugins that may be useful with BlueALSA (Debian and derivatives call
+this package `libasound2-plugins`), and there is also a number of
 third-party plugins available.
 
 The `alsa-plugins` library contains an assortment of plugin types including
