@@ -14,10 +14,10 @@ Firstly make sure that all essential build tools are installed. These are:\
 `git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.
 
 Also required are the third-party libraries on which BlueALSA depends. The essential ones required by the BlueALSA core functions are:\
-`libasound, libbluetooth, libglib2.0, libsbc`
+`libasound, libbluetooth (5.0 or later), libglib2.0 (2.32 or later), libsbc (1.5 or later)`
 
 If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
-`libdbus`
+`libdbus (1.6 or later)`
 
 If building the optional man pages, there is an additional tool required, `rst2man` which is part of the python `docutils` project.
 
@@ -91,16 +91,16 @@ The BlueALSA configure script offers all the standard autoconf options, and in a
 By default, the BlueALSA `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled are:
 
 + `--enable-aac`&emsp;&emsp;[since v1.2.0]\
-   enable AAC support - requires `fdk-aac` development headers and libraries
+   enable AAC support - requires `fdk-aac` 0.1.1 or later development headers and libraries
 
 + `--enable-aptx`&emsp;&emsp;[since v1.3.0]\
-   enable aptX support - BlueALSA supports two alternative aptX libraries: `openaptx` by @arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` by @arkq unless `--with-libopenaptx` is used.
+   enable aptX support - BlueALSA supports two alternative aptX libraries: `openaptx` by @arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` (1.2.0 or later) by @arkq unless `--with-libopenaptx` is used.
 
 + `--enable-aptx-hd`&emsp;&emsp;[since v2.0.0]\
    enable aptX HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--with-libopenaptx`&emsp;&emsp;[since v3.1.0]\
-   use libopenaptx for aptX and aptX HD); adding this option is recommended if one wants to use aptX codecs - requires `libopenaptx` development headers and libraries
+   use libopenaptx for aptX and aptX HD); adding this option is recommended if one wants to use aptX codecs - requires `libopenaptx` 0.2.0 or later development headers and libraries
 
 + `--enable-faststream`&emsp;&emsp;[since v4.0.0]\
    enable FastStream support - no additional libraries required
@@ -109,13 +109,13 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable LC3plus support - requires `LC3plus` development headers and libraries
 
 + `--enable-ldac`&emsp;&emsp;[since v2.0.0]\
-   enable LDAC support - requires `ldacBT` development headers and libraries
+   enable LDAC support - requires `ldacBT` development headers and libraries (ldacBT-abr 1.0.0 or later, ldacBT-dec and ldacBT-enc 2.0.0 or later.
 
 + `--enable-mp3lame`&emsp;&emsp;[since v2.0.0]\
    enable MP3 support - requires `mp3lame` development headers and libraries
 
 + `--enable-mpg123`&emsp;&emsp;[since v2.0.0]\
-   enable MPG123 decoding support - requires `mpg123` development headers and libraries
+   enable MPG123 decoding support - requires `mpg123` 1.0.0 or later development headers and libraries
 
 
 ### HSP/HFP options
@@ -123,7 +123,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec for HFP by explicitly enabling it on the `configure` command line:
 
 + `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
-   enable mSBC support - requires `spandsp` development headers and libraries
+   enable mSBC support - requires `spandsp` 0.0.6 or later development headers and libraries
 
 
 ### Compatibility options
@@ -150,14 +150,14 @@ A number of utility applications are included in the BlueALSA sources. These opt
 + `--disable-aplay`&emsp;&emsp;[since v1.2.0]\
    disable building of the `bluealsa-aplay` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst).\
    `bluealsa-aplay` is built by default - this option removes it from the build.\
-   Requires `libdbus` development headers and libraries.
+   `bluealsa-aplay` eequires `libdbus` 1.6 or later development headers and libraries.
 
 + `--enable-a2dpconf`&emsp;&emsp;[since v3.0.0]\
    enable building of the `a2dpconf` tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
 
 + `--enable-cli`&emsp;&emsp;[since v3.1.0]\
    enable building of the `bluealsa-cli` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst).\
-   Requires `libdbus` development headers and libraries.
+   Requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
 
 + `--enable-rfcomm `&emsp;&emsp;[since v1.3.0]\
    enable building of the `bluealsa-rfcomm` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst).\
@@ -165,17 +165,17 @@ A number of utility applications are included in the BlueALSA sources. These opt
 
 + `--enable-hcitop`&emsp;&emsp;[since v1.3.0]\
    enable building of hcitop tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst).\
-   Requires `libbsd` and `ncurses` development headers and libraries.
+   Requires `libbsd` 0.8 or later and `ncurses` development headers and libraries.
 
 ### Documentation options
 
 + `--enable-manpages`&emsp;&emsp;[since v3.0.0]\
-    build and install manual pages for the `bluealsa` daemon, the BlueALSA ALSA plugins, and the enabled utilities.
+    build and install manual pages for the `bluealsa` daemon, the BlueALSA ALSA plugins, and the enabled utilities. Requires the utility `rst2man` from the docutils project.
 
 ### Testing options
 
 + `--enable-test`&emsp;&emsp;[since v1.4.0]\
-   build the unit test programs - requires `check` testing framework.
+   build the unit test programs - requires `check` 0.9.10 or later testing framework. Some of the tests also require `sndfile` 1.0 or later; those tests will be omitted if `sndfile` is not available.
 
 + `--with-coverage`&emsp;&emsp;[since v3.0.0]\
    use lcov for test coverage reporting - requires `lcov` 1.14 or later.
@@ -201,10 +201,10 @@ From release 4.1.0 BlueALSA includes persistent storage for device volume settin
    path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default. 
 
 + `--with-bash-completion[=DIR]`&emsp;&emsp;[since v3.1.0]\
-   install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the `bash-completion` package to be installed on the runtime host.
+   install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the `bash-completion` 2.0 or later package to be installed on the runtime host.
 
 + `--enable-systemd`&emsp;&emsp;[since v4.0.0]\
-   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`.
+   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`. Requires systemd version 200 or later.
 
 + `--with-systemdsystemunitdir=DIR`&emsp;&emsp;[since v4.0.0]\
    directory in which to install systemd unit files. By default, `configure` will use `pkg-config --variable=systemdsystemunitdir systemd` to find the correct path. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
