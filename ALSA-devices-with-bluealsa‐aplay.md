@@ -324,7 +324,17 @@ AVRCP volume control version
 - checking availability on device
 -->
 
-BlueALSA supports remote volume control for both A2DP and HSP/HFP, but enabling support for A2DP requires that the `bluealsa` daemon is run with `--a2dp-volume`. When this option is used the daemon will inform `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` will then apply the requested change to its configured ALSA mixer control.
+BlueALSA supports remote volume control for both A2DP and HSP/HFP. The a volume change request from the remote device can be implemented either internally by the `bluealsa` daemon, or `bluealsa-aplay` can operate ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
+
+When using the latest BlueALSA sources [not yet released] `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
+```
+bluealsa-aplay --volume=mixer
+``` 
+
+With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` does not have that option, and so in order to use the ALSA mixer for volume control it is necessary to have the `bluealsa` daemon set to "native" volume control. For HFP/HSP that is the default, but for A2DP it is necessary to start `bluealsa` with the option `--a2dp-volume`.
+ 
+
+The `bluealsa` daemon informs `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` then applies the requested change to its configured ALSA mixer control.
 
 `bluealsa-aplay` by default will attempt to implement the volume change request by operating a control called `Master` in a mixer called `default`. Not all mixers have a control called `Master` so it is often necessary to give the correct name on the command-line. This is generally the case when using USB or i2c sound cards. `default` may not refer to the correct mixer if more than one sound card is attached, so it may also be necessary to specify the mixer device on the command line.
 
