@@ -15,12 +15,20 @@
 
 ## Manual Pages
 
-* [bluealsa](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst)
-* [bluealsa-aplay](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
-* [bluealsa-cli](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst)
-* [bluealsa-rfcomm](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
-* [hcitop](https://github.com/Arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
-* [BlueALSA ALSA plugins](https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
+The manual pages not are part of the wiki, they are included in the project sources. However, for convenience we include links to the latest versions here.
+ 
+* [bluealsa](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst)
+* [bluealsa-aplay](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
+* [bluealsa-cli](https://github.comarkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst)
+* [bluealsa-rfcomm](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
+* [hcitop](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
+* [BlueALSA ALSA plugins](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
+
+In the latest sources [not yet released] the D-Bus API documentation is also in manual page format:
+
+* [org.bluealsa.Manager1](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.Manager1.7.rst)
+* [org.bluealsa.PCM1](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.PCM1.7.rst)
+* [org.bluealsa.RFCOMM1](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.RFCOMM1.7.rst)
 
 ## BlueALSA ALSA Plugins
 
