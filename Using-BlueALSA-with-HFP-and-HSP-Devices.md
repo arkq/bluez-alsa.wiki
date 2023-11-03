@@ -96,7 +96,7 @@ Unfortunately the specification does not define any way for the AG to enquire wh
 
 BlueALSA includes an RFCOMM interface so that clients can implement their own support for additional HSP/HFP features (however, this interface is not available when using oFono).
 
-The D-Bus API is documented here: https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-api.txt
+The D-Bus API is documented in this [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
 
 The bluez-alsa project includes a simple utility called `bluealsa-rfcomm` to give access to that API from the command-line or scripts.
 
@@ -305,7 +305,7 @@ In the above example, the RX sco: packet count is **sco:601**, so we know that t
 
 To avoid potential issues (XRUNs, excessively large delays) when used with HFP-HF or HSP-HS profile it is advisable to avoid starting audio applications until after it is known that the HFP/HSP audio connection is available.
 
-From release 4.1.0 BlueALSA provides a PCM property, "Running" that indicates when the PCM is actively transferring audio to/from Bluetooth. This property can be used to determine when to start the audio applications. See [An example scripted solution for HFP-HF and HSP-HS](#An-example-scripted-solution-for-HFP-HF-and-HSP-HS) below.
+From release 4.1.1 BlueALSA provides a PCM property, "Running" that indicates when the PCM is actively transferring audio to/from Bluetooth. This property can be used to determine when to start the audio applications. See [An example scripted solution for HFP-HF and HSP-HS](#An-example-scripted-solution-for-HFP-HF-and-HSP-HS) below.
 
 A simpler strategy for avoiding large delays in audio on HS/HF nodes (which also works when when using BlueALSA 4.0.0 or earlier), is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsa-cli` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
 ```
