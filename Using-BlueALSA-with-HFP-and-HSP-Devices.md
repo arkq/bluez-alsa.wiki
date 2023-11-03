@@ -96,9 +96,9 @@ Unfortunately the specification does not define any way for the AG to enquire wh
 
 BlueALSA includes an RFCOMM interface so that clients can implement their own support for additional HSP/HFP features (however, this interface is not available when using oFono).
 
-The D-Bus API is documented in this [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
+The D-Bus API is documented in this [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.RFCOMM1.7.rst)
 
-The bluez-alsa project includes a simple utility called `bluealsa-rfcomm` to give access to that API from the command-line or scripts.
+The bluez-alsa project includes a simple utility called `bluealsa-rfcomm` (see this [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)) to give access to that API from the command-line or scripts.
 
 ### RFCOMM with HSP
 
