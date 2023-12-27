@@ -234,7 +234,7 @@ In order to compile additional codecs and utilitis, one must install additional 
 | Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora | Arch |
 | ---------- | ------ | ---- | ------ |
 | check | check | check | check |
-| fdk-aac | libfdk-aac-dev (*)| fdk-aac-devel | libfdk-aac |
+| fdk-aac | libfdk-aac-dev (*)| fdk-aac-free-devel | libfdk-aac |
 | lcov | lcov | lcov | lcov |
 | ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | | |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
@@ -298,7 +298,7 @@ Debian based distributions require a particular version of runtime a library pac
 | ---------- | ------ | ---- |
 | bash-completion | bash-completion | bash-completion |
 | dbus | dbus | dbus-glib |
-| fdk-aac | libfdk-aac1 (\*) <br/> libfdk-aac2 (\*) | fdk-aac |
+| fdk-aac | libfdk-aac1 (\*) <br/> libfdk-aac2 (\*) | fdk-aac-free |
 | libasound | libasound2 | alsa-lib |
 | libbluetooth | libbluetooth3 | bluez-libs |
 | libbsd | libbsd0 | libbsd |
@@ -310,7 +310,7 @@ Debian based distributions require a particular version of runtime a library pac
 | mp3lame | libmp3lame0 | lame |
 | ncurses | libncurses5 <br/>libncurses6 | ncurses |
 | readline | libreadline7 <br/> libreadline8 | readline |
-| spandsp | libspandsp2 | libspandsp |
+| spandsp | libspandsp2 | spandsp |
 
 (*) Not available in RaspberryPiOS repositories.
 
