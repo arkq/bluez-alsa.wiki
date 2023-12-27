@@ -236,7 +236,7 @@ In order to compile additional codecs and utilitis, one must install additional 
 | check | check | check | check |
 | fdk-aac | libfdk-aac-dev (*)| fdk-aac-free-devel | libfdk-aac |
 | lcov | lcov | lcov | lcov |
-| ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | | |
+| ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | libldac-devel | libldac |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
 | libopenaptx (***) | libopenaptx-dev | libopenaptx-devel | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
@@ -248,7 +248,7 @@ In order to compile additional codecs and utilitis, one must install additional 
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
 
-(**) - ldacBT is available since Debian 11 (bullseye) and does not provide decoding support.
+(**) - ldacBT in distributions' repositories does not provide decoding support.
 
 (***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include this library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
 
