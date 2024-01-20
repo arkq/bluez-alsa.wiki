@@ -14,7 +14,7 @@ Firstly make sure that all essential build tools are installed. These are:\
 `git, autotools, libtool, pkg-config, gcc, binutils`, and the standard unix shell utilities.
 
 Also required are the third-party libraries on which BlueALSA depends. The essential ones required by the BlueALSA core functions are:\
-`libasound, libbluetooth (5.0 or later), libglib2.0 (2.58.2 or later), libsbc (1.5 or later)`
+`libasound, libbluetooth (5.51 or later), libglib2.0 (2.58.2 or later), libsbc (1.5 or later)`
 
 If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
 `libdbus (1.6 or later)`
@@ -100,7 +100,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable aptX HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
 
 + `--with-libopenaptx`&emsp;&emsp;[since v3.1.0]\
-   use libopenaptx for aptX and aptX HD); adding this option is recommended if one wants to use aptX codecs - requires `libopenaptx` 0.2.0 or later development headers and libraries
+   use libopenaptx for aptX and aptX HD; adding this option is recommended if one wants to use aptX codecs - requires `libopenaptx` 0.2.0 or later development headers and libraries
 
 + `--enable-faststream`&emsp;&emsp;[since v4.0.0]\
    enable FastStream support - no additional libraries required
@@ -150,7 +150,7 @@ A number of utility applications are included in the BlueALSA sources. These opt
 + `--disable-aplay`&emsp;&emsp;[since v1.2.0]\
    disable building of the `bluealsa-aplay` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst).\
    `bluealsa-aplay` is built by default - this option removes it from the build.\
-   `bluealsa-aplay` eequires `libdbus` 1.6 or later development headers and libraries.
+   `bluealsa-aplay` requires `libdbus` 1.6 or later development headers and libraries.
 
 + `--enable-a2dpconf`&emsp;&emsp;[since v3.0.0]\
    enable building of the `a2dpconf` tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
@@ -192,7 +192,9 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 From release 4.1.0 BlueALSA includes persistent storage for device volume settings. By default, `configure` will set the directory used for this storage to be `/var/lib/bluealsa`. However, if the `--prefix=PREFIX` option is given, then this default will be changed to `PREFIX/var/lib/bluealsa`. To select some other directory, use the `--localstatedir=DIR` standard option; in this case the BlueALSA storage directory will be `DIR/lib/bluealsa`. Note that when using `systemd`, the `bluealsa` executable will use the directory given by the systemd `StateDirectory=` directive relative to systemd's preset path for state files, resulting in `/var/lib/bluealsa`, overriding the compiled-in value set here by `configure`.
 
 + `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
-   path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config --variable=sysconfdir dbus-1` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
+   path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). The current BlueALSA sources [not yet released] use `pkg-config --variable=datadir dbus-1` (as now recommended by the D-Bus project), which typically evaluates to `/usr/share/` giving a default path of `/usr/share/dbus-1/system.d`. BlueALSA releases 4.1.1 and earlier used `pkg-config --variable=sysconfdir dbus-1` giving a typical default path of `/etc/dbus-1/systemd`.
+
+If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + `--with-alsaplugindir=dir`&emsp;&emsp;[since v1.0.0]\
    path where ALSA plugin files are stored. By default, `configure` will use `pkg-config --variable=libdir alsa` to find the ALSA library install root on the build system, then append `/alsa-lib` and install the ALSA plugin library files there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
