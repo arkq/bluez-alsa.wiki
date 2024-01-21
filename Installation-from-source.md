@@ -94,13 +94,16 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` 0.1.1 or later development headers and libraries
 
 + `--enable-aptx`&emsp;&emsp;[since v1.3.0]\
-   enable aptX support - BlueALSA supports two alternative aptX libraries: `openaptx` by @arkq or `libopenaptx` by @pali. Requires development headers and libraries from one of those two alternatives. By default this option selects `openaptx` (1.2.0 or later) by @arkq unless `--with-libopenaptx` is used.
+   enable aptX support - BlueALSA supports three alternative aptX libraries: openaptx by @arkq, libopenaptx by @pali, or libfreeaptx (which is a fork of libopenaptx and is used by Pipewire). Requires development headers and libraries from one of those three alternatives. By default this option selects openaptx (1.2.0 or later) by @arkq unless --with-libopenaptx or --with-libfreeaptx is used. Adding either --with-libopenaptx or --with-libfreeaptx option is recommended if one wants to use aptX codecs, as they have better decoder support.
 
 + `--enable-aptx-hd`&emsp;&emsp;[since v2.0.0]\
-   enable aptX HD support - requires `openaptx` development headers and libraries (unless `--with-libopenaptx` is used)
+   enable aptX HD support - requires openaptx development headers and libraries (unless --with-libopenaptx or --with-libfreeaptx is used; it is recommended to use one of those options for aptx HD).
 
 + `--with-libopenaptx`&emsp;&emsp;[since v3.1.0]\
-   use libopenaptx for aptX and aptX HD; adding this option is recommended if one wants to use aptX codecs - requires `libopenaptx` 0.2.0 or later development headers and libraries
+   use libopenaptx for aptX and aptX HD - requires `libopenaptx` 0.2.0 or later development headers and libraries.
+
++ `--with-libfreeaptx`&emsp;&emsp;[not yet released]\
+   use libfreeaptx for aptX and aptX HD - requires `libfreeaptx` 0.1.1 or later development headers and libraries.
 
 + `--enable-faststream`&emsp;&emsp;[since v4.0.0]\
    enable FastStream support - no additional libraries required
@@ -240,7 +243,8 @@ In order to compile additional codecs and utilitis, one must install additional 
 | lcov | lcov | lcov | lcov |
 | ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | libldac-devel | libldac |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
-| libopenaptx (***) | libopenaptx-dev | libopenaptx-devel | libopenaptx |
+| libfreeaptx (***) | libfreeaptx-dev | libfreeaptx-devel | libfreeaptx |
+| libopenaptx (***) | libopenaptx-dev | [No Fedora package] | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
@@ -252,7 +256,7 @@ In order to compile additional codecs and utilitis, one must install additional 
 
 (**) - ldacBT in distributions' repositories does not provide decoding support.
 
-(***) - libopenaptx has only recently been added to many distributions' repositories. If your distribution does not include this library, you can obtain the original sources from [pali/libopenaptx](https://github.com/pali/libopenaptx)
+(***) - Some distributions' repositories include both libopenaptx and libfreeaptx, some have only one of them, some have neither. You should seek advice from your distribution for which to choose. If your distribution does not include either library, you can obtain the original sources from: [pali/libopenaptx](https://github.com/pali/libopenaptx) or [libfreeptx](https://github.com/iamthehorker/libfreeaptx).
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 + [openaptx](https://github.com/arkq/openaptx)
@@ -304,8 +308,9 @@ Debian based distributions require a particular version of runtime a library pac
 | libasound | libasound2 | alsa-lib |
 | libbluetooth | libbluetooth3 | bluez-libs |
 | libbsd | libbsd0 | libbsd |
+| libfreeaptx | libfreeaptx0 | libfreeaptx |
 | libglib2.0 | libglib2.0-0 | dbus-glib |
-| libopenaptx | libopenaptx0 | libopenaptx |
+| libopenaptx | libopenaptx0 | [No Fedora package] |
 | libsbc | libsbc1 | sbc |
 | libunwind | libunwind8 | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
