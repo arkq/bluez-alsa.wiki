@@ -336,21 +336,30 @@ arecord -D bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -t raw -f s16_le -c 1 -r 8
 
 `alsaloop` can transfer audio in either direction, or in both directions at the same time. It permits more direct control over the latency than using arecord and aplay, and also compensates for clock drift between the devices. However it can become unstable if the target latency cannot be achieved. It uses the delay value reported by the ALSA devices to calculate the latency, so it is important that the BlueALSA PCM `DELAY` parameter is set to 0 so as not to exaggerate the Bluetooth delay.
 
-It is best to avoid resampling if possible, however if the local device does not support the SCO audio format (for example many budget cards do not support mono streams or 8000Hz sample rate) then avoid resampling the rate by the capture device as the ALSA `rate` plugin can cause problems here. So it is recommended to use the SCO format (s16_le) and channels (1) for both directions, and the SCO rate (8000) when capturing from BlueALSA but a rate directly supported by the local microphone (eg 48000) when capturing from local device.
+It is best to avoid resampling if possible; however if the local sound card device does not support the Bluetooth audio parameters (1 channel, S16_LE format, 16000 rate (mSBC) or 8000 rate (CVSD)), then it is necessary to use the alsa-lib `plug` plugin to perform the necessary conversion(s). To enable rate or format conversion, use the '-n' option to `alsaloop`. Care must be taken to avoid errors in the delay calculation by alsa-lib which may cause `alsaloop` to crash or to consume 100% cpu. For this reason, always configure `alsaloop` to use a natively supported rate and format of the **playback** device.
 
-For example, to capture from the local microphone with a target latency of 100 milliseconds:
+So, for example assuming the local sound card supports only 48000 sample rate and we wish to achieve a latency of 40 ms with mSBC:
+
+when capturing from `bluealsa` and playing to the local card (note that here the `hw` device is used without `plug`):
 ```
-alsaloop -C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c 1 -f s16_le -t 100000 --sync=samplerate
+alsaloop -C bluealsa:PROFILE=sco -P hw:0 -r 48000 -c 2 -f s16_le -n -t 40000
 ```
-To perform full duplex audio between local device and BlueALSA:
+
+when capturing from the local sound card and playing to `bluealsa`  (here we use `plughw`):
+```
+alsaloop  -C plughw:0  -P bluealsa:PROFILE=sco -r 16000 -c 1 -f s16_le -n -t 40000
+```
+
+To perform full duplex audio between local sound card device and `bluealsa`:
+
 ```
 alsaloop -g /dev/stdin <<EOF
--C bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -P plughw:0,0 -r 8000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 1
--C plughw:0,0 -P bluealsa:DEV=01:23:45:67:89:AB,PROFILE=sco -r 48000 -c 1 -f s16_le -t 100000 --sync=samplerate -T 2
+-C bluealsa:PROFILE=sco -P hw:0 -r 48000 -c 2 -f s16_le -n -t 40000 -T 1
+-C plughw:0 -P bluealsa:PROFILE=sco -r 16000 -c 1 -f s16_le -n -t 40000 -T 2
 EOF
 ```
 
-`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above, but note that `alsaloop` will *not* wait for the incoming stream like `arecord` does, so it is important `alsaloop` must not be started for either direction until that PCM has started running.
+`alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above, but note that `alsaloop` will *not* wait for the incoming stream like `arecord` does, so it is important `alsaloop` must not be started for either direction until that PCM has started running. Similarly, the `alsaloop` process must be killed when the audio connection is closed, otherwise it will consume 100% cpu.
 
 ### `bluealsa-cli` with `aplay` and `arecord`
 
