@@ -125,11 +125,11 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 
 By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC and LC3-SWB codecs for HFP by explicitly enabling them on the `configure` command line:
 
++ `--enable-lc3-swb`&emsp;&emsp;[not yet released]\
+   enable LC3-SWB support - requires `liblc3` 1.0.0 or later development headers and libraries
+
 + `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
    enable mSBC support - requires `spandsp` 0.0.6 or later development headers and libraries
-
-+ `--with-lc3-swb`&emsp;&emsp;[not yet released]\
-   enable LC3-SWB support - requires `liblc3` 1.0.0 or later development headers and libraries
 
 ### Compatibility options
 
