@@ -123,11 +123,13 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 
 ### HSP/HFP options
 
-By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC codec for HFP by explicitly enabling it on the `configure` command line:
+By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC and LC3-SWB codecs for HFP by explicitly enabling them on the `configure` command line:
 
 + `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
    enable mSBC support - requires `spandsp` 0.0.6 or later development headers and libraries
 
++ `--with-lc3-swb`&emsp;&emsp;[not yet released]\
+   enable LC3-SWB support - requires `liblc3` 1.0.0 or later development headers and libraries
 
 ### Compatibility options
 
@@ -139,11 +141,11 @@ BlueALSA can be built with additional features to improve compatibility with som
  
 + `--enable-upower`&emsp;&emsp;[since v2.1.0]\
    enable UPower integration - requires no extra libraries at build time.
-   When built with this option, BlueALSA will advertise support for a battery level indicator to bluetooth devices.
+   When built with this option, BlueALSA will advertise support for a battery level indicator to Bluetooth devices.
 
 + `--disable-payloadcheck`&emsp;&emsp;[since v1.3.0]\
    disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0, and some Android versions)
-   Earlier releases of Pulseaudio,  and also Android, set a non-compliant value in the payload type field of RTP packets, meaning that bluetooth standard compliant devices and applications (such as BlueALSA) would reject those packets. This option disables that check in BlueALSA, permitting a computer running PulseAudio to use another computer running BlueALSA as an audio sink. This bug in PulseAudio was fixed in release 13.0; not sure which Android versions are affected.
+   Earlier releases of PulseAudio,  and also Android, set a non-compliant value in the payload type field of RTP packets, meaning that Bluetooth standard compliant devices and applications (such as BlueALSA) would reject those packets. This option disables that check in BlueALSA, permitting a computer running PulseAudio to use another computer running BlueALSA as an audio sink. This bug in PulseAudio was fixed in release 13.0; not sure which Android versions are affected.
 
 
 ### Utility options
@@ -234,7 +236,7 @@ If necessary, it is possible to set various environment variables to alter choic
 
 ### Additional Dependencies
 
-In order to compile additional codecs and utilitis, one must install additional dependencies as noted against the options above. These must be installed before running the configure script. Example package names for some distributions:
+In order to compile additional codecs and utilities, one must install additional dependencies as noted against the options above. These must be installed before running the configure script. Example package names for some distributions:
 
 | Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora | Arch |
 | ---------- | ------ | ---- | ------ |
@@ -244,6 +246,7 @@ In order to compile additional codecs and utilitis, one must install additional 
 | ldacBT (**) | libldacbt-enc-dev <br/> libldacbt-abr-dev | libldac-devel | libldac |
 | libbsd | libbsd-dev | libbsd-devel | libbsd |
 | libfreeaptx (***) | libfreeaptx-dev | libfreeaptx-devel | libfreeaptx |
+| liblc3 | liblc3-dev | liblc3-devel | liblc3 |
 | libopenaptx (***) | libopenaptx-dev | [No Fedora package] | libopenaptx |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
@@ -310,6 +313,7 @@ Debian based distributions require a particular version of runtime a library pac
 | libbsd | libbsd0 | libbsd |
 | libfreeaptx | libfreeaptx0 | libfreeaptx |
 | libglib2.0 | libglib2.0-0 | dbus-glib |
+| liblc3 | liblc3-0 | liblc3 |
 | libopenaptx | libopenaptx0 | [No Fedora package] |
 | libsbc | libsbc1 | sbc |
 | libunwind | libunwind8 | libunwind |
