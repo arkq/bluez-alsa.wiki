@@ -212,9 +212,26 @@ The procedure for a capture (source) device is the same, except to use 'source' 
 MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
-It is not possible to use PulseAudio's `module-loopback` module with a BlueALSA source, because the latency calculation algorithm used by that module fails with sources that do not have an associated card. (In PulseAudio latency is a property of a "port" which in turn is a component of a "card"; so no card means no ports, which means no valid latency, which means loopback module failure.)
+#### Special notes for BlueALSA Capture (PulseAudio source) devices
 
-> If anyone knows a solution or workaround for `module-loopback` please do edit this document to share that knowledge with others.
+PulseAudio relies of the use of an accurate timer on the sound card to achieve "glitch-free" capture from an ALSA PCM. A BlueALSA PCM does not have an associated sound card, so it does not provide a timer that can be used by PulseAudio. As a result there is likely to be regular "dropouts" or "hiccups" in the resulting stream.
+
+A common use-case with PulseAudio is to use sinks to play audio from applications to speakers, but to use sources only to route incoming audio from a device (e.g. a mobile phone) directly to the speakers using PulseAudio's internal "module_loopback" module. For this specific case with BlueALSA, the best results are usually obtained by using `bluealsa-play` and not to load the BlueALSA PCM using module-alsa-source. Run `bluealsa-aplay` as:
+```
+bluealsa-aplay --pcm=pulse
+```
+so that the sound is played through PulseAudio and can be controlled using PulseAudio clients.
+
+If it is required to direct the audio to recording applications, then it is necessary to use module-alsa-source. In this case, `bluealsa-aplay` cannot be used so `module-loopback` is probably the best available alternative. Results can be improved by explicitly setting the buffer parameters for both the source module and the loopback module. For example, load the source module with additional parameters:
+```
+pactl load-module module-alsa-source fragments=2 fragment_size=9600 ...
+```
+The other parameters are as given above.
+
+Load the loopback module after the source module, giving its source as the name used by the BlueALSA module parameter `source_name`, and set the `latency_msec` parameter. Try a latency of around 150 msec, and then perhaps experiment with different values to see if the resulting stream is improved. Use the `source_dont_move` parameter to ensure that the loopback does not automatically switch to the local microphone when the Bluetooth device stops sending audio. For example:
+```
+pactl load-module module-loopback source_dont_move=true source='MyFriendlyName' latency_msec=150
+```
  
 ## Automating The Addition Of BlueALSA Devices to PulseAudio
 
@@ -229,7 +246,7 @@ On Bluetooth source nodes (a2dp-source, hfp-ag, hsp-ag) the PulseAudio sinks and
 ```
 #!/bin/bash
 
-# revision 0.6
+# revision 0.7
 
 # select which device device types to exclude from loading into pulseaudio
 # A space separated list of types, where valid types are:
@@ -242,11 +259,38 @@ EXCLUDE="$BLUEPULSE_EXCLUDE"
 # change this if you wish to use a different icon
 ICON_NAME="${BLUEPULSE_ICON_NAME:-bluetooth}"
 
+# For BlueALSA capture devices only, setting this to "yes" will enable the
+# PulseAudio loopback module to feed the Bluetooth stream to a local speaker
+ENABLE_LOOPBACK="$BLUEPULSE_ENABLE_LOOPBACK"
+
+# Pulse sink name to use for loopback output
+# Leave blank to select the default sink
+LOOPBACK_DEVICE_NAME="$BLUEPULSE_LOOPBACK_DEVICE_NAME"
+
+# Fine-tune the PulseAudio buffer configuration. These values are taken as
+# "hints" only, and PulseAudio may choose to use alternative values.
+# The number of fragments in the BlueALSA buffer
+declare -i PCM_FRAGMENTS="$BLUEPULSE_PCM_FRAGMENTS"
+# The size of each BlueALSA fragment, in milliseconds
+declare -i PCM_FRAGMENT_MSEC="$BLUEPULSE_PCM_FRAGMENT_MSEC"
+# The target latency of the loopback for BlueALSA capture devices
+declare -i LOOPBACK_LATENCY_MSEC="$BLUEPULSE_LOOPBACK_LATENCY_MSEC"
+
+[[ "$PCM_FRAGMENT_MSEC" == 0 ]] && PCM_FRAGMENT_MSEC=50
+[[ "$PCM_FRAGMENTS" == 0 ]] && PCM_FRAGMENTS=2
+[[ "$LOOPBACK_LATENCY_MSEC" == 0 ]] && LOOPBACK_LATENCY_MSEC=$((PCM_FRAGMENT_MSEC * 3))
+
 declare -A pa_format=(
 	[U8]=u8
 	[S16_LE]=s16le
 	[S24_LE]=s24le
 	[S32_LE]=s32le
+)
+
+declare -A sample_size=(
+	[u8]=1
+	[s16le]=2
+	[s24le]=3
 )
 
 declare -A pcms
@@ -272,6 +316,16 @@ pcm_added() {
 	pcm[addr]="${addr//_/:}"
 }
 
+# @arg $1 name of BlueALSA pulseaudio source
+# @arg $2 format
+# @arg $3 rate
+# @arg $4 channels
+load_loopback() {
+	local sink=
+	[[ "$LOOPBACK_DEVICE_NAME" ]] && sink="sink='$LOOPBACK_DEVICE_NAME'"
+	pactl load-module module-loopback "source_dont_move='true'" "source='$1'" "$sink" "format='$2'" "rate='$3'" "channels='$4'" "latency_msec='$LOOPBACK_LATENCY_MSEC'"
+}
+
 load_module() {
 	declare -n pcm="$1"
 	[[ "${pcm[module_id]}" ]] && return
@@ -289,12 +343,16 @@ load_module() {
 	[[ -n "$format" ]] || return
 	local channels="${pcm[channels]}"
 	local rate="${pcm[rate]}"
+	local fragment_size=$((${sample_size[$format]} * "$PCM_FRAGMENT_MSEC" * "$rate" / 1000))
 
-	local module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name=$ICON_NAME")
-
+	local module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name=$ICON_NAME" "fragments='$PCM_FRAGMENTS'" "fragment_size='$fragment_size'")
 	[[ "$module_id" ]] || return
 
 	pcm[module_id]="$module_id"
+
+	if [[ "$ENABLE_LOOPBACK" == yes && "$mode" == "source" ]] ; then
+		load_loopback "$name" "$format"  "$rate" "$channels" >/dev/null
+	fi
 }
 
 unload_module() {
@@ -334,8 +392,8 @@ service_stopped() {
 }
 
 # store a changed pcm property
-# $1 is the pcm path
-# $2 the property as printed by bluealsa-cli
+# @arg $1 pcm path
+# @arg $2 property as printed by bluealsa-cli
 set_property() {
 	declare -n pcm="$1"
 	local temp
@@ -505,6 +563,28 @@ kill "$cli_pid"
 
 The script should be run as a normal user, **not as root**.
 
+To enable the PulseAudio loopback module automatically when a BluALSA source device connects, set the environment variable:
+```
+BLUEPULSE_ENABLE_LOOPBACK=yes
+```
+
+To prevent some Bluetooth device types from being loaded into PulseAudio, for example to prevent A2DP capture and the SCO profiles, use:
+```
+BLUEPULSE_EXCLUDE=a2dp_source,sco_source,sco_sink
+```
+
+The complete list of environment variables that control the script are (showing the default values)
+```
+BLUEPULSE_EXCLUDE=
+BLUEPULSE_ICON_NAME=bluetooth
+BLUEPULSE_ENABLE_LOOPBACK=no
+BLUEPULSE_LOOPBACK_DEVICE_NAME=
+BLUEPULSE_PCM_FRAGMENTS=2
+BLUEPULSE_PCM_FRAGMENT_MSEC=50
+BLUEPULSE_LOOPBACK_LATENCY_MSEC=150
+```
+See the comments near the top of the script for more information.
+
 **Note that when switching a stream from an A2DP sink to a SCO sink on the same device, there may be several seconds of silence before the stream resumes, because with some Bluetooth devices SCO playback will only commence when the A2DP device is suspended by PulseAudio or vice-versa.**
 
 ### 2. Run the D-Bus service whenever PulseAudio is running
@@ -524,6 +604,11 @@ After=pulseaudio.service
 Type=simple
 Environment=BLUEPULSE_EXCLUDE=
 Environment=BLUEPULSE_ICON_NAME=bluetooth
+Environment=BLUEPULSE_ENABLE_LOOPBACK=no
+Environment=BLUEPULSE_LOOPBACK_DEVICE_NAME=
+Environment=BLUEPULSE_PCM_FRAGMENTS=2
+Environment=BLUEPULSE_PCM_FRAGMENT_MSEC=50
+Environment=BLUEPULSE_LOOPBACK_LATENCY_MSEC=150
 ExecStart=/usr/local/bin/bluepulse.bash
 RestartSec=2
 Restart=on-failure
