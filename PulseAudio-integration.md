@@ -214,15 +214,15 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:
 
 #### Special notes for BlueALSA Capture (PulseAudio source) devices
 
-PulseAudio relies of the use of an accurate timer on the sound card to achieve "glitch-free" capture from an ALSA PCM. A BlueALSA PCM does not have an associated sound card, so it does not provide a timer that can be used by PulseAudio. As a result there is likely to be regular "dropouts" or "hiccups" in the resulting stream.
+PulseAudio relies on the use of an accurate timer on the sound card to achieve "glitch-free" capture from an ALSA PCM. A BlueALSA PCM does not have an associated sound card, so it does not provide a timer that can be used by PulseAudio. As a result there is likely to be regular "dropouts" or "hiccups" in the resulting stream.
 
 A common use-case with PulseAudio is to use sinks to play audio from applications to speakers, but to use sources only to route incoming audio from a device (e.g. a mobile phone) directly to the speakers using PulseAudio's internal "module_loopback" module. For this specific case with BlueALSA, the best results are usually obtained by using `bluealsa-play` and not to load the BlueALSA PCM using module-alsa-source. Run `bluealsa-aplay` as:
 ```
 bluealsa-aplay --pcm=pulse
 ```
-so that the sound is played through PulseAudio and can be controlled using PulseAudio clients.
+so that the sound is played through PulseAudio and can be controlled using PulseAudio clients. (Note that PulseAudio is normally run in the user's session, so `bluealsa-aplay` must also be run under the user's account to have permission to connect to PulseAudio). 
 
-If it is required to direct the audio to recording applications, then it is necessary to use module-alsa-source. In this case, `bluealsa-aplay` cannot be used so `module-loopback` is probably the best available alternative. Results can be improved by explicitly setting the buffer parameters for both the source module and the loopback module. For example, load the source module with additional parameters:
+If it is required to direct the audio to recording applications, then it is necessary to use module-alsa-source. In this case, `bluealsa-aplay` cannot be used so `module-loopback` is probably the best available alternative. Results can sometimes be improved by explicitly setting the buffer parameters for both the source module and the loopback module. For example, load the source module with additional parameters:
 ```
 pactl load-module module-alsa-source fragments=2 fragment_size=9600 ...
 ```
@@ -246,9 +246,9 @@ On Bluetooth source nodes (a2dp-source, hfp-ag, hsp-ag) the PulseAudio sinks and
 ```
 #!/bin/bash
 
-# revision 0.7
+# revision 0.8
 
-# select which device device types to exclude from loading into pulseaudio
+# select which device types to exclude from loading into pulseaudio
 # A space separated list of types, where valid types are:
 #    a2dp_source a2dp_sink sco_source sco_sink
 # outputs (speakers, headphones) are "sinks"
@@ -291,6 +291,7 @@ declare -A sample_size=(
 	[u8]=1
 	[s16le]=2
 	[s24le]=3
+	[s32le]=4
 )
 
 declare -A pcms
