@@ -45,6 +45,7 @@ In the latest sources [not yet released] the D-Bus API documentation is also in 
 ## Specific Use Case Descriptions
 
 * [Setting up a USB audio device as a Bluetooth speaker under Ubuntu](./Setting-up-a-USB-audio-device-as-a-Bluetooth-speaker-under-Ubuntu)
+* [Using BlueALSA as BLE‐MIDI server](./Using-BlueALSA-as-BLE-MIDI-server)
 
 ## Archived Pages
 
