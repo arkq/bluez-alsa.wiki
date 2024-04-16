@@ -455,11 +455,11 @@ start_monitor() {
 
 stop_monitor() {
 	if 	[[ "${monitor[pid]}" ]] ; then
-		kill ${bluealsa_monitor[pid]}
-		bluealsa_monitor[pid]=
+		kill ${monitor[pid]}
+		monitor[pid]=
 	fi
-	exec {bluealsa_monitor[fifo]}>&-
-	bluealsa_monitor[fifo]=
+	exec {monitor[fifo]}>&-
+	monitor[fifo]=
 }
 
 start_source() {
