@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Systemd (https://systemd.io) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project now includes systemd service unit files for the `bluealsa` daemon and the `bluealsa-aplay` utility.
+Systemd ([systemd]) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project now includes systemd service unit files for the `bluealsa` daemon and the `bluealsa-aplay` utility.
 
 There are many different scenarios in which BlueALSA may be used, and the flexibility of systemd's configuration files means that there are equally many ways that the BlueALSA service units can be configured. The unit files provided by the project are intended to give a flexible and secure basis that can be used out-of-the box in the most common scenarios but can also be easily customized for any specialized use-case.
 
@@ -147,7 +147,7 @@ The only difference from the `bluealsa` report is that `bluealsa-aplay` does not
 
 ## Usage
 
-Please consult your distribution's documentation or the [systemd documentation](https://www.freedesktop.org/wiki/Software/systemd/) if you need help with using systemd services.
+Please consult your distribution's documentation or the [systemd] documentation if you need help with using systemd services.
 
 The service unit files can be used to start bluealsa and bluealsa-aplay when the bluetooth subsystem starts (typically at boot) by "enabling" them:
 ```
@@ -206,3 +206,5 @@ sudo journalctl -xeu bluealsa.service
 
 sudo journalctl -xeu bluealsa-aplay.service
 ```
+
+[systemd]: https://systemd.io
