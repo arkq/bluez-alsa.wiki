@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Systemd (https://www.freedesktop.org/wiki/Software/systemd/) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project now includes systemd service unit files for the `bluealsa` daemon and the `bluealsa-aplay` utility.
+Systemd (https://systemd.io) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project now includes systemd service unit files for the `bluealsa` daemon and the `bluealsa-aplay` utility.
 
 There are many different scenarios in which BlueALSA may be used, and the flexibility of systemd's configuration files means that there are equally many ways that the BlueALSA service units can be configured. The unit files provided by the project are intended to give a flexible and secure basis that can be used out-of-the box in the most common scenarios but can also be easily customized for any specialized use-case.
 
