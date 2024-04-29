@@ -154,7 +154,13 @@ We must also inform the HF device that the call is finished when we are no longe
 +CIEV:1,0
 ```
 
-We can use the `blueasa-rfcomm` utility to perform this procedure from the command line:
+It is possible to send these sequences using an ALSA plugin, so that an application can
+simply open a BlueALSA ALSA PCM device to transfer audio, or we can use the BlueALSA D-Bus
+API. For an ALSA PCM solution, see for example
+[HFP AG Helper Plugin for BlueALSA](https://github.com/borine/bluealsa-hfp-ag-plugin).
+
+Alternatively we can use the `bluealsa-rfcomm` utility to perform this procedure from
+the command line:
 
 transfer call:
 ```shell
@@ -174,7 +180,7 @@ user@host:~ bluealsa-rfcomm /org/bluealsa/hci0/dev_01_23_45_67_89_AB
 01:23:45:67:89:AB> 
 ```
 
-Alternatively, we can store the sequences as shell scripts; the following example scripts can be used as:
+We can store the sequences as shell scripts; the following example scripts can be used as:
 ```shell
 user@host:~ hfp-ag-start 01:23:45:67:89:AB
 user@host:~ aplay -D bluealsa:01:23:45:67:89:AB,sco audio.wav
