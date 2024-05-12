@@ -326,7 +326,7 @@ AVRCP volume control version
 
 BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume change request from the remote device can be implemented either internally by the `bluealsa` daemon, or `bluealsa-aplay` can operate an ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
 
-When using the latest BlueALSA sources [not yet released] `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
+With BlueALSA release 4.2.0 and later `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
 ```
 bluealsa-aplay --volume=mixer
 ``` 
