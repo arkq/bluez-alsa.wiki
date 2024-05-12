@@ -24,7 +24,7 @@ The manual pages not are part of the wiki, they are included in the project sour
 * [hcitop](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
 * [BlueALSA ALSA plugins](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
 
-In the latest sources [not yet released] the D-Bus API documentation is also in manual page format:
+For BlueALSA release 4.2.0 and later the D-Bus API documentation is also in manual page format:
 
 * [org.bluealsa.Manager1](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.Manager1.7.rst)
 * [org.bluealsa.PCM1](https://github.com/arkq/bluez-alsa/blob/master/doc/org.bluealsa.PCM1.7.rst)
