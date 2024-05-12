@@ -104,7 +104,7 @@ The remaining directives cannot be further tightened because they are required f
 
 #### Real-time priority
 
-The latest BlueALSA source code [not yet released] includes the ability to run the `bluealsa` service with real-time capabilities, and this is recommended when using the SCO profiles. See the [bluealsa manual page](../blob/master/doc/bluealsa.8.rst) for more information. This option requires some relaxing of the sandbox restrictions, which by default prevent the use of real-time priority. Note that misuse of this capability can cause a system-wide denial of service, and so should only be enabled for those services which genuinely require it and can be trusted. The additional service directives required are:
+BlueALSA release 4.2.0 and later includes the ability to run the `bluealsa` service with real-time capabilities, and this is recommended when using the SCO profiles. See the [bluealsa manual page](../blob/master/doc/bluealsa.8.rst) for more information. This option requires some relaxing of the sandbox restrictions, which by default prevent the use of real-time priority. Note that misuse of this capability can cause a system-wide denial of service, and so should only be enabled for those services which genuinely require it and can be trusted. The additional service directives required are:
 ```
 AmbientCapabilities=CAP_SYS_NICE
 CapabilityBoundingSet=CAP_SYS_NICE
