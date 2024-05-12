@@ -102,7 +102,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 + `--with-libopenaptx`&emsp;&emsp;[since v3.1.0]\
    use libopenaptx for aptX and aptX HD - requires `libopenaptx` 0.2.0 or later development headers and libraries.
 
-+ `--with-libfreeaptx`&emsp;&emsp;[not yet released]\
++ `--with-libfreeaptx`&emsp;&emsp;[since v4.2.0]\
    use libfreeaptx for aptX and aptX HD - requires `libfreeaptx` 0.1.1 or later development headers and libraries.
 
 + `--enable-faststream`&emsp;&emsp;[since v4.0.0]\
@@ -125,7 +125,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 
 By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC and LC3-SWB codecs for HFP by explicitly enabling them on the `configure` command line:
 
-+ `--enable-lc3-swb`&emsp;&emsp;[not yet released]\
++ `--enable-lc3-swb`&emsp;&emsp;[since v4.2.0]\
    enable LC3-SWB support - requires `liblc3` 1.0.0 or later development headers and libraries
 
 + `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
@@ -197,7 +197,7 @@ For alsa release 1.1.6 and earlier, the bluealsa configure script will place the
 From release 4.1.0 BlueALSA includes persistent storage for device volume settings. By default, `configure` will set the directory used for this storage to be `/var/lib/bluealsa`. However, if the `--prefix=PREFIX` option is given, then this default will be changed to `PREFIX/var/lib/bluealsa`. To select some other directory, use the `--localstatedir=DIR` standard option; in this case the BlueALSA storage directory will be `DIR/lib/bluealsa`. Note that when using `systemd`, the `bluealsa` executable will use the directory given by the systemd `StateDirectory=` directive relative to systemd's preset path for state files, resulting in `/var/lib/bluealsa`, overriding the compiled-in value set here by `configure`.
 
 + `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
-   path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). The current BlueALSA sources [not yet released] use `pkg-config --variable=datadir dbus-1` (as now recommended by the D-Bus project), which typically evaluates to `/usr/share/` giving a default path of `/usr/share/dbus-1/system.d`. BlueALSA releases 4.1.1 and earlier used `pkg-config --variable=sysconfdir dbus-1` giving a typical default path of `/etc/dbus-1/systemd`.
+   path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). Starting with BlueALSA release 4.2.0 `configure` uses `pkg-config --variable=datadir dbus-1` (as now recommended by the D-Bus project), which typically evaluates to `/usr/share/` giving a default path of `/usr/share/dbus-1/system.d`. BlueALSA releases 4.1.1 and earlier used `pkg-config --variable=sysconfdir dbus-1` giving a typical default path of `/etc/dbus-1/systemd`.
 
 If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
