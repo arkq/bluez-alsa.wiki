@@ -131,6 +131,12 @@ By default, the BlueALSA `configure` script builds only the mandated CVSD codec 
 + `--enable-msbc`&emsp;&emsp;[since v2.0.0]\
    enable mSBC support - requires `spandsp` 0.0.6 or later development headers and libraries
 
+### MIDI options
+
++ `--enable-midi`&emsp;&emsp;[since v4.2.0]\
+   enable Bluetooth LE MIDI support - requires no extra libraries at build time.
+   See wiki page [Using BlueALSA as BLE MIDI server](./Using-BlueALSA-as-BLE-MIDI-server) for more details of BLE midi support.
+
 ### Compatibility options
 
 BlueALSA can be built with additional features to improve compatibility with some other applications by enabling some or all of these features on the `configure` command line:
