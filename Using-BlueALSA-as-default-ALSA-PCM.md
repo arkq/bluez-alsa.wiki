@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest
+> sources. For release v4.3.1 or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`, and it was necessary
+>   to build bluez-alsa with the configuration option `--enable-cli`.
+
 ## Introduction
 
 It is possible to use a BlueALSA device as the default for ALSA, but with
@@ -43,9 +50,7 @@ the same principles can also be applied to capture devices and possibly SCO
 profile too.
 
 This article relies on features that were introduced in bluez-alsa 3.1.0. 
-The examples will not work with older releases. The example script presented in
-the Automation section requires the utility `bluealsa-cli`, so it is necessary
-to build bluez-alsa with the configure option `--enable-cli` to use that script.
+The examples will not work with older releases.
 
 ## Simple Example
 
@@ -221,14 +226,21 @@ modify our symbolic link.
 The BlueALSA service emits D-Bus `PCMAdded` and `PCMRemoved` signals which can
 be used to provide some automation here.
 
-As a very simple example we can use a script that uses the `bluealsa-cli`
+As a very simple example we can use a script that uses the `bluealsactl`
 utility to listen for the bluealsa signals and then manage the symbolic link
 according to whether any A2DP sinks are connected.
  
 ```shell
 #!/bin/bash
 
-# create a temporary named pipe to communicate with bluealsa-cli monitor
+# Determine correct name for `bluealsactl` utility
+BLUEALSACTL=$(type -p bluealsactl 2>/dev/null) || BLUEALSACTL=$(type -p bluealsa-cli 2>/dev/null)
+if [[ -z "$BLUEALSACTL" ]] ; then
+	echo "ERROR: Cannot find either `bluealsactl` or `bluealsa-cli`" >&2
+	exit 1
+fi
+
+# create a temporary named pipe to communicate with bluealsactl monitor
 FIFO_PATH=$(mktemp -u)
 mkfifo $FIFO_PATH
 # attach it to unused file descriptor FIFO_FD
@@ -239,11 +251,11 @@ rm $FIFO_PATH
 # make sure the pipeline is shut down if this script interrupted
 trap "kill %1; exec {FIFO_FD}>&-; ln -sf /dev/null ~/.asoundrc-default; exit 0" INT TERM
 
-# start bluealsa-cli monitor in background
-bluealsa-cli --quiet monitor >&$FIFO_FD &
+# start bluealsactl monitor in background
+"$BLUEALSACTL" --quiet monitor >&$FIFO_FD &
 
 until false; do
-	if [[ $(bluealsa-cli --quiet list-pcms | grep -Ec '/a2dp(src|sink)/sink$') -gt 0 ]] ; then
+	if [[ $("$BLUEALSACTL" --quiet list-pcms | grep -Ec '/a2dp(src|sink)/sink$') -gt 0 ]] ; then
 		ln -sf ~/.asoundrc-bluealsa ~/.asoundrc-default
 	else
 		ln -sf /dev/null ~/.asoundrc-default

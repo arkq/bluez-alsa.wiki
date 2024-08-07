@@ -1,8 +1,11 @@
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest sources. For release v4.3.1 or earlier please note that the `bluealsad` daemon was called `bluealsa`
+
 # Using BlueALSA with systemd
 
 ## Introduction
 
-Systemd ([systemd]) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project now includes systemd service unit files for the `bluealsa` daemon and the `bluealsa-aplay` utility.
+Systemd ([systemd]) is now the most common system and service manager on mainstream linux distributions. The bluez-alsa project includes systemd service unit files for the `bluealsad` daemon and the `bluealsa-aplay` utility.
 
 There are many different scenarios in which BlueALSA may be used, and the flexibility of systemd's configuration files means that there are equally many ways that the BlueALSA service units can be configured. The unit files provided by the project are intended to give a flexible and secure basis that can be used out-of-the box in the most common scenarios but can also be easily customized for any specialized use-case.
 
@@ -10,9 +13,9 @@ There are many different scenarios in which BlueALSA may be used, and the flexib
 
 The BlueALSA systemd unit files are not installed by default, they must be explicitly enabled when configuring the build by including the configure option `--enable-systemd`. See [Installation from source](./Installation-from-source) for more information on build and install procedure for BlueALSA.
 
-There are also some configure options that can modify the unit files, setting the command-line arguments and setting the user id under which each service should be started. By default both services are run as user `root`. `bluealsa` is started with `bluealsa -p a2dp-source -p a2dp-sink` and `bluealsa-aplay` is started with no arguments. See the respective manual pages for full details of all available command-line arguments [bluealsa manual page](../blob/master/doc/bluealsa.8.rst), [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst).
+There are also some configure options that can modify the unit files, setting the command-line arguments and setting the user id under which each service should be started. By default both services are run as user `root`. `bluealsad` is started with `bluealsad -p a2dp-source -p a2dp-sink` and `bluealsa-aplay` is started with no arguments. See the respective manual pages for full details of all available command-line arguments [bluealsad manual page](../blob/master/doc/bluealsad.8.rst), [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst).
 
-It is generally considered best practice not to run services as root unless absolutely necessary. Neither of the BlueALSA services need root privileges, so long as the accounts they use have the required group memberships, and for `bluealsa` D-Bus permission is correctly granted to the chosen user. For maximum security, the chosen user accounts should be "system" accounts, which means each should:
+It is generally considered best practice not to run services as root unless absolutely necessary. Neither of the BlueALSA services need root privileges, so long as the accounts they use have the required group memberships, and for `bluealsad` D-Bus permission is correctly granted to the chosen acount. For maximum security, the chosen accounts should be "system" accounts, which means each should:
 
 - have its own group
 - have no home directory
@@ -42,7 +45,7 @@ systemctl daemon-reload
 
 ## Earlier BlueALSA releases
 
-If using BlueALSA v3.1.0 or earlier, systemd unit files are not included in the sources. The file templates can be obtained from the latest sources: [bluealsa service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa.service.in) and [bluealsa-aplay service file template](https://github.com/Arkq/bluez-alsa/blob/master/misc/systemd/bluealsa-aplay.service.in). It is necessary to modify the `User=` and `ExecStart=` directives in both templates then save them without the `.in` suffix to create usable systemd service files. For example, the `bluealsa.service` file may be edited to contain the lines
+If using BlueALSA v3.1.0 or earlier, systemd unit files are not included in the sources. Suitable file templates can be obtained from the v4.3.1 sources: [bluealsa service file template](https://github.com/arkq/bluez-alsa/blob/v4.3.1/misc/systemd/bluealsa.service.in) and [bluealsa-aplay service file template](https://github.com/arkq/bluez-alsa/blob/v4.3.1/misc/systemd/bluealsa-aplay.service.in). It is necessary to modify the `User=` and `ExecStart=` directives in both templates then save them without the `.in` suffix to create usable systemd service files. For example, the `bluealsa.service` file may be edited to contain the lines
 ```
 User=root
 ExecStart=/usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink
@@ -54,7 +57,7 @@ The BlueALSA service unit files include comprehensive security sandbox directive
 
 ### bluealsa service
 
-A default install, with user `root` for the `bluealsa` service, results in the following security analysis report for `bluealsa.service` from `systemd-analyze security bluealsa.service` (showing only those items identified as security risks):
+A default install, with user `root` for the `bluealsad` daemon, results in the following security analysis report for `bluealsa.service` from `systemd-analyze security bluealsa.service` (showing only those items identified as security risks):
 
 ```
 ✗ PrivateNetwork=                    Service has access to the host's network                            0.5
@@ -87,10 +90,10 @@ and the overall exposure level is further reduced:
 ```
 Overall exposure level for bluealsa.service: 0.8 SAFE 😀
 ```
-The remaining directives cannot be further tightened because they are required for the function of the `bluealsa` service. Each of the exposure report scoring items is discussed here:
+The remaining directives cannot be further tightened because they are required for the function of the `bluealsad` daemon. Each of the exposure report scoring items is discussed here:
 
    - PrivateNetwork=\
-      Permits creation of Unix Domain sockets, which is required for HFP/HSP RFCOMM function. If a system does not require SCO support, then PrivateNetwork can be enabled. Note that the client PCM control sockets are actually created by D-Bus, so `bluealsa` does not need this permission for those; however see also `RestrictAddressFamilies=~AF_UNIX` below.
+      Permits creation of Unix Domain sockets, which is required for HFP/HSP RFCOMM function. If a system does not require SCO support, then PrivateNetwork can be enabled. Note that the client PCM control sockets are actually created by D-Bus, so `bluealsad` does not need this permission for those; however see also `RestrictAddressFamilies=~AF_UNIX` below.
    - RestrictAddressFamilies=~…\
       The "exotic" sockets referenced here are in fact Bluetooth sockets which are required for access to the HCI through which all bluetooth data flows.
    - DeviceAllow=\
@@ -98,13 +101,13 @@ The remaining directives cannot be further tightened because they are required f
    - RootDirectory=/RootImage=\
       The purpose of this directive is to run the service in a `chroot()` jail. Since that would require a full set of the dependency libraries within the chroot, it is not possible for the BlueALSA installer to set this up in a generic way. In general, use of `User=` in combination with the other directives here gives equivalent protection. 
    - RestrictAddressFamilies=~AF_UNIX\
-      Use of Unix domain sockets is required so that clients can connect to the `bluealsa` service.
+      Use of Unix domain sockets is required so that clients can connect to the `bluealsad` daemon.
    - ProcSubset=\
-      Although `bluealsa` does not need access to other processes' data, it does require access to certain kernel APIs, which would be denied by setting this directive.
+      Although `bluealsad` does not need access to other processes' data, it does require access to certain kernel APIs, which would be denied by setting this directive.
 
 #### Real-time priority
 
-BlueALSA release 4.2.0 and later includes the ability to run the `bluealsa` service with real-time capabilities, and this is recommended when using the SCO profiles. See the [bluealsa manual page](../blob/master/doc/bluealsa.8.rst) for more information. This option requires some relaxing of the sandbox restrictions, which by default prevent the use of real-time priority. Note that misuse of this capability can cause a system-wide denial of service, and so should only be enabled for those services which genuinely require it and can be trusted. The additional service directives required are:
+BlueALSA release 4.2.0 and later includes the ability to run the `bluealsad` daemon with real-time capabilities, and this is recommended when using the SCO profiles. See the [bluealsa manual page](../blob/master/doc/bluealsad.8.rst) for more information. This option requires some relaxing of the sandbox restrictions, which by default prevent the use of real-time priority. Note that misuse of this capability can cause a system-wide denial of service, and so should only be enabled for those services which genuinely require it and can be trusted. The additional service directives required are:
 ```
 AmbientCapabilities=CAP_SYS_NICE
 CapabilityBoundingSet=CAP_SYS_NICE
@@ -155,7 +158,7 @@ sudo systemctl enable bluealsa.service
 sudo systemctl enable bluealsa-aplay.service
 ```
 
-Note that if using `bluealsa-aplay` with HFP or HSP (`bluealsa-aplay --profile-sco`) then it should not be started at boot on a gateway host (HFP-AG or HSP-AG); this is because it will cause `bluealsa` to aquire the SCO transport as soon as a device connects, even though there may be no audio stream available in either direction at that time. This will waste bandwidth and battery power on the remote device. It is OK to start `bluealsa-aplay` at boot on a hands-free/headset host (HFP-HF or HSP-HS) because in that role `bluealsa` will not immediately acquire the transport.
+Note that if using `bluealsa-aplay` with HFP or HSP (`bluealsa-aplay --profile-sco`) then it should not be started at boot on a gateway host (HFP-AG or HSP-AG); this is because it will cause `bluealsad` to aquire the SCO transport as soon as a device connects, even though there may be no audio stream available in either direction at that time. This will waste bandwidth and battery power on the remote device. It is OK to start `bluealsa-aplay` at boot on a hands-free/headset host (HFP-HF or HSP-HS) because in that role `bluealsad` will not immediately acquire the transport.
 
 It is also possible to start and stop either service manually, whether "enabled" or not, for example:
 ```
@@ -175,7 +178,7 @@ A notable example of the multiple instance type is `ExecStart`. To completely re
 ```
 [Service]
 ExecStart=
-ExecStart=/usr/bin/bluealsa -S -p a2dp-source -p a2dp-sink -c aptx
+ExecStart=/usr/bin/bluealsad -S -p a2dp-source -p a2dp-sink -c aptx
 ```
 
 If you wish to make many changes, the whole file can be replaced with:
@@ -192,12 +195,12 @@ sudo systemctl revert bluealsa.service
 Drop-in override changes take effect the next time the service is started. So to apply the changes immediately:
 ```
 sudo systemctl restart bluealsa.service
-``` 
+```
 See the `systemctl` manual page for more information.
 
 ## Debugging and Troubleshooting
 
-When BlueALSA is built with the option `--enable-debug` the `bluealsa` daemon and `bluealsa-aplay` application both produce large amounts of debug output. This output is sent to `stderr`, which by default systemd redirects to its journal file. This makes such builds less suitable for use with `systemd`, especially on embedded and other small systems with limited file space. It is therefore recommended not to run debug builds using systemd.
+When BlueALSA is built with the option `--enable-debug` the `bluealsad` daemon and `bluealsa-aplay` application both produce large amounts of debug output. This output is sent to `stderr`, which by default systemd redirects to its journal file. This makes such builds less suitable for use with `systemd`, especially on embedded and other small systems with limited file space. It is therefore recommended not to run debug builds using systemd.
 
 If you do need to run debug builds from systemd for any reason, then the logs will be visible using the systemd `journalctl` utility. For example:
 

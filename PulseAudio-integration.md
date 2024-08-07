@@ -1,5 +1,11 @@
 # Using BlueALSA Together with Pipewire or PulseAudio
 
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest
+> sources. For release v4.3.1 or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`
+
 Pipewire (https://pipewire.org) is now the most commonly used audio server on
 modern Linux desktops, and is also very widely used in server installations too.
 PulseAudio (https://www.freedesktop.org/wiki/Software/PulseAudio/) was the
@@ -363,13 +369,6 @@ declare -A pa_format=(
 	[S32_LE]=s32le
 )
 
-declare -A sample_size=(
-	[u8]=1
-	[s16le]=2
-	[s24le]=3
-	[s32le]=4
-)
-
 set_latency() {
 	[[ "$pwcli" ]] || return
 	local name="$1"
@@ -462,6 +461,7 @@ case "$BLUEALSA_PCM_PROPERTY_TRANSPORT" in
 		;;
 esac
 ```
+
 See the comments near the top of the script for more information on customising
 various aspects of the script.
 

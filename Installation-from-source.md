@@ -1,4 +1,11 @@
-> @borine wrote: This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest
+> sources. For release v4.3.1 or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`
+
+> [!NOTE]
+This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
 
 This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
 
@@ -6,7 +13,7 @@ BlueALSA uses the GNU autoconf/automake build system. Given BlueALSA's aim of sm
 
 For general help with using autoconf, see the GNU autoconf manual [Running configure scripts](https://www.gnu.org/savannah-checkouts/gnu/autoconf/manual/autoconf-2.71/html_node/Running-configure-Scripts.html). There are also many tutorials on the web, just search for `gnu autotools tutorial`. However, this guide aims to provide sufficient instructions so no prior special knowledge of GNU `automake` or `autoconf` is required to complete the task of BlueALSA build and installation.
 
-This installation guide does not cover `bluealsa` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
+This installation guide does not cover `bluealsad` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
 
 ## 1. Install Required Tools and Essential Development Libraries
 
@@ -16,7 +23,7 @@ Firstly make sure that all essential build tools are installed. These are:\
 Also required are the third-party libraries on which BlueALSA depends. The essential ones required by the BlueALSA core functions are:\
 `libasound, libbluetooth (5.51 or later), libglib2.0 (2.58.2 or later), libsbc (1.5 or later)`
 
-If building `bluealsa-aplay` (which is enabled by default) or `bluealsa-cli` then there is an additional dependency on:\
+If building `bluealsa-aplay` (which is enabled by default) or `bluealsactl` then there is an additional dependency on:\
 `libdbus (1.6 or later)`
 
 If building the optional man pages, there is an additional tool required, `rst2man` which is part of the python `docutils` project.
@@ -163,12 +170,13 @@ A number of utility applications are included in the BlueALSA sources. These opt
    `bluealsa-aplay` is built by default - this option removes it from the build.\
    `bluealsa-aplay` requires `libdbus` 1.6 or later development headers and libraries.
 
++ `--disable-ctl`&emsp;&emsp;[not yet released]\
+   disable building of the `bluealsactl` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsactl.1.rst).\
+   `bluealsactl` is built by default - this option removes it from the build.\
+   `bluealsactl` requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
+
 + `--enable-a2dpconf`&emsp;&emsp;[since v3.0.0]\
    enable building of the `a2dpconf` tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
-
-+ `--enable-cli`&emsp;&emsp;[since v3.1.0]\
-   enable building of the `bluealsa-cli` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst).\
-   Requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
 
 + `--enable-rfcomm `&emsp;&emsp;[since v1.3.0]\
    enable building of the `bluealsa-rfcomm` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst).\
@@ -178,10 +186,15 @@ A number of utility applications are included in the BlueALSA sources. These opt
    enable building of hcitop tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst).\
    Requires `libbsd` 0.8 or later and `ncurses` development headers and libraries.
 
++ `--enable-cli`&emsp;&emsp;[from v3.1.0 up to v4.3.1]\
+   enable building of the `bluealsa-cli` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/v4.3.1/doc/bluealsa-cli.1.rst).\
+   Release v4.3.1 was the last release to include `bluealsa-cli`. After that release it was renamed to `bluealsactl` and included in the bulld by default. See option `--disable-ctl` above.\
+   Requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
+
 ### Documentation options
 
 + `--enable-manpages`&emsp;&emsp;[since v3.0.0]\
-    build and install manual pages for the `bluealsa` daemon, the BlueALSA ALSA plugins, and the enabled utilities. Requires the utility `rst2man` from the docutils project.
+    build and install manual pages for the `bluealsad` daemon, the BlueALSA ALSA plugins, and the enabled utilities. Requires the utility `rst2man` from the docutils project.
 
 ### Testing options
 
@@ -196,11 +209,11 @@ A number of utility applications are included in the BlueALSA sources. These opt
 
 By default, BlueALSA will use the install prefix `/usr`. This is unusual for autoconf projects, which usually default to `/usr/local`. This choice was made because the alsa plugin modules **must** be installed in the same prefix as libasound, and most Linux distributions will have installed the alsa components in `/usr`.
 
-From alsa release 1.1.7 or later, the main alsa runtime configuration file contains a hard-coded path to local configuration files: `/etc/alsa/conf.d` So, unless your distribution has patched that file, it is necessary to place the bluealsa local config file (`20-bluealsa.conf`) in that directory. The BlueALSA installer will by default do so. This can be overriden either with the standard option: `--sysconfdir=DIR` (to place the file in `DIR/alsa/conf.d`) or with the BlueALSA specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`)
+From alsa release 1.1.7 or later, the main alsa runtime configuration file contains a hard-coded path to local configuration files: `/etc/alsa/conf.d` So, unless your distribution has patched that file, it is necessary to place the BlueALSA local config file (`20-bluealsa.conf`) in that directory. The BlueALSA installer will by default do so. This can be overriden either with the standard option: `--sysconfdir=DIR` (to place the file in `DIR/alsa/conf.d`) or with the BlueALSA specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`)
 
-For alsa release 1.1.6 and earlier, the bluealsa configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the bluealsa specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
+For alsa release 1.1.6 and earlier, the BlueALSA configure script will place the alsa configuration file in the default `/usr/share/alsa/alsa.conf.d`. This can be overridden with either the standard option `--datadir=DIR` (for `DIR/alsa/alsa.conf.d`) or with the BlueALSA specific option: `--with-alsaconfdir=DIR` (to place the file in `DIR`).
 
-From release 4.1.0 BlueALSA includes persistent storage for device volume settings. By default, `configure` will set the directory used for this storage to be `/var/lib/bluealsa`. However, if the `--prefix=PREFIX` option is given, then this default will be changed to `PREFIX/var/lib/bluealsa`. To select some other directory, use the `--localstatedir=DIR` standard option; in this case the BlueALSA storage directory will be `DIR/lib/bluealsa`. Note that when using `systemd`, the `bluealsa` executable will use the directory given by the systemd `StateDirectory=` directive relative to systemd's preset path for state files, resulting in `/var/lib/bluealsa`, overriding the compiled-in value set here by `configure`.
+From release 4.1.0 BlueALSA includes persistent storage for device volume settings. By default, `configure` will set the directory used for this storage to be `/var/lib/bluealsa`. However, if the `--prefix=PREFIX` option is given, then this default will be changed to `PREFIX/var/lib/bluealsa`. To select some other directory, use the `--localstatedir=DIR` standard option; in this case the BlueALSA storage directory will be `DIR/lib/bluealsa`. Note that when using `systemd`, the `bluealsad` executable will use the directory given by the systemd `StateDirectory=` directive relative to systemd's preset path for state files, resulting in `/var/lib/bluealsa`, overriding the compiled-in value set here by `configure`.
 
 + `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
    path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). Starting with BlueALSA release 4.2.0 `configure` uses `pkg-config --variable=datadir dbus-1` (as now recommended by the D-Bus project), which typically evaluates to `/usr/share/` giving a default path of `/usr/share/dbus-1/system.d`. BlueALSA releases 4.1.1 and earlier used `pkg-config --variable=sysconfdir dbus-1` giving a typical default path of `/etc/dbus-1/systemd`.
@@ -217,19 +230,19 @@ If you are installing into a sysroot that is not the build system root, then you
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the `bash-completion` 2.0 or later package to be installed on the runtime host.
 
 + `--enable-systemd`&emsp;&emsp;[since v4.0.0]\
-   install default systemd service unit files for `bluealsa` and `bluealsa-aplay`. Requires systemd version 200 or later.
+   install default systemd service unit files for `bluealsad` and `bluealsa-aplay`. Requires systemd version 200 or later.
 
 + `--with-systemdsystemunitdir=DIR`&emsp;&emsp;[since v4.0.0]\
    directory in which to install systemd unit files. By default, `configure` will use `pkg-config --variable=systemdsystemunitdir systemd` to find the correct path. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
-+ ` --with-systemdbluealsaargs=ARGS`&emsp;&emsp;[since v4.0.0]\
-   bluealsa arguments to be used in the installed bluealsa.service file, defaults to '-S -p a2dp-source -p a2dp-sink' if not specified
++ ` --with-systemdbluealsadargs=ARGS`&emsp;&emsp;[since v4.0.0]\
+   bluealsad arguments to be used in the installed bluealsa.service file, defaults to '-S -p a2dp-source -p a2dp-sink' if not specified
 
 + `--with-systemdbluealsaaplayargs=ARGS`&emsp;&emsp;[since v4.0.0]\
    bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file, defaults to empty if not specified.
 
-+ `--with-bluealsauser=USER`&emsp;&emsp;[since v4.1.0]\
-   set up the installation to run `bluealsa` as user USER, defaults to root if not specified. When used with bluez <= 5.50, USER must be a member of the "bluetooth" group. This option configures the bluealsa.service file and also configures D-Bus to permit USER to own the service name `org.bluealsa`. See [D-Bus Policy](https://github.com/arkq/bluez-alsa/blob/master/INSTALL.md#d-bus-policy) for more information on the BlueALSA D-Bus policy file.
++ `--with-bluealsaduser=USER`&emsp;&emsp;[since v4.1.0]\
+   set up the installation to run `bluealsad` as user USER, defaults to root if not specified. When used with bluez <= 5.50, USER must be a member of the "bluetooth" group. This option configures the bluealsa.service file and also configures D-Bus to permit USER to own the service name `org.bluealsa`. See [D-Bus Policy](https://github.com/arkq/bluez-alsa/blob/master/INSTALL.md#d-bus-policy) for more information on the BlueALSA D-Bus policy file.
 
 + `--with-bluealsaaplayuser=USER`&emsp;&emsp;[since v4.1.0]\
    configure the systemd `bluealsa-aplay.service` unit file to run `bluealsa-aplay` as user USER, defaults to root if not specified. USER must be a member of the "audio" group.
@@ -238,7 +251,9 @@ If you are installing into a sysroot that is not the build system root, then you
 
 If necessary, it is possible to set various environment variables to alter choices made by the configure script - particularly fine-tuning the search paths for various components. To see a list of the variables that can be used, and a complete list of all command line options, in the build directory type:
 
-```../configure --help```
+```
+../configure --help
+```
 
 ### Additional Dependencies
 
@@ -275,18 +290,26 @@ Some dependencies are not available in the distributions' repositories, and must
 ### Running configure
 
 Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type:\
-```../configure --option1 --option2 ...```
+```
+../configure --option1 --option2 ...
+```
 
 Some examples:
 
 * To generate a simple debug build, with no additional options:\
-```../configure --enable-debug```
+```
+../configure --enable-debug
+```
 
 * To generate a debug build with support for AAC and compatible with older PulseAudio releases:\
-```../configure --enable-debug --enable-aac --disable-payloadcheck```
+```
+../configure --enable-debug --enable-aac --disable-payloadcheck
+```
 
 * To generate a release build with support for AAC, aptX, oFono and mSBC:\
-```../configure --enable-aac --enable-aptx --with-libopenaptx --enable-ofono --enable-msbc```
+```
+../configure --enable-aac --enable-aptx --with-libopenaptx --enable-ofono --enable-msbc
+```
 
 * To generate a release build with support for LDAC encoding and decoding (assuming that the full version of Sony libldac library was installed in the `/opt/libldac` directory):
 

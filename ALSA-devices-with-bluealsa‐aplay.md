@@ -1,3 +1,9 @@
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest
+> sources. For release v4.3.01or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`
+
 Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for `bluealsa-aplay` usage instructions. The purpose of this article is to provide some additional context, particularly to help users who may have little previous experience of working directly with the ALSA audio layer.
 
 # 1. Audio Output Device
@@ -324,17 +330,17 @@ AVRCP volume control version
 - checking availability on device
 -->
 
-BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume change request from the remote device can be implemented either internally by the `bluealsa` daemon, or `bluealsa-aplay` can operate an ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
+BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume change request from the remote device can be implemented either internally by the `bluealsad` daemon, or `bluealsa-aplay` can operate an ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
 
 With BlueALSA release 4.2.0 and later `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
 ```
 bluealsa-aplay --volume=mixer
 ``` 
 
-With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` does not have that option, and so in order to use the ALSA mixer for volume control it is necessary to have the `bluealsa` daemon set to "native" volume control. For HFP/HSP that is the default, but for A2DP it is necessary to start `bluealsa` with the option `--a2dp-volume`.
+With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` does not have that option, and so in order to use the ALSA mixer for volume control it is necessary to have the `bluealsad` daemon set to "native" volume control. For HFP/HSP that is the default, but for A2DP it is necessary to start `bluealsad` with the option `--a2dp-volume`.
  
 
-The `bluealsa` daemon informs `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` then applies the requested change to its configured ALSA mixer control.
+The BlueALSA service informs `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` then applies the requested change to its configured ALSA mixer control.
 
 `bluealsa-aplay` by default will attempt to implement the volume change request by operating a control called `Master` in a mixer called `default`. Not all mixers have a control called `Master` so it is often necessary to give the correct name on the command-line. This is generally the case when using USB or i2c sound cards. `default` may not refer to the correct mixer if more than one sound card is attached, so it may also be necessary to specify the mixer device on the command line.
 

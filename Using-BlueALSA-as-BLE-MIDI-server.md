@@ -1,4 +1,9 @@
-# Introduction
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest
+> sources. For release v4.3.1 or earlier please note that the `bluealsad` daemon
+> was called `bluealsa`.
+
+## Introduction
 
 It is possible to use BlueALSA as a BLE-MIDI server. For that, the bluez-alsa
 project must be configured with the `--enable-midi` option. This will enable
@@ -6,7 +11,7 @@ ALSA sequencer integration within the BlueALSA system service.
 
 ## Running BlueALSA as a BLE-MIDI server
 
-To run BlueALSA as a BLE-MIDI server, the `bluealsa` service must be started
+To run BlueALSA as a BLE-MIDI server, the BlueALSA service must be started
 with Bluetooth LE MIDI profile enabled. Optionally, one can also enable
 Bluetooth LE advertisement for the MIDI service. Otherwise, LE advertisement
 has to be configured externally, e.g. with `bluetoothctl`. The disadvantage
@@ -15,7 +20,7 @@ without restarting the BlueALSA service (which will also disconnect BLE-MIDI
 clients).
 
 ```shell
-bluealsa -p midi --midi-advertisement
+bluealsad -p midi --midi-advertisement
 ```
 
 This will create software MIDI input/output port which can be used as any other

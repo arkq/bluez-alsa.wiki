@@ -1,8 +1,11 @@
 # Bluetooth Pairing and Connecting
 
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest sources. For release v4.3.1 or earlier please note that the `bluealsad` daemon was called `bluealsa`, and the `bluealsactl` utility was called `bluealsa-cli`.
+
 ## Pairing
 
-A Bluetooth device must be paired with the BlueALSA host to establish its identity and create encryption keys before any profile services can be connected. BlueALSA does not participate directly in the pairing process itself, but the `bluealsa` daemon must be running so that BlueZ advertises support for the audio profiles to the remote device.
+A Bluetooth device must be paired with the BlueALSA host to establish its identity and create encryption keys before any profile services can be connected. BlueALSA does not participate directly in the pairing process itself, but the `bluealsad` daemon must be running so that BlueZ advertises support for the audio profiles to the remote device.
 
 So it is possible to use any Bluetooth pairing tool on our BlueALSA host, so long as that tool does not itself depend on PulseAudio or Pipewire (for example the Gnome desktop Bluetooth settings application works fine with BlueALSA, so long as the PulseAudio bluetooth modules are disabled). Given that the main focus of BlueALSA is on small, possibly embedded, devices, they often do not have a GUI and sometimes no user interface at all. In these cases we need a tool that can be run either from the command line in an SSH session, or within a script running as a background service.
 
@@ -29,7 +32,7 @@ Bluez can be set either to accept all service connection requests (from a paired
 
 ## Examples
 
-Make sure that the `bluealsa` daemon is running, with the required command-line parameters, before starting any of these procedures. See the [bluealsa(8) manual page] for details. In these examples we use the following devices:
+Make sure that the `bluealsad` daemon is running, with the required command-line parameters, before starting any of these procedures. See the [bluealsad(8) manual page] for details. In these examples we use the following devices:
 
 * BlueALSA host\
 	address: 04:42:1A:55:01:01

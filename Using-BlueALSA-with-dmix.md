@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest sources. For release v4.3.1 or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`
+
 # dmix: Using a BlueALSA playback device with multiple applications
 
 __*Important note: this solution requires features of BlueALSA introduced in release 3.0.0. It is not suitable for earlier releases (release 2.1.0 or earlier); those versions are not compatible with `alsaloop`.*__
@@ -77,7 +82,7 @@ man alsaloop
 
 For this reason it is advisable to set the BlueALSA DELAY parameter to 0 when using with `alsaloop` so that BlueALSA understates, rather than overstating, the actual playback delay. Recent releases of BlueALSA source uses a default of 0 for DELAY, but release v3.0.0 and earlier used a DELAY value of 20000 (frames).
 
-If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 ` (i.e. 500ms); if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 100000 `, and increase the value if underruns occur.
+If the latency is not important to your application (within reason) then use ` alsaloop -t 500000 ` (i.e. 500ms); if latency is an issue (e.g. with VLC etc) then try ` alsaloop -t 200000 `, and increase the value if underruns occur.
 
 ### dmix
 
@@ -144,7 +149,7 @@ This solution is complex; setting up the dmix wrapper requires writing ALSA conf
 
 This section describes one possible method for automating the set-up of dmix wrappers for BlueALSA pcms. We call this solution `bmix`. In order to guarantee that a Loopback substream is always allocated to the same BlueALSA pcm, this solution places a hard limit of 8 playback pcms that can be configured.
 
-This solution was developed and tested using BlueALSA 4.1.0 on Ubuntu 22.04.2 LTS (Bluez 5.64, ALSA 1.2.6)
+This solution was originally developed and tested using BlueALSA 4.1.0 on Ubuntu 22.04.2 LTS (Bluez 5.64, ALSA 1.2.6).
 
 ### Objectives
 
@@ -371,13 +376,13 @@ Ownership and permissions:
 ```
 #!/bin/bash
 
-# revision 0.8
+# revision 0.9
 
 # select which profile types to use: "a2dp", "sco", or "all"
 profiles="${BMIX_PROFILE:-all}"
 
 # experiment with higher latency if you experience underruns/overruns
-latency="${BMIX_LATENCY:-100000}"
+latency="${BMIX_LATENCY:-200000}"
 # location of dynamic alsa configuration file
 conffile="${BMIX_ALSA_CONF:-/var/lib/bmix/bmix.conf}"
 
@@ -390,6 +395,13 @@ lowest_loop_substream=${BMIX_LOOPBACK:-0}
 
 # extra arguments to apply to alsaloop
 alsaloop_args="${BMIX_ALSALOOP_ARGS}"
+
+# Determine correct name for `bluealsactl` utility
+BLUEALSACTL=$(type -p bluealsactl 2>/dev/null) || BLUEALSACTL=$(type -p bluealsa-cli 2>/dev/null)
+if [[ -z "$BLUEALSACTL" ]] ; then
+	echo "ERROR: Cannot find either `bluealsactl` or `bluealsa-cli`" >&2
+	exit 1
+fi
 
 ALSALOOP="alsaloop $alsaloop_args"
 
@@ -582,7 +594,7 @@ add_initial_pcms() {
 				[[ "$pcm_var" ]] && set_property "$pcm_var" "$REPLY"
 				;;
 		esac
-	done <<< $(bluealsa-cli --quiet --verbose list-pcms)
+	done <<< $($BLUEALSACTL --quiet --verbose list-pcms)
 	[[ "$pcm_var" ]] && pcm_ready "$pcm_var" && add_loop "$pcm_var"
 }
 
@@ -605,7 +617,7 @@ mkfifo $fifo
 exec {monitor_fd}<>$fifo
 rm $fifo
 
-bluealsa-cli --quiet --verbose monitor --properties=Codec,Running >&$monitor_fd &
+$BLUEALSACTL --quiet --verbose monitor --properties=Codec,Running >&$monitor_fd &
 cli_pid=$!
 trap "monitor_finished; exec {monitor_fd}>&-" INT TERM
 
@@ -660,7 +672,7 @@ There are no command-line arguments, but some properties can be modified by sett
 
 - **BMIX_LATENCY** \
   experiment with higher latency if you experience underruns/overruns. \
-  *default* 50000 (microseconds)
+  *default* 200000 (microseconds)
 
 - **BMIX_ALSA_CONF** \
   location of dynamic alsa configuration file: _**must be the same as the value included at the end of the static alsa configuration file**_ \

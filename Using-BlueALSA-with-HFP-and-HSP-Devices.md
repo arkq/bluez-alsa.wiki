@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> This document refers to BlueALSA components by the names used in the latest sources. For release v4.3.1 or earlier please note that:
+> * The `bluealsad` daemon was called `bluealsa`
+> * The `bluealsactl` utility was called `bluealsa-cli`
 
 # Hands-Free (HFP) and Headset (HSP) Profiles
 
@@ -313,11 +317,11 @@ To avoid potential issues (XRUNs, excessively large delays) when used with HFP-H
 
 From release 4.1.1 BlueALSA provides a PCM property, "Running" that indicates when the PCM is actively transferring audio to/from Bluetooth. This property can be used to determine when to start the audio applications. See [An example scripted solution for HFP-HF and HSP-HS](#An-example-scripted-solution-for-HFP-HF-and-HSP-HS) below.
 
-A simpler strategy for avoiding large delays in audio on HS/HF nodes (which also works when when using BlueALSA 4.0.0 or earlier), is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsa-cli` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
+A simpler strategy for avoiding large delays in audio on HS/HF nodes (which also works when when using BlueALSA 4.0.0 or earlier), is to listen for incoming audio to begin, and when that happens then start the outgoing audio application. Unfortunately none of the ALSA utilities can achieve this alone, but the `bluealsactl` utility can help here. If starting the ALSA utilities from a script, we can wait for the audio stream to open with:
 ```
-bluealsa-cli open SOURCE_PCM_PATH | dd bs=2 count=1 of=/dev/null 
+bluealsactl open SOURCE_PCM_PATH | dd bs=2 count=1 of=/dev/null
 ```
-`SOURCE_PCM_PATH` must be the D-Bus object path of the BlueALSA **source** PCM, as printed by `bluealsa-cli list-pcms`. For example `/org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source`
+`SOURCE_PCM_PATH` must be the D-Bus object path of the BlueALSA **source** PCM, as printed by `bluealsactl list-pcms`. For example `/org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source`
 
 The above command pipeline blocks until `dd` has read one audio sample (or until the AG device disconnects). When it returns then start the incoming and outgoing audio applications. This method results in a loss of a tiny amount of incoming audio (typically less than 10 milliseconds). In most use cases this is not noticeable.
  
@@ -367,15 +371,15 @@ EOF
 
 `alsaloop` is not suitable for use on HFP-HF or HSP-HS devices unless it can be guaranteed that it will not be started before the audio connection is available. See the notes on this for aplay/arecord above, but note that `alsaloop` will *not* wait for the incoming stream like `arecord` does, so it is important `alsaloop` must not be started for either direction until that PCM has started running. Similarly, the `alsaloop` process must be killed when the audio connection is closed, otherwise it will consume 100% cpu.
 
-### `bluealsa-cli` with `aplay` and `arecord`
+### `bluealsactl` with `aplay` and `arecord`
 
-It is also possible to use `bluealsa-cli` to interface with the BlueALSA server, and then pipe the audio to `aplay` or from `arecord`. This approach has the advantage that the audio streams only pass once through `alsalib`. For example:
+It is also possible to use `bluealsactl` to interface with the BlueALSA server, and then pipe the audio to `aplay` or from `arecord`. This approach has the advantage that the audio streams only pass once through `alsalib`. For example:
 ```
-bluealsa-cli open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source | aplay -D plughw:0,0 -t raw -r 8000 -c 1 -f s16_le
+bluealsactl open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/source | aplay -D plughw:0,0 -t raw -r 8000 -c 1 -f s16_le
 ```
 and
 ```
-arecord -D plughw:0,0 -t raw -r 8000 -c1 -f s16_le | bluealsa-cli open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/sink
+arecord -D plughw:0,0 -t raw -r 8000 -c1 -f s16_le | bluealsactl open /org/bluealsa/hci0/dev_11_22_33_44_55_66/hsphs/sink
 ```
 
 Once again, neither direction should be started until the PCM has entered the "Running" state.
@@ -407,6 +411,13 @@ BA_HF_MICROPHONE="${BA_HF_MICROPHONE:-default}"
 BA_HF_LATENCY="${BA_HF_LATENCY:-100}"
 
 declare -A alsa audio device monitor sink source
+
+# Determine correct name for `bluealsactl` utility
+BLUEALSACTL=$(type -p bluealsactl 2>/dev/null) || BLUEALSACTL=$(type -p bluealsa-cli 2>/dev/null)
+if [[ -z "$BLUEALSACTL" ]] ; then
+	echo "ERROR: Cannot find either `bluealsactl` or `bluealsa-cli`" >&2
+	exit 1
+fi
 
 reset_state() {
 	audio=()
@@ -454,7 +465,7 @@ start_monitor() {
 	mkfifo $path
 	exec {fd}<>$path
 	rm $path
-	bluealsa-cli --quiet --verbose monitor --properties=Codec,Running >&$fd &
+	$BLUEALSACTL --quiet --verbose monitor --properties=Codec,Running >&$fd &
 	monitor[pid]=$!
 	monitor[fifo]=$fd
 }
@@ -470,7 +481,7 @@ stop_monitor() {
 
 start_source() {
 	[[ "${device[source]}" ]] || return
-	bluealsa-cli open "${device[path]}source" > >(aplay -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -D "${alsa[spk]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}") &
+	$BLUEALSACTL open "${device[path]}source" > >(aplay -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -D "${alsa[spk]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}") &
 	source[pid]=$!
 }
 
@@ -483,7 +494,7 @@ stop_source() {
 start_sink() {
 	[[ "${device[sink]}" ]] || return
 	[[ "${alsa[mic],,}" = none ]] && return
-	arecord -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}" -D ${alsa[mic]} | bluealsa-cli open "${device[path]}sink" &
+	arecord -q -t raw -f "${audio[format]}" -c 1 -r "${audio[rate]}" -F "${alsa[period]}" -B "${alsa[buffer]}" -R "${alsa[threshold]}" -D ${alsa[mic]} | $BLUEALSACTL open "${device[path]}sink" &
 	sink[pid]=$!
 }
 
@@ -509,7 +520,7 @@ get_device_codec() {
 				set_codec "${REPLY#*: }"
 				;;
 		esac
-	done <<<$(bluealsa-cli info "$1")
+	done <<<$($BLUEALSACTL info "$1")
 }
 
 trap 'trap "" EXIT INT TERM; cleanup 2>/dev/null; exit' EXIT INT TERM
