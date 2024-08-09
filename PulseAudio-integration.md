@@ -30,13 +30,13 @@ to use BlueALSA.
 If using Pipewire, the Pipewire Bluetooth SPA module can be disabled using
 Wireplumber. Wireplumber changed its configuration file format and syntax in
 release 0.5.0; so this method depends on the Wireplumber version in use.
-   
+
 * Wireplumber release 0.5.0 and later:
-   
+
    Override the default configuration by creating the file
-   
+
    **/etc/wireplumber/wireplumber.conf.d/disable-bluetooth.conf**
-   
+
    with the following contents:
    ```
    wireplumber.profiles = {
@@ -47,14 +47,14 @@ release 0.5.0; so this method depends on the Wireplumber version in use.
        }
    }
    ```
-   
+
 * Wireplumber release 0.4.17 and earlier:
-   
+
    For these releases it is sufficient to override the single lua file which by
    default enables Bluetooth support. So we only need to create an empty file:
-   
+
    **/etc/wireplumber/bluetooth.lua.d/90-enable-all.lua**
-   
+
 With both methods it is necessary to re-start the `wireplumber` service to
 apply the configuration change.
 ```
@@ -82,16 +82,16 @@ modules.
 
    If the modules cannot be uninstalled, then they can still be disabled in the
    PulseAudio configuration. This is achieved by editing the file
-   
+
    **/etc/pulse/default.pa**
-   
+
    to comment out the Bluetooth module entries as shown here:
    ```
    ### Automatically load driver modules for Bluetooth hardware
    #.ifexists module-bluetooth-policy.so
    #load-module module-bluetooth-policy
    #.endif
-   
+
    #.ifexists module-bluetooth-discover.so
    #load-module module-bluetooth-discover
    #.endif
@@ -152,9 +152,9 @@ relevant if you need to use BlueALSA devices via the Pipewire or PulseAudio API.
 > video stream or for loopback to another audio device. A BlueALSA PCM has no
 > associated sound card, and the ALSA external IO plugin API does not support
 > period time-stamping, so that stream synchronization is not possible when
-> using BlueALSA with either PulseAudio or Pipewire. This issue can also cause
-> regular "glitches" in the audio stream if Pipewire or PulseAdio is trying to
-> synchronise the stream.
+> using BlueALSA with PulseAudio and difficult with Pipewire. This issue can
+> also cause regular "glitches" in the audio stream if Pipewire or PulseAdio is
+> trying to synchronise the stream.
 
 The Pipewire native API permits the creation of ALSA PCM nodes only from ALSA
 sound cards; it cannot be used to create PCM nodes that are based on the ALSA
@@ -312,7 +312,13 @@ it. The utility `pactl` returns that index on successful completion. The
 complete list of parameters for these modules can be seen here:
 https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/Modules/
 
-It is helpful to give the device a user-friendly description for use in the
+Always give the device a unique internal name, so that we can use it to identify
+the correct node whwn using PulseAudio or Pipewire command line tools such as
+`pactl`, `pacmd` or `pw-cli`. We recommend a name starting with "bluealsa" and
+including the device address and profile to make it easily identifiable. For
+example `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`.
+
+It is helpful to also give the device a user-friendly description for use in the
 description displayed in graphical tools such as `pavucontrol` or other desktop
 sound control applications/widgets, by using the `sink_properties` or
 `source_properties` parameter as appropriate.
@@ -329,7 +335,7 @@ For example, to load a playback (sink) device, set its internal name (used by
 command line tools such as `pactl` and `pacmd`), set its user-friendly
 description and icon, and record its allocated module index, type:
 ```
-MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=MyFriendlyName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
+MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 (Note the use of "bluealsa_raw" as defined above in the device field, and the
 need to escape space characters with a backslash in the description field. Do
@@ -367,7 +373,7 @@ so that the sound is played through Pipewire (or PulseAudio) and can be
 controlled using Pipewire or PulseAudio clients. (Note that both Pipewire and
 PulseAudio are normally run in the user's session, so `bluealsa-aplay` must also
 be run under the user's account to have permission to connect to the audio
-service). 
+service).
 
 If it is required to direct the audio to recording applications, then it is
 necessary to use module-alsa-source. In this case, `bluealsa-aplay` cannot be
@@ -390,7 +396,23 @@ For example:
 ```
 pactl load-module module-loopback source_dont_move=true source='MyFriendlyName' latency_msec=150
 ```
- 
+
+### Delay / Latency reporting
+
+Neither Pipewire nor PulseAudio use the PCM delay property of an ALSA PCM.
+
+For PulseAudio there is no alternative method informing an application of the
+delay, so video synchronization is impossible.
+
+When using Pipewire, there is a node parameter called "ProcessLatency", which
+works much the same way as the BlueALSA "DelayAdjustment" property, and we can
+use "ProcessLatency" to "fix" the delay reported to the application. For
+example, if `bluealsa-cli info` reports `Delay: 286.0 ms`, then (assuming we
+set the sink_name to `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`) we can do:
+```
+pw-cli set-param 'bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' ProcessLatency '{ ns = 286000000 }'
+```
+
 ## Automating The Addition Of BlueALSA Devices to Pipewire or PulseAudio
 
 It is possible to automate the above procedure by running a service that listens
@@ -400,8 +422,8 @@ commands in response to the addition and removal of BlueALSA PCMs.
 This example uses the program `bluealsa-agent` from the
 [bluealsa-autoconfig project](https://github.com/borine/bluealsa-autoconfig)
 to deal with the BlueALSA D-Bus interface. Install the following script as a
-`bluealsa-agent` command (for example called "pulseaudio"), and run the
-`bluealsa-agent` service with the command line option `--status`.
+`bluealsa-agent` command (for example called "pipewire"), and run the
+`bluealsa-agent` service with the command line option `--status=Running,Delay`.
 
 On Bluetooth source nodes (a2dp-source, hfp-ag, hsp-ag) the PulseAudio sinks and
 sources are created as soon as the device connects; on target nodes (a2dp-sink,
@@ -413,7 +435,7 @@ started by the remote device.
 
 # Some variables which can be used to customise this script.
 
-# Select which device types to exclude from loading into pulseaudio.
+# Select which device types to exclude from loading into pipewire/pulseaudio.
 # A space separated list of types, where valid types are:
 #    a2dp_source a2dp_sink sco_source sco_sink
 # outputs (speakers, headphones) are "sinks",
@@ -424,37 +446,31 @@ started by the remote device.
 #   EXCLUDE="a2dp_source sco_source"
 EXCLUDE=
 
-# Change this if you wish to use a different icon
+# Change this if you wish to use a different icon for clients such as
+# pavucontrol.
 ICON_NAME="bluetooth"
 
 # For BlueALSA playback devices only, set this to "yes" to use the most recently
-# connected BlueALSA PCM as the Pulseaudio default device.
+# connected BlueALSA PCM as the Pipewire or Pulseaudio default device.
 SET_DEFAULT_SINK=
 
 # For BlueALSA capture devices only, setting this to "yes" will enable the
-# PulseAudio loopback module to feed the Bluetooth stream to a local speaker.
+# Pipewire/PulseAudio loopback module to feed the Bluetooth stream to a local
+# speaker.
 # Note that this rarely works well and is not recommended.
 ENABLE_LOOPBACK=
 
-# Pulse sink name to use for loopback output.
-# Leave blank to select the default sink. Must be a valid pulseaudio sink name,
-# for example "alsa_output.pci-0000_00_1b.0.analog-stereo".
+# Pipewire node name or PulseAudio sink name to use for loopback output.
+# Leave blank to select the default sink. Must be a valid pipewire node name or
+# pulseaudio sink name, for example "alsa_output.pci-0000_00_1b.0.analog-stereo"
 LOOPBACK_DEVICE_NAME=
 
-# Fine-tune the ALSA buffer configuration. These values are taken as
-# "hints" only, and PulseAudio may choose to use alternative values.
-# The number of fragments in the BlueALSA buffer:
-PCM_FRAGMENTS=2
-# The size of each BlueALSA fragment, in milliseconds
-PCM_FRAGMENT_MSEC=50
-
-# The target latency of the loopback for BlueALSA capture devices
-LOOPBACK_LATENCY_MSEC=$((PCM_FRAGMENT_MSEC * 3))
-
 # Directory in which to store state information for each connected device
-DATADIR="/tmp/bluealsa-agent/pulseaudio"
+DATADIR="/tmp/bluealsa-agent/$(basename $0)"
 
 # Do not change anything below this line.
+
+pwcli=$(type -p pw-cli) && "$pwcli" ls Core &>/dev/null || pwcli=
 
 state_file="${2:1}"
 state_file="${DATADIR}/${state_file//\//_}"
@@ -472,6 +488,21 @@ declare -A sample_size=(
 	[s24le]=3
 	[s32le]=4
 )
+
+set_latency() {
+	[[ "$pwcli" ]] || return
+	local name="$1"
+	if [[ -z "$name" ]] ; then
+		local addr="$BLUEALSA_PCM_PROPERTY_ADDRESS"
+		local type="$BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE"
+		local mode="$BLUEALSA_PCM_PROPERTY_MODE"
+		name="bluealsa.${mode}.${addr//:/_}.$type"
+	fi
+	local latency=$(( BLUEALSA_PCM_PROPERTY_DELAY * 100000))
+	(( latency > 0 )) || return
+	"$pwcli" set-param "$name" ProcessLatency "{ ns = $latency }" &>/dev/null
+}
+
 
 load_module() {
 	[[ "$EXCLUDE" =~ "${BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE}_${BLUEALSA_PCM_PROPERTY_MODE}" ]] && return
@@ -493,26 +524,23 @@ load_module() {
 	[[ -n "$format" ]] || return
 	local channels="$BLUEALSA_PCM_PROPERTY_CHANNELS"
 	local rate="$BLUEALSA_PCM_PROPERTY_SAMPLING"
-	local fragment_size=$((${sample_size[$format]} * "$PCM_FRAGMENT_MSEC" * "$rate" / 1000))
 
-	local module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name=$ICON_NAME" "fragments='$PCM_FRAGMENTS'" "fragment_size='$fragment_size'")
+	local module_id=$(pactl load-module "module-alsa-$mode" "format='$format'" "rate='$rate'" "channels='$channels'" "device='$device'" "${mode}_name='$name'" "${mode}_properties=device.description='$description'device.icon_name='$ICON_NAME'")
 	[[ "$module_id" ]] || return
 
+	set_latency "$name"
 	default_id=
 	if [[ "$SET_DEFAULT_SINK" == yes && "$mode" == "sink" ]] ; then
-		default_id="$(pactl-get-default-sink)"
+		default_id="$(pactl get-default-sink)"
 		pactl set-default-sink "$name"
 	fi
 
 	echo "$module_id $default_id" >"$state_file"
 
-	if [[ "$SET_DEFAULT_SINK" == yes && "$mode" == "sink" ]] ; then
-		pactl set-default-sink "$name"
-	fi
 	if [[ "$ENABLE_LOOPBACK" == yes && "$mode" == "source" ]] ; then
 		local sink=
 		[[ "$LOOPBACK_DEVICE_NAME" ]] && sink="sink='$LOOPBACK_DEVICE_NAME'"
-		pactl load-module module-loopback "source_dont_move='true'" "source='$name'" "$sink" "format='$format'" "rate='$rate'" "channels='$channels'" "latency_msec='$LOOPBACK_LATENCY_MSEC'"
+		pactl load-module module-loopback "source_dont_move='true'" "source='$name'" "$sink" "format='$format'" "rate='$rate'" "channels='$channels'"
 	fi
 }
 
@@ -532,12 +560,13 @@ case "$BLUEALSA_PCM_PROPERTY_TRANSPORT" in
 		case "$1" in
 			"add") load_module ;;
 			"remove") unload_module ;;
+			"update") set_latency ;;
 		esac
 		;;
 	*)
 		case "$1" in
 			"update")
-				[[ "$BLUEALSA_PCM_PROPERTY_CHANGES" == *RUNNING* ]] || exit 
+				[[ "$BLUEALSA_PCM_PROPERTY_CHANGES" == *RUNNING* ]] || exit
 				if [[ "$BLUEALSA_PCM_PROPERTY_RUNNING" == "true" ]] ; then
 					load_module
 				else
