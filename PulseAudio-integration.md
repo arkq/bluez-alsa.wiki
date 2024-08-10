@@ -505,7 +505,7 @@ set_latency() {
 
 
 load_module() {
-	[[ "$EXCLUDE" =~ "${BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE}_${BLUEALSA_PCM_PROPERTY_MODE}" ]] && return
+	[[ "${EXCLUDE,,}" =~ "${BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE,,}_${BLUEALSA_PCM_PROPERTY_MODE,,}" ]] && return
 
 	[[ -d "$DATADIR" ]] || mkdir -p "$DATADIR" || {
 		echo "Cannot create state directory [$DATADIR]" >&2
