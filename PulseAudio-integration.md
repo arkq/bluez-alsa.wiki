@@ -153,109 +153,25 @@ relevant if you need to use BlueALSA devices via the Pipewire or PulseAudio API.
 > associated sound card, and the ALSA external IO plugin API does not support
 > period time-stamping, so that stream synchronization is not possible when
 > using BlueALSA with PulseAudio and difficult with Pipewire. This issue can
-> also cause regular "glitches" in the audio stream if Pipewire or PulseAdio is
-> trying to synchronise the stream.
+> also cause regular "glitches" in the audio stream if Pipewire or PulseAudio
+> is trying to synchronise the stream.
 
 The Pipewire native API permits the creation of ALSA PCM nodes only from ALSA
 sound cards; it cannot be used to create PCM nodes that are based on the ALSA
 `ioplug` API (such as BlueALSA). However, from release 0.3.79, Pipewire's
 pulseaudio emulation API does support loading of such ALSA devices, so we can
-use PulseAudio tools with Pipewire to achieve our desired result. For that
-reason, the remainder of this article discusses only the PulseAudio API, but the
-principles and examples apply equally to Pipewire so long as its `pulseaudio`
-emulation is enabled.
+use PulseAudio tools with Pipewire to achieve our desired result.
 
-To present BlueALSA PCMs via the PulseAudio API it is necessary to do a little
-more preparation of the configuration, and then to load the relevant modules
-into PulseAudio manually. The following 3 steps describe this procedure.
+### Configure PulseAudio to suspend on idle
 
-### 1. Define ALSA PCM for BlueALSA with no conversions
+Pipewire and PulseAudio immediately open each BlueALSA PCM device that is
+loaded. To prevent wastage of Bluetooth bandwidth and remote device battery
+charge, and to avoid problems with some devices that support both A2DP and SCO
+PCMs, the PCM must be "suspended" when not actively transferring audio.
 
-It is recommended to allow Pipewire or PulseAudio to perform any necessary audio
-format conversions internally, and not to use the alsa-lib "plug" or other ALSA
-plugins. This is especially important if you have libasound version 1.1.2 or
-1.1.3 which will otherwise cause the PulseAudio daemon to deadlock. A simple way
-to achieve this is to create a file **21-bluealsa-raw.conf** in the appropriate
-ALSA configuration directory
-
-- **/usr/share/alsa/alsa.conf.d/21-bluealsa-raw.conf** ( alsa-lib version <= 1.1.6 )
-- **/etc/alsa/conf.d/21-bluealsa-raw.conf** ( alsa-lib version >= 1.1.7 )
-
-Put the following into that file:
-```
-pcm.bluealsa_raw {
-	@args [ DEV PROFILE CODEC VOL SOFTVOL DELAY SRV ]
-	@args.DEV {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.device
-		}
-	}
-	@args.PROFILE {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.profile
-		}
-	}
-	@args.CODEC {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.codec
-		}
-	}
-	@args.VOL {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.volume
-		}
-	}
-	@args.SOFTVOL {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.softvol
-		}
-	}
-	@args.DELAY {
-		type integer
-		default {
-			@func refer
-			name defaults.bluealsa.delay
-		}
-	}
-	@args.SRV {
-		type string
-		default {
-			@func refer
-			name defaults.bluealsa.service
-		}
-	}
-	type bluealsa
-	device $DEV
-	profile $PROFILE
-	codec $CODEC
-	volume $VOL
-	softvol $SOFTVOL
-	delay $DELAY
-	service $SRV
-}
-```
-
-### 2. Configure PulseAudio to suspend on idle
-
-Unless configured otherwise, PulseAudio may immediately open and
-hold each BlueALSA PCM device that is loaded. This wastes Bluetooth bandwidth
-and remote device battery charge, and can cause problems for devices that
-support both A2DP and SCO PCMs. The only way to keep a PCM loaded but not open
-is to "suspend" it.
-
-Pipewire appears to suspend a BlueALSA device immediately that its stream stops,
-so there is no extra configuration required; but for PulseAudio it is necessary
-to explicitly suspend the device. Most PulseAudio GUI tools (including
+Pipewire suspends a BlueALSA device immediately that its stream stops, so there
+is no extra configuration required; but for PulseAudio it is necessary to
+explicitly suspend the device. Most PulseAudio GUI tools (including
 `pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and
 sources. The workaround for this is to enable the "suspend-on-idle" feature,
 with a sufficiently low timeout. Some linux distributions enable this feature,
@@ -298,7 +214,7 @@ load-module module-suspend-on-idle timeout=2
 > uncheck the "Show volume meters" checkbox in the bottom left-hand corner.
 
 
-### 3. Create sink and / or source objects
+### Create sink and / or source objects
 
 Each Bluetooth device that you wish to use with Pipewire or PulseAudio needs to
 be added individually as a sink, source, or both as appropriate. If you wish to
@@ -331,8 +247,8 @@ The icons actually available will depend on your desktop distribution.
 
 The device must first be connected before adding to PulseAudio.
 
-For example, to load a playback (sink) device, set its internal name (used by
-command line tools such as `pactl` and `pacmd`), set its user-friendly
+For example, to load a playback (sink) device, set its internal name (sink_name
+for sinks, source_name for sources), set its user-friendly
 description and icon, and record its allocated module index, type:
 ```
 MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
