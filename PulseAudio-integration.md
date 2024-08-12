@@ -251,11 +251,10 @@ For example, to load a playback (sink) device, set its internal name (sink_name
 for sinks, source_name for sources), set its user-friendly
 description and icon, and record its allocated module index, type:
 ```
-MODULE=$(pactl load-module module-alsa-sink device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
+MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
-(Note the use of "bluealsa_raw" as defined above in the device field, and the
-need to escape space characters with a backslash in the description field. Do
-not leave any space between property settings)
+(Note the need to escape space characters with a backslash in the description
+field. Do not leave any space between property settings.)
 
 To remove the device from PulseAudio, type
 ```
@@ -265,7 +264,7 @@ pactl unload-module $MODULE
 The procedure for a capture (source) device is the same, except to use 'source'
 in place of 'sink' in the commands:
 ```
-MODULE=$(pactl load-module module-alsa-source device='bluealsa_raw:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
+MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
 #### Special notes for BlueALSA Capture (Pipewire/PulseAudio source) devices
@@ -431,7 +430,7 @@ load_module() {
 	local addr="$BLUEALSA_PCM_PROPERTY_ADDRESS"
 	local type="$BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE"
 	local profile="$BLUEALSA_PCM_PROPERTY_PROFILE"
-	local device="bluealsa_raw:DEV=$addr,PROFILE=$type"
+	local device="bluealsa:DEV=$addr,PROFILE=$type"
 	local mode="$BLUEALSA_PCM_PROPERTY_MODE"
 	local alias="$BLUEALSA_PCM_PROPERTY_NAME"
 	local name="bluealsa.${mode}.${addr//:/_}.$type"
