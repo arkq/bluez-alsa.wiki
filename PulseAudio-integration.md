@@ -269,47 +269,31 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:X
 
 #### Special notes for BlueALSA Capture (Pipewire/PulseAudio source) devices
 
-A common use-case with PulseAudio is to use sinks to play audio from
+A common use-case with Pipewire or PulseAudio is to use sinks to play audio from
 applications to speakers, but to use sources only to route incoming audio from a
-device (e.g. a mobile phone) directly to the speakers using PulseAudio's
-internal "module_loopback" module. However, this module needs to be able to
+device (e.g. a mobile phone) directly to the speakers using the Pipewire or
+PulseAudio internal loopback module. However, this module needs to be able to
 synchronise the Bluetooth stream with the output device, and as noted above this
 does not work with BlueALSA PCMs. So for this specific case with BlueALSA, the
-best results are usually obtained by using `bluealsa-play` and not to load the
-BlueALSA PCM using module-alsa-source. Run `bluealsa-aplay` as:
-```
-bluealsa-aplay --pcm=pipewire
-```
-or on a pulseaudio installation:
-```
-bluealsa-aplay --pcm=pulse
-```
-so that the sound is played through Pipewire (or PulseAudio) and can be
-controlled using Pipewire or PulseAudio clients. (Note that both Pipewire and
-PulseAudio are normally run in the user's session, so `bluealsa-aplay` must also
-be run under the user's account to have permission to connect to the audio
-service).
+best results are usually obtained by using `bluealsa-aplay` and not to load the
+BlueALSA PCM using module-alsa-source. Note that both Pipewire and PulseAudio
+are normally run in the user's session, so bluealsa-aplay must also be run under
+the user's account to have permission to connect to the audio service. See the
+section `bluealsa-aplay`_ below.
 
 If it is required to direct the audio to recording applications, then it is
-necessary to use module-alsa-source. In this case, `bluealsa-aplay` cannot be
-used so `module-loopback` is probably the best available alternative. Results
-can sometimes be improved by explicitly setting the buffer parameters for both
-the source module and the loopback module. For example, load the source module
-with additional parameters:
-```
-pactl load-module module-alsa-source fragments=2 fragment_size=9600 ...
-```
-The other parameters are as given above.
+necessary to use `module-alsa-source`. As there is no need to control the rate
+at which samples are read from the device when recording to a file, this
+normally works well.
 
-Load the loopback module after the source module, giving its source as the name
-used by the BlueALSA module parameter `source_name`, and set the `latency_msec`
-parameter. Try a latency of around 150 msec, and then perhaps experiment with
-different values to see if the resulting stream is improved. Use the
-`source_dont_move` parameter to ensure that the loopback does not automatically
-switch to the local microphone when the Bluetooth device stops sending audio.
-For example:
+For example, if you use `bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP` as the
+source_name when loading the BlueALSA PCM, then to record a stream from it use:
 ```
-pactl load-module module-loopback source_dont_move=true source='MyFriendlyName' latency_msec=150
+pw-record --target bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
+```
+or
+```
+parecord --device bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
 ```
 
 ### Delay / Latency reporting
@@ -503,3 +487,56 @@ various aspects of the script.
 > device, there may be several seconds of silence before the stream resumes,
 > because with some Bluetooth devices SCO playback will only commence when the
 > A2DP device is suspended by PulseAudio or vice-versa.
+
+## bluealsa-aplay
+
+It is possible to have the sound from `bluealsa-aplay` played through Pipewire
+(or PulseAudio), and controlled using Pipewire or PulseAudio clients.
+Note that both Pipewire and PulseAudio are normally run in the user's session,
+so `bluealsa-aplay` must also be run under the user's account to have
+permission to connect to the audio service.
+
+To run `bluealsa-aplay` as a user service, create a service unit file called
+`/etc/systemd.user/bluealsa-aplay.service` containing:
+```
+[Unit]
+Description=BlueALSA player service
+Documentation=man:bluealsa-aplay(1)
+Requisite=dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pipewire --volume=software
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+```
+
+To use the PulseAudio ALSA plugin, or to select a specific output device rather
+than the default, modify the `bluealsa-aplay` command line. For example:
+```
+--pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo
+```
+```
+--pcm=pulse:DEVICE=alsa_output.pci-0000_00_1b.0.analog-stereo
+```
+
+Both the `pipewire` and `pulse` ALSA ctl plugins have one control called
+`Master`, but this control does not provide any dB scale information. So
+`bluealsa-aplay` is unable to use this control to implement remote volume
+control.
+
+If you wish to allow the remote device to control the volume in hardware then it
+is necessary to by-pass the pipewire/pulse `Master` control and operate the
+underlying ALSA device control directly. For this to work reliably it is
+necessary to choose a specific output PCM using the `--pcm=` option above and
+then set the `--mixer-device=` and `--mixer-name` options appropriately.
+For example:
+```
+bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
+```
+or when using PulseAudio:
+```
+bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
+```
