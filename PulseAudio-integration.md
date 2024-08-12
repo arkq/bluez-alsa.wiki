@@ -279,7 +279,7 @@ best results are usually obtained by using `bluealsa-aplay` and not to load the
 BlueALSA PCM using module-alsa-source. Note that both Pipewire and PulseAudio
 are normally run in the user's session, so bluealsa-aplay must also be run under
 the user's account to have permission to connect to the audio service. See the
-section `bluealsa-aplay`_ below.
+section [bluealsa-aplay](#bluealsa-aplay) below.
 
 If it is required to direct the audio to recording applications, then it is
 necessary to use `module-alsa-source`. As there is no need to control the rate
@@ -539,4 +539,12 @@ bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --
 or when using PulseAudio:
 ```
 bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
+```
+
+To record a Bluetooth stream at the same time as playing it through speakers,
+use the PulseAudio `monitor` of the output device. This also works with
+Pipewire using its PulseAudio compatibility. So if `bluealsa-aplay` is playing a
+stream to `alsa_output.pci-0000_00_1b.0.analog-stereo` then we can record it as
+```
+parecord --device alsa_output.pci-0000_00_1b.0.analog-stereo.monitor filename.wav
 ```
