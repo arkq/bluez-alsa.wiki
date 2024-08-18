@@ -114,24 +114,6 @@ modules.
    Note that these commands will have to be re-run each time PulseAudio is
    restarted.
 
-### Remove PulseAudio ALSA default configuration
-
-This step applies only to PulseAudio; the Pipewire ALSA configuration does not
-interfere with ALSA applications. PulseAudio installs itself as the default ALSA
-PCM device. To achieve this it uses a "hook" function that can interfere with
-the user's own PCM definitions. As many BlueALSA configurations depend on
-specific entries in the ALSA configuration it is recommended to remove the
-"hook" function. This can be done by deleting the symbolic link:
-```
-/etc/alsa/conf.d/99-pulse.conf
-```
-
-If you wish to continue using PulseAudio as the default ALSA PCM device you can
-do so by adding this line to your `~/.asoundrc` file:
-```
-pcm.!default pulse
-```
-
 ## Adding BlueALSA Devices as Pipewire or PulseAudio Sinks / Sources
 
 With the above changes, it is possible to run the BlueALSA service at the same
@@ -497,7 +479,7 @@ so `bluealsa-aplay` must also be run under the user's account to have
 permission to connect to the audio service.
 
 To run `bluealsa-aplay` as a user service, create a service unit file called
-`/etc/systemd.user/bluealsa-aplay.service` containing:
+`/etc/systemd/user/bluealsa-aplay.service` containing:
 ```
 [Unit]
 Description=BlueALSA player service
