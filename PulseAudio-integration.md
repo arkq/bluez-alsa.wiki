@@ -384,9 +384,21 @@ set_latency() {
 	"$pwcli" set-param "$name" ProcessLatency "{ ns = $latency }" &>/dev/null
 }
 
+unload_module() {
+	read module_id default_id <"$state_file"
+	if [[ "$module_id" ]] ; then
+		pactl unload-module "$module_id" 2>/dev/null
+		rm -f "$state_file"
+		if [[ "$default_id" ]] ; then
+			pactl set-default-sink "$default_id"
+		fi
+	fi
+}
 
 load_module() {
 	[[ "${EXCLUDE,,}" =~ "${BLUEALSA_PCM_PROPERTY_TRANSPORT_TYPE,,}_${BLUEALSA_PCM_PROPERTY_MODE,,}" ]] && return
+
+	[[ -f "$state_file" ]] && unload_module
 
 	[[ -d "$DATADIR" ]] || mkdir -p "$DATADIR" || {
 		echo "Cannot create state directory [$DATADIR]" >&2
@@ -421,18 +433,7 @@ load_module() {
 	if [[ "$ENABLE_LOOPBACK" == yes && "$mode" == "source" ]] ; then
 		local sink=
 		[[ "$LOOPBACK_DEVICE_NAME" ]] && sink="sink='$LOOPBACK_DEVICE_NAME'"
-		pactl load-module module-loopback "source_dont_move='true'" "source='$name'" "$sink" "format='$format'" "rate='$rate'" "channels='$channels'"
-	fi
-}
-
-unload_module() {
-	read module_id default_id <"$state_file"
-	if [[ "$module_id" ]] ; then
-		pactl unload-module "$module_id" 2>/dev/null
-		rm "$state_file"
-		if [[ "$default_id" ]] ; then
-			pactl set-default-sink "$default_id"
-		fi
+		pactl load-module module-loopback "source_dont_move='true'" "source='$name'" "$sink" "format='$format'" "rate='$rate'" "channels='$channels'" >/dev/null
 	fi
 }
 
