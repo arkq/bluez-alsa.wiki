@@ -16,10 +16,10 @@
 ## Manual Pages
 
 The manual pages not are part of the wiki, they are included in the project sources. However, for convenience we include links to the latest versions here.
- 
-* [bluealsa](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa.8.rst)
+
+* [bluealsad](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsad.8.rst)
+* [bluealsactl](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsactl.1.rst)
 * [bluealsa-aplay](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
-* [bluealsa-cli](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-cli.1.rst)
 * [bluealsa-rfcomm](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
 * [hcitop](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
 * [BlueALSA ALSA plugins](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
