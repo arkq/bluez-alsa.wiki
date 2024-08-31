@@ -294,7 +294,7 @@ delay, so video synchronization is impossible.
 When using Pipewire, there is a node parameter called "ProcessLatency", which
 works much the same way as the BlueALSA "DelayAdjustment" property, and we can
 use "ProcessLatency" to "fix" the delay reported to the application. For
-example, if `bluealsa-cli info` reports `Delay: 286.0 ms`, then (assuming we
+example, if `bluealsactl info` reports `Delay: 286.0 ms`, then (assuming we
 set the sink_name to `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`) we can do:
 ```
 pw-cli set-param 'bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' ProcessLatency '{ ns = 286000000 }'
