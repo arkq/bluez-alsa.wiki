@@ -127,6 +127,8 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 + `--enable-mpg123`&emsp;&emsp;[since v2.0.0]\
    enable MPG123 decoding support - requires `mpg123` 1.0.0 or later development headers and libraries
 
++ `--enable-opus`&emsp;&emsp;[since v4.3.0]\
+   enable Opus support - requires `opus` development headers and libraries
 
 ### HSP/HFP options
 
@@ -273,7 +275,9 @@ In order to compile additional codecs and utilities, one must install additional
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
 | ncurses | libncurses-dev | ncurses-devel | ncurses |
+| opus | libopus-dev | opus-dev | opus |
 | readline | libreadline-dev | readline-devel | readline |
+| rst2man | python3-docutils | python3-docutils | python-docutils |
 | spandsp | libspandsp-dev | spandsp-devel | spandsp |
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
@@ -349,6 +353,7 @@ Debian based distributions require a particular version of runtime a library pac
 | mpg123 | libmpg123-0 | mpg123 |
 | mp3lame | libmp3lame0 | lame |
 | ncurses | libncurses5 <br/>libncurses6 | ncurses |
+| opus | libopus0 | opus |
 | readline | libreadline7 <br/> libreadline8 | readline |
 | spandsp | libspandsp2 | spandsp |
 
