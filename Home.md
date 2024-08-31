@@ -5,7 +5,6 @@
 * [Patents and copyright relating to Bluetooth codecs](./Patents-and-copyright-relating-to-Bluetooth-codecs)
 * [Installation from source](./Installation-from-source)
 * [Migrating from release 4.3.1 or earlier](./Migrating-from-release-4.3.1-or-earlier)
-* [Yocto/OE recipe](./Yocto-OE-recipe)
 
 ## System Integration
 
