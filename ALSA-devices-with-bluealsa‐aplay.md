@@ -337,7 +337,7 @@ With BlueALSA release 4.2.0 and later `bluealsa-aplay` has an option `--volume` 
 bluealsa-aplay --volume=mixer
 ``` 
 
-With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` does not have that option, and so in order to use the ALSA mixer for volume control it is necessary to have the `bluealsad` daemon set to "native" volume control. For HFP/HSP that is the default, but for A2DP it is necessary to start `bluealsad` with the option `--a2dp-volume`.
+With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` did not have that option, and so in order to use the ALSA mixer for volume control with those releases it was necessary to have the `bluealsa` daemon set to "native" volume control. For HFP/HSP that was the default, but for A2DP it was necessary to start `bluealsa` with the option `--a2dp-volume`.
  
 
 The BlueALSA service informs `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` then applies the requested change to its configured ALSA mixer control.
