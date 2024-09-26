@@ -178,7 +178,7 @@ A number of utility applications are included in the BlueALSA sources. These opt
    `bluealsactl` requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
 
 + `--enable-a2dpconf`&emsp;&emsp;[since v3.0.0]\
-   enable building of the `a2dpconf` tool. `a2dpconf` is a simple tool for decoding A2DP configuration blobs.
+   enable building of the `a2dpconf` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/a2dpconf.1.rst).
 
 + `--enable-rfcomm `&emsp;&emsp;[since v1.3.0]\
    enable building of the `bluealsa-rfcomm` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst).\
