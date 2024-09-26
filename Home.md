@@ -19,12 +19,13 @@ The manual pages not are part of the wiki, they are included in the project sour
  
 * [bluealsad](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsad.8.rst) [Current sources - not yet released]
 * [bluealsa](https://github.com/arkq/bluez-alsa/blob/v4.3.1/doc/bluealsa.8.rst) [Release 4.3.1 and earlier]
+* [BlueALSA ALSA plugins](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
 * [bluealsa-aplay](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-aplay.1.rst)
 * [bluealsactl](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsactl.1.rst) [Current sources - not yet released]
 * [bluealsa-cli](https://github.com/arkq/bluez-alsa/blob/v4.3.1/doc/bluealsa-cli.1.rst) [Release 4.3.1 and earlier]
 * [bluealsa-rfcomm](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-rfcomm.1.rst)
+* [a2dpconf](https://github.com/arkq/bluez-alsa/blob/master/doc/a2dpconf.1.rst)
 * [hcitop](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst)
-* [BlueALSA ALSA plugins](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst)
 
 For BlueALSA release 4.2.0 and later the D-Bus API documentation is also in manual page format:
 
