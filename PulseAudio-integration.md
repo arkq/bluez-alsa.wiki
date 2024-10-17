@@ -384,7 +384,9 @@ set_latency() {
 		local mode="$BLUEALSA_PCM_PROPERTY_MODE"
 		name="bluealsa.${mode}.${addr//:/_}.$type"
 	fi
-	local latency=$(( BLUEALSA_PCM_PROPERTY_DELAY * 100000))
+	local delay=$(( BLUEALSA_PCM_PROPERTY_DELAY * 100000))
+	local client_delay=$(( BLUEALSA_PCM_PROPERTY_CLIENT_DELAY * 100000))
+	local latency=$(( delay + client_delay ))
 	(( latency > 0 )) || return
 	"$pwcli" set-param "$name" ProcessLatency "{ ns = $latency }" &>/dev/null
 }
