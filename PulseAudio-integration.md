@@ -312,12 +312,6 @@ to deal with the BlueALSA D-Bus interface. Install the following script as a
 `bluealsa-agent` command (for example called "pipewire"), and run the
 `bluealsa-agent` service with the command line option `--status=Running,Delay`.
 
-> [!Note]
-> The current "main" branch of the bluealsa-autoconfig project is compatible
-> only with BlueALSA release 4.3.1 or earlier. If you are using the latest
-> BlueALSA sources, then use the
-> [bluealsa-autoconfig dev branch](https://github.com/borine/bluealsa-autoconfig/tree/dev)
-
 On Bluetooth source nodes (a2dp-source, hfp-ag, hsp-ag) the PulseAudio sinks and
 sources are created as soon as the device connects; on target nodes (a2dp-sink,
 hfp-hf, hsp-hs) the sinks and sources are created only when the audio stream is
