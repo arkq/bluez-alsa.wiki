@@ -26,8 +26,8 @@ bluealsad -p midi --midi-advertisement
 This will create software MIDI input/output port which can be used as any other
 ALSA MIDI port. The MIDI port will be named `BLE MIDI Server`.
 
-```shell
-$ aseqdump -l
+```console
+pi@rpi:~ $ aseqdump -l
  Port    Client name        Port name
   0:0    System             Timer
   0:1    System             Announce
@@ -60,7 +60,7 @@ to send MIDI messages to connected BLE-MIDI client.
 
    E.g.:
 
-   ```shell
+   ```console
    pi@rpi:~ $ aconnect -l
    client 24: 'Digital Piano' [type=kernel,card=2]
        0 'Digital Piano MIDI 1'
@@ -91,7 +91,7 @@ connect `BLE MIDI Server` port with the synthesizer input port.
 
 1. Connect the `BLE MIDI Server` port with the `timidity` input port.
 
-   ```shell
+   ```console
    pi@rpi:~ $ aconnect -l
    client 128: 'BlueALSA' [type=user,pid=314]
        0 'BLE MIDI Server '

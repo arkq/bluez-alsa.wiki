@@ -20,7 +20,7 @@ certain limitations:
 - If you require that an active stream can continue to run uninterrupted
   by switching to the soundcard when a bluetooth device disconnects, then you
   will be disappointed. That is beyond the capabilities of ALSA alone, and you
-  will have to resort to using an audio server such as PulseAudio or Pipewire.
+  will have to resort to using an audio server such as PulseAudio or PipeWire.
 
 - Some applications just do not properly use the libasound API where a PCM
   device is unplugged. When an API call returns the error code ENODEV
@@ -49,7 +49,7 @@ only A2DP playback devices here in order to keep the presentation simple; but
 the same principles can also be applied to capture devices and possibly SCO
 profile too.
 
-This article relies on features that were introduced in bluez-alsa 3.1.0. 
+This article relies on features that were introduced in bluez-alsa 3.1.0.
 The examples will not work with older releases.
 
 ## Simple Example
@@ -134,7 +134,7 @@ pcm.!default {
 		default "cards.pcm.default"
 	}
 	hint.description {
-		@func concat 
+		@func concat
 		strings [
 			"Capture: sysdefault, Playback: "
 			{
@@ -219,7 +219,7 @@ correct device. It is important that the application closes then re-opens the
 
 ## Automation
 
-The above is as far as we can go using ALSA components alone. To have the 
+The above is as far as we can go using ALSA components alone. To have the
 default device updated automatically requires some external program to
 modify our symbolic link.
 
@@ -229,7 +229,7 @@ be used to provide some automation here.
 As a very simple example we can use a script that uses the `bluealsactl`
 utility to listen for the bluealsa signals and then manage the symbolic link
 according to whether any A2DP sinks are connected.
- 
+
 ```shell
 #!/bin/bash
 

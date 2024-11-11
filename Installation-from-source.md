@@ -66,7 +66,7 @@ Prepare the auto configuration tools to use your development environment. It is 
 autoreconf --install --force
 ```
 
-The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated, for example after using `git pull`. 
+The `--force` option is necessary to ensure that the correct version identifier is compiled into the built executables. Re-run this command whenever the source code is updated, for example after using `git pull`.
 
 Create a new directory in which to perform the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
@@ -92,7 +92,6 @@ The BlueALSA configure script offers all the standard autoconf options, and in a
 + `--with-libunwind`&emsp;&emsp;[since v3.0.0]\
    use libunwind for call-stack unwinding - requires `libunwind` 1.1 or later.
 
-
 ### A2DP options
 
 By default, the BlueALSA `configure` script builds only the mandated SBC codec support for the A2DP profile. To add support for other A2DP codecs, each must be explicitly enabled on the `configure` command line. The codecs that can be enabled are:
@@ -101,7 +100,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable AAC support - requires `fdk-aac` 0.1.1 or later development headers and libraries
 
 + `--enable-aptx`&emsp;&emsp;[since v1.3.0]\
-   enable aptX support - BlueALSA supports three alternative aptX libraries: openaptx by @arkq, libopenaptx by @pali, or libfreeaptx (which is a fork of libopenaptx and is used by Pipewire). Requires development headers and libraries from one of those three alternatives. By default this option selects openaptx (1.2.0 or later) by @arkq unless --with-libopenaptx or --with-libfreeaptx is used. Adding either --with-libopenaptx or --with-libfreeaptx option is recommended if one wants to use aptX codecs, as they have better decoder support.
+   enable aptX support - BlueALSA supports three alternative aptX libraries: openaptx by @arkq, libopenaptx by @pali, or libfreeaptx (which is a fork of libopenaptx and is used by PipeWire). Requires development headers and libraries from one of those three alternatives. By default this option selects openaptx (1.2.0 or later) by @arkq unless --with-libopenaptx or --with-libfreeaptx is used. Adding either --with-libopenaptx or --with-libfreeaptx option is recommended if one wants to use aptX codecs, as they have better decoder support.
 
 + `--enable-aptx-hd`&emsp;&emsp;[since v2.0.0]\
    enable aptX HD support - requires openaptx development headers and libraries (unless --with-libopenaptx or --with-libfreeaptx is used; it is recommended to use one of those options for aptx HD).
@@ -153,7 +152,7 @@ BlueALSA can be built with additional features to improve compatibility with som
 + `--enable-ofono`&emsp;&emsp;[since v1.4.0]\
    enable HFP over oFono - requires no extra libraries at build time.
    Including this option will enable BlueALSA's support for ofono. In this case BlueALSA will defer all telephone integration to oFono if an ofono service is discovered at run-time. If no ofono service is available then BlueALSA will fall back on its own internal HFP implementation.
- 
+
 + `--enable-upower`&emsp;&emsp;[since v2.1.0]\
    enable UPower integration - requires no extra libraries at build time.
    When built with this option, BlueALSA will advertise support for a battery level indicator to Bluetooth devices.
@@ -161,7 +160,6 @@ BlueALSA can be built with additional features to improve compatibility with som
 + `--disable-payloadcheck`&emsp;&emsp;[since v1.3.0]\
    disable RTP payload type check (workaround for a bug in PulseAudio versions before 13.0, and some Android versions)
    Earlier releases of PulseAudio,  and also Android, set a non-compliant value in the payload type field of RTP packets, meaning that Bluetooth standard compliant devices and applications (such as BlueALSA) would reject those packets. This option disables that check in BlueALSA, permitting a computer running PulseAudio to use another computer running BlueALSA as an audio sink. This bug in PulseAudio was fixed in release 13.0; not sure which Android versions are affected.
-
 
 ### Utility options
 
@@ -206,7 +204,6 @@ A number of utility applications are included in the BlueALSA sources. These opt
 + `--with-coverage`&emsp;&emsp;[since v3.0.0]\
    use lcov for test coverage reporting - requires `lcov` 1.14 or later.
 
-
 ### Installation options
 
 By default, BlueALSA will use the install prefix `/usr`. This is unusual for autoconf projects, which usually default to `/usr/local`. This choice was made because the alsa plugin modules **must** be installed in the same prefix as libasound, and most Linux distributions will have installed the alsa components in `/usr`.
@@ -226,7 +223,7 @@ If you are installing into a sysroot that is not the build system root, then you
    path where ALSA plugin files are stored. By default, `configure` will use `pkg-config --variable=libdir alsa` to find the ALSA library install root on the build system, then append `/alsa-lib` and install the ALSA plugin library files there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + `--with-alsaconfdir=dir`&emsp;&emsp;[since v1.4.0]\
-   path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default. 
+   path to ALSA add-on configuration files. By default `configure` will use the ALSA default location (relative to any `--prefix=` setting) for the build system. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + `--with-bash-completion[=DIR]`&emsp;&emsp;[since v3.1.0]\
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the `bash-completion` 2.0 or later package to be installed on the runtime host.
@@ -253,7 +250,7 @@ If you are installing into a sysroot that is not the build system root, then you
 
 If necessary, it is possible to set various environment variables to alter choices made by the configure script - particularly fine-tuning the search paths for various components. To see a list of the variables that can be used, and a complete list of all command line options, in the build directory type:
 
-```
+```shell
 ../configure --help
 ```
 
@@ -287,37 +284,42 @@ In order to compile additional codecs and utilities, one must install additional
 (***) - Some distributions' repositories include both libopenaptx and libfreeaptx, some have only one of them, some have neither. You should seek advice from your distribution for which to choose. If your distribution does not include either library, you can obtain the original sources from: [pali/libopenaptx](https://github.com/pali/libopenaptx) or [libfreeptx](https://github.com/iamthehorker/libfreeaptx).
 
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
-+ [openaptx](https://github.com/arkq/openaptx)
-+ [ldacBT](https://github.com/EHfive/ldacBT)
-+ LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479 (comment)](https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445).
+
+* [openaptx](https://github.com/arkq/openaptx)
+* [ldacBT](https://github.com/EHfive/ldacBT)
+* LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479 (comment)](https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445).
 
 ### Running configure
 
-Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type:\
-```
+Once the required configuration options have been chosen, and the build dependencies installed, the build area can be configured. From within the build directory, type:
+
+```shell
 ../configure --option1 --option2 ...
 ```
 
 Some examples:
 
-* To generate a simple debug build, with no additional options:\
-```
-../configure --enable-debug
-```
+* To generate a simple debug build, with no additional options:
 
-* To generate a debug build with support for AAC and compatible with older PulseAudio releases:\
-```
-../configure --enable-debug --enable-aac --disable-payloadcheck
-```
+  ```shell
+  ../configure --enable-debug
+  ```
 
-* To generate a release build with support for AAC, aptX, oFono and mSBC:\
-```
-../configure --enable-aac --enable-aptx --with-libopenaptx --enable-ofono --enable-msbc
-```
+* To generate a debug build with support for AAC and compatible with older PulseAudio releases:
+
+  ```shell
+  ../configure --enable-debug --enable-aac --disable-payloadcheck
+  ```
+
+* To generate a release build with support for AAC, aptX, oFono and mSBC:
+
+  ```shell
+  ../configure --enable-aac --enable-aptx --with-libopenaptx --enable-ofono --enable-msbc
+  ```
 
 * To generate a release build with support for LDAC encoding and decoding (assuming that the full version of Sony libldac library was installed in the `/opt/libldac` directory):
 
-    ```sh
+    ```shell
     export LDAC_ABR_CFLAGS="-I/opt/libldac/include" LDAC_ABR_LIBS="-L/opt/libldac/lib -lldacBT_abr"
     export LDAC_DEC_CFLAGS="-I/opt/libldac/include" LDAC_DEC_LIBS="-L/opt/libldac/lib -lldacBT_dec"
     export LDAC_ENC_CFLAGS="-I/opt/libldac/include" LDAC_ENC_LIBS="-L/opt/libldac/lib -lldacBT_enc"
@@ -328,13 +330,14 @@ Some examples:
 
 In the build directory:
 
-	make
-	sudo make install
+```shell
+make
+sudo make install
+```
 
 It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed. The following table gives the relevant package names for some distributions.
 
 Debian based distributions require a particular version of runtime a library package to be specified. The best choice (and available choices) depends on the OS release in use. The table gives alternative packages for recent releases, however it may not always be kept up-to-date with the latest release.
-
 
 | Dependency | Debian / Raspberry Pi OS / Ubuntu | Fedora |
 | ---------- | ------ | ---- |

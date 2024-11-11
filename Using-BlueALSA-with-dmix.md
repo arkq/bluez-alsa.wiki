@@ -24,30 +24,40 @@ In this solution, we use ALSA's `dmix` plugin to mix the streams, ALSA's `Loopba
 ### snd-aloop
 
 The Loopback device is created by a kernel module called `snd-aloop`. This module is part of the upstream Linux kernel sources, and the majority of distributions now include it by default. To use it you have to load it, for example with:
-```
+
+```shell
 sudo modprobe snd-aloop
 ```
+
 Once loaded, the module creates a virtual soundcard called `Loopback`. This card provides two PCM devices, one for capture and one for playback. One application plays an audio stream into device 0, and another captures that same stream from device 1. To illustrate:
-```
+
+```shell
 aplay -D hw:Loopback,0 music.wav
 arecord -D hw:Loopback,1 captured.wav
 ```
+
 The card does not perform any format conversions or resampling, so the two applications must use the same sample format, channel count, and sample rate. The card permits a range of formats, to see which are available, try:
-```
+
+```shell
 aplay -D hw:Loopback --dump-hw-params -d 1 /dev/zero
 ```
+
 The Loopback device will adopt the configuration negotiated with the first application to connect, which can be either the playback or the capture device, and the second application must accept that configuration. For that reason, it is common to use Loopback in combination with the `plug` plugin on the second connection. So for example, format conversion can be achieved if we connect the capture side first with the desired output format, then connect the playback side through plug:
-```
+
+```shell
 arecord -f float_le -c 2 -r 8000 -D hw:Loopback,1 capture.wav &
 aplay -D plughw:Loopback,0 /usr/share/sounds/alsa/Front_Center.wav
 ```
+
 The source file is mono, S16_LE, sampled at 48000 Hz; the captured file will be stereo FLOAT_LE sampled at 8000Hz.
 
 [ Note that you will have to kill the arecord process after running the example above, because the Loopback will not close its output device when the input application disconnects. ]
 
 The Loopback device actually supports multiple "substreams": the previous examples used the default substream, number 0. The `snd-aloop` module produces 8 substreams by default, which is the maximum supported, but that number can be reduced if required by passing a parameter when the module is loaded. For example use only 2 substreams, load the module as:
 
-`sudo modprobe snd-aloop pcm_substreams=2`
+```shell
+sudo modprobe snd-aloop pcm_substreams=2
+```
 
 Each output substream is paired with the corresponding input substream. So, for example, `hw:Loopback,0,2` will output the stream that is being sent to `hw:Loopback,1,2`. As noted above, if the substream is not specified it defaults to 0.
 
@@ -62,20 +72,24 @@ Since BlueALSA release 4.1.0 the latency reporting is good enough that `alsaloop
 
 So a simple usage scenario setting the latency to 200 milliseconds using BlueALSA 4.1.0 or later would be:
 
-```
+```shell
 alsaloop -C hw:Loopback,1,0 -P bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp -c 2 -r 48000 -f s16_le -t 200000
 ```
+
 If this is run before an application connects to the Loopback input device, the Loopback will be configured as stereo S16_LE format with a sample rate of 48000Hz. This avoids any conversion by the BlueALSA device.
 
 Now an application that wishes to playback to the BlueALSA device can do so as:
-```
+
+```shell
 aplay -D plughw:Loopback,0,0 music.wav
 ```
 
 For more information on `alsaloop` command line options, consult the man page
-```
+
+```shell
 man alsaloop
 ```
+
 #### A note about latency and the BlueALSA DELAY parameter
 
 `alsaloop` tries hard to achieve the target latency set with the ` -t ` parameter. It uses the delay values reported by the capture and playback devices to calculate its own internal settings dynamically. If it is set an impossible target this can lead to constant underruns or very high CPU usage, and sometimes `alsaloop` may fail completely.
@@ -87,6 +101,7 @@ If the latency is not important to your application (within reason) then use ` a
 ### dmix
 
 The final puzzle piece is `dmix`. By wrapping the Loopback input device with dmix, we can allow multiple applications to send audio to the BlueALSA PCM device simultaneously. To achieve this, we need to write an ALSA configuration entry. Possibly the simplest example is:
+
 ```
 pcm.loopback0 {
     type plug
@@ -106,6 +121,7 @@ pcm.loopback0 {
     }
 }
 ```
+
 That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in combination with the alsaloop example above, then the audio will play on the bluetooth device XX:XX:XX:XX:XX:XX. To use it, copy the above configuration entry to your .asoundrc file, then:
 
 0. load the snd-aloop module if not already done
@@ -123,7 +139,6 @@ That creates a PCM called "loopback0" which wraps `hw:Loopback,0,0`. If used in 
    `aplay -D loopback0 music.wav`
 
 The above example ALSA configuration is very basic; for more information on the dmix plugin, and other official ALSA plugins, see here: https://www.alsa-project.org/alsa-doc/alsa-lib/pcm_plugins.html
-
 
 ## Limitations
 
@@ -158,7 +173,7 @@ This solution was originally developed and tested using BlueALSA 4.1.0 on Ubuntu
 - dynamically create an ALSA pcm configuration node for the appropriate loopback substream, using the same name as the control shown by amixer;
 - remove the configuration node and terminate alsaloop when the device disconnects;
 - a particular device always uses the same Loopback substream so that applications that cache the ALSA configuration are not confused when a device disconnects then re-connects.
- 
+
 ### Components
 
 - service account - for managing permissions;
@@ -188,7 +203,6 @@ For ALSA versions 1.1.7 and later, this file should be saved as:
 and for ALSA versions 1.1.6 and earlier:
 
 `/usr/share/alsa/alsa.conf.d/21-bmix.conf`
-
 
 The contents of this file is :
 
@@ -342,7 +356,7 @@ The bmix daemon needs to exchange messages via d-bus to both `org.bluealsa` and 
 
 `/etc/dbus-1/system.d/bmix.conf`
 
-```
+```xml
 <!-- This configuration file specifies the required security policies
      for bmix bluealsa helper daemon to work. -->
 
@@ -373,7 +387,7 @@ Ownership and permissions:
 
 `-rwxr-xr-x 1 root root 6183 Jun  4 16:49 /usr/local/bin/bmixd.bash`
 
-```
+```bash
 #!/bin/bash
 
 # revision 0.9
@@ -415,7 +429,7 @@ pcm_added() {
 	fi
 
 	local REPLY substream
-	for dir in /proc/asound/Loopback/pcm1c/sub*; do 
+	for dir in /proc/asound/Loopback/pcm1c/sub*; do
 		read -r <"${dir}/status";
 		[[ "$REPLY" == "closed" ]] || continue
 		substream="${dir: -1}"
@@ -695,7 +709,7 @@ For systems using systemd, the bmix daemon can be managed by installing the foll
 
 `/usr/local/lib/systemd/system/bmix.service`
 
-```
+```ini
 [Unit]
 Description=Bluealsa Dmix daemon
 Documentation=https://github.com/arkq/bluez-alsa/wiki/Using-bluealsa-with-dmix
@@ -726,7 +740,9 @@ BMIX_LATENCY=300000
 ```
 The unit needs to be enabled to start at boot; to do that use:
 
-`sudo systemctl enable bmix.service`
+```shell
+sudo systemctl enable bmix.service
+```
 
 This unit file will cause the bmix daemon to be started as part of the bluetooth system, but only if the snd-aloop Loopback module is loaded.
 
@@ -759,13 +775,15 @@ Simple mixer control 'Jabra MOVE v2.3.0 A2DP',0
 ```
 
 and `aplay -L` will show
+
 ```
 Jabra MOVE v2.3.0 A2DP
     Jabra MOVE v2.3.0 (A2DP) Bluetooth Audio Playback
 ```
 
 Sending audio to the bluetooth device is then as simple as:
-```
+
+```shell
 aplay -D 'Jabra MOVE v2.3.0 A2DP' music.wav
 ```
 Multiple programs can use the pcm at the same time: no other setup by the user is necessary.

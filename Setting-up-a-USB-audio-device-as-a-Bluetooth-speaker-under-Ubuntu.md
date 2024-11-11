@@ -1,13 +1,13 @@
 # Setting up a USB audio device as a Bluetooth speaker under Ubuntu
 
-This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a Bluetooth speaker. It presumes you are NOT running Pulseaudio, JACK or Pipewire. Pulseaudio is installed by default by most Ubuntu-based desktop distros so this guide is best suited to Ubuntu Server and the Ubuntu Server versions of Armbian that don't include Pulseaudio by default.
+This guide explains how to configure a USB audio (or onboard audio) device attached to a Ubuntu 22.04 machine as a Bluetooth speaker. It presumes you are NOT running PulseAudio, JACK or PipeWire. PulseAudio is installed by default by most Ubuntu-based desktop distros so this guide is best suited to Ubuntu Server and the Ubuntu Server versions of Armbian that don't include PulseAudio by default.
 
 ## Install required packages
 
 Ubuntu 22.04 users can install `bluez-alsa-utils` and the `bluez` Bluetooth configuration tools by running:
 
 ```shell
-$ sudo apt install bluez bluez-alsa-utils
+sudo apt install bluez bluez-alsa-utils
 ```
 
 Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-utils` package in its repos and at least one bug is known to be fixed in the latest bluez-alsa code compared to the version in the 22.04 repos - automatic resampling of a2dp streams but this can be worked around with the ALSA configuration below if required.
@@ -17,7 +17,7 @@ Note that Ubuntu 22.04 is the first release of Ubuntu to have the `bluez-alsa-ut
 Before we go any further, lets check Ubuntu recognises your machines Bluetooth adapter:
 
 ```shell
-$ bluetoothctl show
+bluetoothctl show
 ```
 
 This command will show the name of your Bluetooth controller if it has been recognised by the Linux kernel.
@@ -39,7 +39,7 @@ Unless you tell it to do otherwise, ALSA will default to using your computers on
 You can list all of the audio devices currently attached and supported by ALSA by running:
 
 ```shell
-$ aplay -L
+aplay -L
 ```
 
 There is a bug in the version of `bluez-alsa-utils` used in the Ubuntu 22.04 repos (the package is based upon bluez-alsa 3.0 whilst version 4.0 is current at the time of writing) that causes errors when resampling a2dp streams so under 22.04 we must use create a new ALSA pcm device that uses the ALSA `plug` plugin to fix this resampling issue.
@@ -68,7 +68,7 @@ Next, pair your bluetooth device by running `pair XX:XX:XX:XX:XX:XX` followed by
 If your device says it is connected to your Ubuntu machine under its Bluetooth settings, you should now be ready to playback the a2dp steam (ie whatever audio is playing on your connected BT device) on your Ubuntu box by running:
 
 ```shell
-$ bluealsa-aplay -D front-plug
+bluealsa-aplay -D front-plug
 ```
 
 Replace `front-plug` with the name of the ALSA pcm device you want to use for playback.

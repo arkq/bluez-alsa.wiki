@@ -1,4 +1,4 @@
-# Using BlueALSA Together with Pipewire or PulseAudio
+# Using BlueALSA Together with PipeWire or PulseAudio
 
 > [!IMPORTANT]
 > This document refers to BlueALSA components by the names used in the latest
@@ -6,38 +6,38 @@
 > * The `bluealsad` daemon was called `bluealsa`
 > * The `bluealsactl` utility was called `bluealsa-cli`
 
-Pipewire (https://pipewire.org) is now the most commonly used audio server on
+PipeWire (https://pipewire.org) is now the most commonly used audio server on
 modern Linux desktops, and is also very widely used in server installations too.
 PulseAudio (https://www.freedesktop.org/wiki/Software/PulseAudio/) was the
 de-facto Linux standard audio server, particularly for desktop installations,
-before Pipewire was adopted, and is still used by many distributions. Many linux
-distributions' desktops require either Pipewire or PulseAudio in order to
+before PipeWire was adopted, and is still used by many distributions. Many linux
+distributions' desktops require either PipeWire or PulseAudio in order to
 provide full functionality.
 
-Both Pipewire and PulseAudio have their own Bluetooth audio implementation which
-is sufficient in many common usage scenarios. If you _**need**_ to use Pipewire
+Both PipeWire and PulseAudio have their own Bluetooth audio implementation which
+is sufficient in many common usage scenarios. If you _**need**_ to use PipeWire
 or PulseAudio for any reason then it is recommended to at least try its internal
 Bluetooth audio implementation before attempting this integration. Conversely,
 if you do not need a general purpose audio server, then it is recommended to use
-BlueALSA for Bluetooth audio and not to run Pipewire or PulseAudio at all.
+BlueALSA for Bluetooth audio and not to run PipeWire or PulseAudio at all.
 
 Of course, there may be rare occasions when you find it necessary to run
-BlueALSA in combination with Pipewire or PulseAudio. This wiki article describes
+BlueALSA in combination with PipeWire or PulseAudio. This wiki article describes
 one method of achieving this in an integrated way.
 
-## Preparing Pipewire or PulseAudio for use with BlueALSA
+## Preparing PipeWire or PulseAudio for use with BlueALSA
 
-Bluez allows only one service to register as provider of a Bluetooth profile, so
-it is necessary to disable the Pipewire or PulseAudio Bluetooth modules in order
+BlueZ allows only one service to register as provider of a Bluetooth profile, so
+it is necessary to disable the PipeWire or PulseAudio Bluetooth modules in order
 to use BlueALSA.
 
-### Disable Pipewire Bluetooth Support
+### Disable PipeWire Bluetooth Support
 
-If using Pipewire, the Pipewire Bluetooth SPA module can be disabled using
-Wireplumber. Wireplumber changed its configuration file format and syntax in
-release 0.5.0; so this method depends on the Wireplumber version in use.
+If using PipeWire, the PipeWire Bluetooth SPA module can be disabled using
+WirePlumber. WirePlumber changed its configuration file format and syntax in
+release 0.5.0; so this method depends on the WirePlumber version in use.
 
-* Wireplumber release 0.5.0 and later:
+* WirePlumber release 0.5.0 and later:
 
    Override the default configuration by creating the file
 
@@ -54,7 +54,7 @@ release 0.5.0; so this method depends on the Wireplumber version in use.
    }
    ```
 
-* Wireplumber release 0.4.17 and earlier:
+* WirePlumber release 0.4.17 and earlier:
 
    For these releases it is sufficient to override the single lua file which by
    default enables Bluetooth support. So we only need to create an empty file:
@@ -63,12 +63,13 @@ release 0.5.0; so this method depends on the Wireplumber version in use.
 
 With both methods it is necessary to re-start the `wireplumber` service to
 apply the configuration change.
-```
+
+```shell
 systemctl --user restart wireplumber
 ```
 
-To restore Bluetooth support in Pipewire, simply delete the file created above,
-then restart Wireplumber.
+To restore Bluetooth support in PipeWire, simply delete the file created above,
+then restart WirePlumber.
 
 ### Disable PulseAudio Bluetooth modules
 
@@ -80,7 +81,8 @@ modules.
    Many distributions deliver the PulseAudio Bluetooth modules as separate
    packages, and so for these the simplest solution is to uninstall those
    packages. For example, on Ubuntu
-   ```
+
+   ```shell
    sudo apt remove pulseaudio-module-bluetooth
    ```
 
@@ -92,6 +94,7 @@ modules.
    **/etc/pulse/default.pa**
 
    to comment out the Bluetooth module entries as shown here:
+
    ```
    ### Automatically load driver modules for Bluetooth hardware
    #.ifexists module-bluetooth-policy.so
@@ -102,10 +105,12 @@ modules.
    #load-module module-bluetooth-discover
    #.endif
    ```
+
    Restart the PulseAudio service to read the new configuration. On most desktop
    systems this service is configured to automatically restart, so it is
    sufficient to type:
-   ```
+
+   ```shell
    pulseaudio --kill
    ```
 
@@ -113,51 +118,53 @@ modules.
 
    It is possible to temporarily remove the modules at runtime with the
    commands:
-   ```
+
+   ```shell
    pactl unload-module module-bluetooth-policy
    pactl unload-module module-bluetooth-discover
    ```
+
    Note that these commands will have to be re-run each time PulseAudio is
    restarted.
 
-## Adding BlueALSA Devices as Pipewire or PulseAudio Sinks / Sources
+## Adding BlueALSA Devices as PipeWire or PulseAudio Sinks / Sources
 
 With the above changes, it is possible to run the BlueALSA service at the same
-time as Pipewire or PulseAudio. Applications will have to connect to ALSA
-directly using the ALSA API to use Bluetooth devices; neither Pipewire nor
+time as PipeWire or PulseAudio. Applications will have to connect to ALSA
+directly using the ALSA API to use Bluetooth devices; neither PipeWire nor
 PulseAudio will see them. So applications that are configured to use the
-Pipewire or PulseAudio APIs (including most desktop volume control panels) will
+PipeWire or PulseAudio APIs (including most desktop volume control panels) will
 be unable to use Bluetooth audio.
 That may be good enough for many systems, so this section is optional and only
-relevant if you need to use BlueALSA devices via the Pipewire or PulseAudio API.
+relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 
 > [!Important]
 > This approach should be considered as "experimental" and as such suffers many
 > compromises and limitations. It is not suitable for production systems.
 >
-> In particular, both Pipewire and PulseAudio rely on an accurate timer on the
+> In particular, both PipeWire and PulseAudio rely on an accurate timer on the
 > associated sound card to achieve stream synchronization, for example with a
 > video stream or for loopback to another audio device. A BlueALSA PCM has no
 > associated sound card, and the ALSA external IO plugin API does not support
 > period time-stamping, so that stream synchronization is not possible when
-> using BlueALSA with PulseAudio and difficult with Pipewire. This issue can
-> also cause regular "glitches" in the audio stream if Pipewire or PulseAudio
+> using BlueALSA with PulseAudio and difficult with PipeWire. This issue can
+> also cause regular "glitches" in the audio stream if PipeWire or PulseAudio
 > is trying to synchronise the stream.
 
-The Pipewire native API permits the creation of ALSA PCM nodes only from ALSA
+The PipeWire native API permits the creation of ALSA PCM nodes only from ALSA
 sound cards; it cannot be used to create PCM nodes that are based on the ALSA
-`ioplug` API (such as BlueALSA). However, from release 0.3.79, Pipewire's
+`ioplug` API (such as BlueALSA). However, from release 0.3.79, PipeWire's
 pulseaudio emulation API does support loading of such ALSA devices, so we can
-use PulseAudio tools with Pipewire to achieve our desired result.
+use PulseAudio tools with PipeWire to achieve our desired result.
 
 ### Configure PulseAudio to suspend on idle
 
-Pipewire and PulseAudio immediately open each BlueALSA PCM device that is
+PipeWire and PulseAudio immediately open each BlueALSA PCM device that is
 loaded. To prevent wastage of Bluetooth bandwidth and remote device battery
 charge, and to avoid problems with some devices that support both A2DP and SCO
 PCMs, the PCM must be "suspended" when not actively transferring audio.
 
-Pipewire suspends a BlueALSA device immediately that its stream stops, so there
+PipeWire suspends a BlueALSA device immediately that its stream stops, so there
 is no extra configuration required; but for PulseAudio it is necessary to
 explicitly suspend the device. Most PulseAudio GUI tools (including
 `pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and
@@ -165,11 +172,14 @@ sources. The workaround for this is to enable the "suspend-on-idle" feature,
 with a sufficiently low timeout. Some linux distributions enable this feature,
 others do not. To check if your PulseAudio instance has this module loaded,
 type:
-```
+
+```shell
 pactl list modules
 ```
+
 and look for the module-suspend-on-idle entry:
-```
+
+```text
 Module #20
 	Name: module-suspend-on-idle
 	Argument: timeout=5
@@ -179,6 +189,7 @@ Module #20
 		module.description = "When a sink/source is idle for too long, suspend it"
 		module.version = "11.1"
 ```
+
 The Module number, and other parameter values, may differ.
 
 If the module is loaded, check the "Argument:" parameter. We need a low timeout
@@ -189,6 +200,7 @@ If the module is not loaded or the timeout needs to be changed, we must edit the
 file
 **/etc/pulse/default.pa**.
 Add an entry (or edit an existing entry) as:
+
 ```
 ### Automatically suspend sinks/sources that become idle for too long
 load-module module-suspend-on-idle timeout=2
@@ -201,10 +213,9 @@ load-module module-suspend-on-idle timeout=2
 > `pavucontrol` is running, go to the pavucontrol **Configuration** tab and
 > uncheck the "Show volume meters" checkbox in the bottom left-hand corner.
 
-
 ### Create sink and / or source objects
 
-Each Bluetooth device that you wish to use with Pipewire or PulseAudio needs to
+Each Bluetooth device that you wish to use with PipeWire or PulseAudio needs to
 be added individually as a sink, source, or both as appropriate. If you wish to
 use both A2DP and SCO profiles for a single device, then they too will need to
 be added individually.
@@ -217,7 +228,7 @@ complete list of parameters for these modules can be seen here:
 https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/Modules/
 
 Always give the device a unique internal name, so that we can use it to identify
-the correct node whwn using PulseAudio or Pipewire command line tools such as
+the correct node when using PulseAudio or PipeWire command line tools such as
 `pactl`, `pacmd` or `pw-cli`. We recommend a name starting with "bluealsa" and
 including the device address and profile to make it easily identifiable. For
 example `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`.
@@ -238,33 +249,37 @@ The device must first be connected before adding to PulseAudio.
 For example, to load a playback (sink) device, set its internal name (sink_name
 for sinks, source_name for sources), set its user-friendly
 description and icon, and record its allocated module index, type:
+
 ```
 MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
+
 (Note the need to escape space characters with a backslash in the description
 field. Do not leave any space between property settings.)
 
 To remove the device from PulseAudio, type
-```
+
+```shell
 pactl unload-module $MODULE
 ```
 
 The procedure for a capture (source) device is the same, except to use 'source'
 in place of 'sink' in the commands:
+
 ```
 MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
-#### Special notes for BlueALSA Capture (Pipewire/PulseAudio source) devices
+#### Special notes for BlueALSA Capture (PipeWire/PulseAudio source) devices
 
-A common use-case with Pipewire or PulseAudio is to use sinks to play audio from
+A common use-case with PipeWire or PulseAudio is to use sinks to play audio from
 applications to speakers, but to use sources only to route incoming audio from a
-device (e.g. a mobile phone) directly to the speakers using the Pipewire or
+device (e.g. a mobile phone) directly to the speakers using the PipeWire or
 PulseAudio internal loopback module. However, this module needs to be able to
 synchronise the Bluetooth stream with the output device, and as noted above this
 does not work with BlueALSA PCMs. So for this specific case with BlueALSA, the
 best results are usually obtained by using `bluealsa-aplay` and not to load the
-BlueALSA PCM using module-alsa-source. Note that both Pipewire and PulseAudio
+BlueALSA PCM using module-alsa-source. Note that both PipeWire and PulseAudio
 are normally run in the user's session, so bluealsa-aplay must also be run under
 the user's account to have permission to connect to the audio service. See the
 section [bluealsa-aplay](#bluealsa-aplay) below.
@@ -276,31 +291,35 @@ normally works well.
 
 For example, if you use `bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP` as the
 source_name when loading the BlueALSA PCM, then to record a stream from it use:
-```
+
+```shell
 pw-record --target bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
 ```
+
 or
-```
+
+```shell
 parecord --device bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
 ```
 
 ### Delay / Latency reporting
 
-Neither Pipewire nor PulseAudio use the PCM delay property of an ALSA PCM.
+Neither PipeWire nor PulseAudio use the PCM delay property of an ALSA PCM.
 
 For PulseAudio there is no alternative method informing an application of the
 delay, so video synchronization is impossible.
 
-When using Pipewire, there is a node parameter called "ProcessLatency", which
+When using PipeWire, there is a node parameter called "ProcessLatency", which
 works much the same way as the BlueALSA "DelayAdjustment" property, and we can
 use "ProcessLatency" to "fix" the delay reported to the application. For
 example, if `bluealsactl info` reports `Delay: 286.0 ms`, then (assuming we
 set the sink_name to `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`) we can do:
-```
+
+```shell
 pw-cli set-param 'bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' ProcessLatency '{ ns = 286000000 }'
 ```
 
-## Automating The Addition Of BlueALSA Devices to Pipewire or PulseAudio
+## Automating The Addition Of BlueALSA Devices to PipeWire or PulseAudio
 
 It is possible to automate the above procedure by running a service that listens
 for D-Bus ObjectManager events from org.bluealsa and invokes the above `pactl`
@@ -317,7 +336,7 @@ sources are created as soon as the device connects; on target nodes (a2dp-sink,
 hfp-hf, hsp-hs) the sinks and sources are created only when the audio stream is
 started by the remote device.
 
-```
+```bash
 #!/bin/bash
 
 # Some variables which can be used to customise this script.
@@ -338,16 +357,16 @@ EXCLUDE=
 ICON_NAME="bluetooth"
 
 # For BlueALSA playback devices only, set this to "yes" to use the most recently
-# connected BlueALSA PCM as the Pipewire or Pulseaudio default device.
+# connected BlueALSA PCM as the PipeWire or PulseAudio default device.
 SET_DEFAULT_SINK=
 
 # For BlueALSA capture devices only, setting this to "yes" will enable the
-# Pipewire/PulseAudio loopback module to feed the Bluetooth stream to a local
+# PipeWire/PulseAudio loopback module to feed the Bluetooth stream to a local
 # speaker.
 # Note that this rarely works well and is not recommended.
 ENABLE_LOOPBACK=
 
-# Pipewire node name or PulseAudio sink name to use for loopback output.
+# PipeWire node name or PulseAudio sink name to use for loopback output.
 # Leave blank to select the default sink. Must be a valid pipewire node name or
 # pulseaudio sink name, for example "alsa_output.pci-0000_00_1b.0.analog-stereo"
 LOOPBACK_DEVICE_NAME=
@@ -475,15 +494,16 @@ various aspects of the script.
 
 ## bluealsa-aplay
 
-It is possible to have the sound from `bluealsa-aplay` played through Pipewire
-(or PulseAudio), and controlled using Pipewire or PulseAudio clients.
-Note that both Pipewire and PulseAudio are normally run in the user's session,
+It is possible to have the sound from `bluealsa-aplay` played through PipeWire
+(or PulseAudio), and controlled using PipeWire or PulseAudio clients.
+Note that both PipeWire and PulseAudio are normally run in the user's session,
 so `bluealsa-aplay` must also be run under the user's account to have
 permission to connect to the audio service.
 
 To run `bluealsa-aplay` as a user service, create a service unit file called
 `/etc/systemd/user/bluealsa-aplay.service` containing:
-```
+
+```ini
 [Unit]
 Description=BlueALSA player service
 Documentation=man:bluealsa-aplay(1)
@@ -518,18 +538,22 @@ underlying ALSA device control directly. For this to work reliably it is
 necessary to choose a specific output PCM using the `--pcm=` option above and
 then set the `--mixer-device=` and `--mixer-name` options appropriately.
 For example:
-```
+
+```shell
 bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
 ```
+
 or when using PulseAudio:
-```
+
+```shell
 bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
 ```
 
 To record a Bluetooth stream at the same time as playing it through speakers,
 use the PulseAudio `monitor` of the output device. This also works with
-Pipewire using its PulseAudio compatibility. So if `bluealsa-aplay` is playing a
+PipeWire using its PulseAudio compatibility. So if `bluealsa-aplay` is playing a
 stream to `alsa_output.pci-0000_00_1b.0.analog-stereo` then we can record it as
-```
+
+```shell
 parecord --device alsa_output.pci-0000_00_1b.0.analog-stereo.monitor filename.wav
 ```

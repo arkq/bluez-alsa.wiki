@@ -24,8 +24,8 @@ but not send any audio frames. Jack source clients such as `zita-a2j` and
 `alsa_in` will generate errors and possibly fail completely when this happens,
 so it is important to ensure the audio stream is running before starting the
 Jack source client, and that the stream continues to run as long as the Jack
-source is running. This issue applies only to BlueALSA capture devices. 
- 
+source is running. This issue applies only to BlueALSA capture devices.
+
 There have been a number of bluez-alsa issues raised in respect of using
 BlueALSA with JACK. Athough those issues, and the recommendations and
 workarounds mentioned in them, were valid when written, there have been many
@@ -35,12 +35,13 @@ to use them together, within the constraints described above.
 
 BlueALSA can be used without any need to create `~/.asoundrc` entries, using
 either `zita-j2a` or `alsa_out`, and can even be used as the backend device
-of a `jackd` service. 
+of a `jackd` service.
 
-# zita-j2a
+## zita-j2a
 
 Possibly the simplest example is to create a jack sink using the `bluealsa`
 default PCM:
+
 ```shell
 zita-j2a -j bluealsa -d bluealsa -p 1024 -n 3 -c 2 -L
 ```
@@ -74,20 +75,24 @@ The command line arguments are as follows:
 
 To use a specific bluetooth device rather than the default, specify its MAC
 address in the device name, and give it a unique jack name:
-```
+
+```shell
 zita-a2j -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -p 4096 -n 3 -c 2 -L
 ```
 
 We can now play to the headphones from any jack client. For example:
+
 ```shell
 mpg123 -o jack -a bt_headphones:playback_1,bt_headphones:playback_2 MyFavouriteMusic.mp3
 ```
+
 or
+
 ```shell
 JACK_PLAY_CONNECT_TO=bt_headphones:playback_%d jack-play test_sounds.wav
 ```
 
-# alsa_out
+## alsa_out
 
 The command line arguments for `alsa_out` are the same as for `zita-j2a` except that `-L` is
 not supported. For example:
@@ -100,9 +105,10 @@ There is still a bug in `alsa_out` that causes a buffer overflow if the device
 name is too long. It appears the longest device name allowed is 29 characters.
 Fortunately the form used here is only 26 characters.
 
-# jackd
+## jackd
 
 BlueALSA can also be used as a backend for a jackd service
+
 ```shell
 jackd -r -d alsa -P bluealsa -n 3 -S -o 2
 ```
@@ -127,17 +133,18 @@ jackd -r -d alsa -P bluealsa -n 3 -S -o 2
     -S
         Use S16_LE sample format
 
-
 Clients can then send to the BlueALSA device with
+
 ```shell
 JACK_PLAY_CONNECT_TO=system:playback_%d jack-play test_sounds.wav
 ```
 
-# .asoundrc
+## .asoundrc
 
 It is possible to remove the ALSA `plug` plugin from the audio processing chain,
 and instead rely on JACK's own audio processing features. To do this we have to
 define our PCMs in our ~/.asoundrc file. For example:
+
 ```
 pcm.bt-headphones {
 	type bluealsa
@@ -148,6 +155,7 @@ ctl.bt-headphones {
 	type bluealsa
 }
 ```
+
 > _*Remember here the limit of 29 characters for the PCM name when using
 `alsa_out`*_
 
@@ -155,10 +163,13 @@ With ALSA `plug` removed, we no longer need to force a sample format, so the
 `-L` or `-S` argument is no longer needed.
 
 Then we can use this with JACK as:
+
 ```shell
 zita-j2a -j bt-headphones -d bt-headphones -p 4096 -n 3 -c 2
 ```
+
 or
+
 ```shell
 jackd -r -d alsa -P bt-headphones -n 3 -o 2
 ```

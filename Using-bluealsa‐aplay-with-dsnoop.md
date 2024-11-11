@@ -11,6 +11,7 @@ In this article, we describe a method that uses `bluealsa-aplay` to perform the 
 ### ALSA configuration
 
 When creating an ALSA configuration for this method, the most important points to consider are:
+
 - the Loopback device takes its stream parameters from the first process that opens it, no matter if that process opens the capture side or the playback side. All other processes must accept those parameters. Therefore it is essential to force an agreed configuration. We achieve this by pre-defining format, channels and rate and using this within our PCM definitions. In order to avoid unnecessary format conversions it irs recommended to choose values that are used by the bluetooth device (or the majority of your devices if, for example, some use a sample rate of 48000Hz whereas others use 44100Hz).
 
 - bluealsa-aplay opens a fresh playback connection for each bluetooth device. Therefore we need to mix these streams together when feeding them to the Loopback. For this reason we use a dmix plugin in the Loopback interface to bluealsa-aplay.
@@ -226,5 +227,3 @@ alsaloop -C bluetooth_a2dp_capture -P default -t 100000
    BMIX_LOOPBACK=2
    ```
    This will ensure that substreams 0 and 1 are reserved for use by bluealsa-aplay.
-
-

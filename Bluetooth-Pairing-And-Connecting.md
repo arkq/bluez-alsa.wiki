@@ -7,7 +7,7 @@
 
 A Bluetooth device must be paired with the BlueALSA host to establish its identity and create encryption keys before any profile services can be connected. BlueALSA does not participate directly in the pairing process itself, but the `bluealsad` daemon must be running so that BlueZ advertises support for the audio profiles to the remote device.
 
-So it is possible to use any Bluetooth pairing tool on our BlueALSA host, so long as that tool does not itself depend on PulseAudio or Pipewire (for example the Gnome desktop Bluetooth settings application works fine with BlueALSA, so long as the PulseAudio bluetooth modules are disabled). Given that the main focus of BlueALSA is on small, possibly embedded, devices, they often do not have a GUI and sometimes no user interface at all. In these cases we need a tool that can be run either from the command line in an SSH session, or within a script running as a background service.
+So it is possible to use any Bluetooth pairing tool on our BlueALSA host, so long as that tool does not itself depend on PulseAudio or PipeWire (for example the Gnome desktop Bluetooth settings application works fine with BlueALSA, so long as the PulseAudio bluetooth modules are disabled). Given that the main focus of BlueALSA is on small, possibly embedded, devices, they often do not have a GUI and sometimes no user interface at all. In these cases we need a tool that can be run either from the command line in an SSH session, or within a script running as a background service.
 
 In this article we look at 2 such tools: `bluetoothctl` from the [Bluez][] project and [bluez-tools][] by Alex Orlenko.
 
@@ -55,17 +55,17 @@ An example `bluetoothctl` interactive session to pair with headphones (or speake
 
 By default `bluetoothctl` will register the capability "KeyboardDisplay" when started. This may cause the remote device to require us to input a PIN, so we start `bluetoothctl` as:
 
-```
+```console
 user@host:~$ bluetoothctl --agent=NoInputNoOutput
 Agent registered
 [CHG] Controller 04:42:1A:55:01:01 Pairable: yes
-[bluetooth]# 
+[bluetooth]#
 ```
 
 Register this program as the default agent, to ensure that it is our chosen capability (NoInputNoOutput) that is reported to the remote device.
 
 ```
-[bluetooth]# default-agent 
+[bluetooth]# default-agent
 Default agent request successful
 [bluetooth]#
 ```
@@ -97,14 +97,14 @@ There may be some more output, which can be ignored, before we get the prompt ba
 [CHG] Device C4:67:B5:37:02:02 TxPower is nil
 [CHG] Device C4:67:B5:37:02:02 RSSI is nil
 [CHG] Controller 04:42:1A:55:01:01 Discovering: no
-[bluetooth]# 
+[bluetooth]#
 ```
 
 
 The collected information from the headphones will only be stored temporarily (by default for 30 seconds), so when the prompt appears we must immediately initiate pairing:
 
 ```
-[bluetooth]# pair C4:67:B5:37:02:02 
+[bluetooth]# pair C4:67:B5:37:02:02
 Attempting to pair with C4:67:B5:37:02:02
 [CHG] Device C4:67:B5:37:02:02 Connected: yes
 [CHG] Device C4:67:B5:37:02:02 UUIDs: 00001107-d102-11e1-9b23-00025b00a5a5
@@ -119,23 +119,24 @@ Attempting to pair with C4:67:B5:37:02:02
 Pairing successful
 [CHG] Device C4:67:B5:37:02:02 ServicesResolved: no
 [CHG] Device C4:67:B5:37:02:02 Connected: no
-[bluetooth]# 
+[bluetooth]#
 ```
 
 Now test that we can connect to the headphones:
 
 ```
-[bluetooth]# connect C4:67:B5:37:02:02 
+[bluetooth]# connect C4:67:B5:37:02:02
 Attempting to connect to C4:67:B5:37:02:02
 [CHG] Device C4:67:B5:37:02:02 Connected: yes
 Connection successful
 [CHG] Device C4:67:B5:37:02:02 ServicesResolved: yes
-[Excellent Headset]# 
+[Excellent Headset]#
 ```
 
 If we wish the headphones to be able to connect automatically when they are switched on, then we tell Bluez to "trust" them. This step is optional:
+
 ```
-[Excellent Headset]# trust C4:67:B5:37:02:02 
+[Excellent Headset]# trust C4:67:B5:37:02:02
 [CHG] Device C4:67:B5:37:02:02 Trusted: yes
 Changing C4:67:B5:37:02:02 trust succeeded
 [Excellent Headset]#
@@ -145,11 +146,12 @@ The pairing and trust information is now permanently stored, so we can quit from
 
 ```
 [Excellent Headset]# quit
-user@host:~$ 
+user@host:~$
 ```
 
 If we chose not to "trust" the headphones then we must manually connect from the BlueALSA host when we want to use the headphones:
-```
+
+```console
 user@host:~$ bluetoothctl connect C4:67:B5:37:02:02
 Attempting to connect to C4:67:B5:37:02:02
 [CHG] Device C4:67:B5:37:02:02 Connected: yes
@@ -161,17 +163,17 @@ user@host:~$
 
 When receiving the pairing request from the remote device, we need an agent, so we tell `bluetoothctl` to use the NoInputNoOutput agent capability. This method is normally used when building a bluetooth speaker with BlueALSA, and pairing it with a mobile phone (or computer).
 
-```
+```console
 user@host:~$ bluetoothctl --agent=NoInputNoOutput
 Agent registered
 [CHG] Controller 04:42:1A:55:01:01 Pairable: yes
-[bluetooth]# 
+[bluetooth]#
 ```
 
 When the `[bluetooth]# ` prompt appears, register this session as the "default agent"; this ensures that all incoming requests from remote devices will be handled by this program.
 
 ```
-[bluetooth]# default-agent 
+[bluetooth]# default-agent
 Default agent request successful
 [bluetooth]#
 ```
@@ -182,7 +184,7 @@ Next turn on discoverable mode, which will cause Bluez to start advertising its 
 [bluetooth]# discoverable on
 Changing discoverable on succeeded
 [CHG] Controller 04:42:1A:55:01:01 Discoverable: yes
-[bluetooth]# 
+[bluetooth]#
 ```
 
 The BlueALSA host will remain in discoverable mode for a limited time, by default 3 minutes, so now we must immediately begin the pairing process on the mobile phone. Tell the phone to search for devices. When it discovers the BlueALSA host, tell the phone to pair with the BlueALSA host. At this stage we should see pairing process messages in the `bluetoothcl` session, for example:
@@ -206,7 +208,7 @@ The BlueALSA host will remain in discoverable mode for a limited time, by defaul
 Notice that pairing has succeeded, but connection has failed. We need to "trust" the phone so that it can connect. This step is essential. For example:
 
 ```
-[bluetooth]# trust B8:27:EB:B5:03:03 
+[bluetooth]# trust B8:27:EB:B5:03:03
 [CHG] Device B8:27:EB:B5:03:03 Trusted: yes
 Changing B8:27:EB:B5:03:03 trust succeeded
 [bluetooth]#
@@ -239,7 +241,7 @@ We can now quit the `bluetoothctl` session. The pairing and trust information is
 
 ```
 [Super Phone]# quit
-user@host:~$ 
+user@host:~$
 ```
 
 ### bluez-tools
@@ -251,7 +253,8 @@ For a simpler user interface, that is easier to use in scripts for example, ther
 We begin by putting the headphones into pairing mode (consult the headphones documentation for instructions). Pairing mode is usually time-limited, typically 3 minutes or so.
 
 If we do not already know the bluetooth address of the headphones we can run a discovery process to find it. If the bluetooth address of the headphones is already known, skip this step.
-```
+
+```console
 user@host:~$ bt-adapter --discover
 Searching...
 [C4:67:B5:37:02:02]
@@ -269,7 +272,7 @@ When the discovery process has found the correct device, stop `bt-adapter` by pr
 
 bluez-tools has a single command to perform the entire pairing process. This is done using the `bt-device` application, and confusingly the command is called `connect`, even though it only pairs with the device, it does not connect the services.
 
-```
+```console
 user@host:~$ bt-device --connect C4:67:B5:37:02:02
 Connecting to: C4:67:B5:37:02:02
 Done
@@ -277,13 +280,13 @@ Done
 
 If we wish the headphones to be able to connect automatically when they are switched on, then we set the "Trusted" attribute. This step is optional:
 
-```
+```console
 user@host:~$ bt-device --set  C4:67:B5:37:02:02 Trusted on
 ```
 
 If we chose not to trust the headphones, then we will need to connect manually to use them. The bluez-tools suite does not include a tool for this, but we can use `bluetoothctl` in non-interactive mode:
 
-```
+```console
 user@host:~$ bluetoothctl connect C4:67:B5:37:02:02
 ```
 
@@ -291,7 +294,7 @@ user@host:~$ bluetoothctl connect C4:67:B5:37:02:02
 
 Begin by starting a bluetooth agent in the background. Unfortunately `bt-agent` still asks for approval of service connections even in "NoInputNoOutput" mode. So it correctly handles the pairing process without user interaction, but if the phone then tries to connect it will wait for confirmation from the user. If running in the background this will cause it to be stopped as background processes are not permitted to read from the terminal. We can work around this by using the `yes` command which will automatically reply "y" whenever bt-agent asks for user input.
 
-```
+```console
 user@host:~$ /usr/bin/yes | bt-agent -c NoInputNoOutput &
 [1] 86245
 Agent registered
@@ -300,7 +303,7 @@ Default agent requested
 
 Ensure that the local adapter is pairable and discoverable. Discoverable mode is by default time-limited to 3 minutes
 
-```
+```console
 user@host:~$ bt-adapter --set Pairable on
 Pairable: 0 -> 1
 user@host:~$ bt-adapter --set Discoverable on
@@ -310,13 +313,14 @@ Discoverable: 0 -> 1
 Now on the phone search for bluetooth devices, and when it finds the BlueALSA host tell it to pair with the BlueALSA host. When the pairing is complete the phone will show the BlueALSA host in its list of paired devices, and may try to connect. This initial connection request, if attempted, will be accepted by `bt-agent`.
 
 We can now stop the agent. `bt-agent` does not stop when sent a SIGTERM signal, so we use SIGHUP:
-```
+
+```console
 user@host:~$ kill -HUP %1
 ```
 
 Also disable pairable mode and discoverable mode
 
-```
+```console
 user@host:~$ bt-adapter --set Pairable off
 Pairable: 1 -> 0
 user@host:~$ bt-adapter --set Discoverable off
@@ -325,7 +329,7 @@ Discoverable: 1 -> 0
 
 Since we do not wish to have an agent running permanently to accept service connection requests, we set the "Trusted" property for the phone:
 
-```
+```console
 user@host:~$ bt-device --set B8:27:EB:B5:03:03 Trusted on
 ```
 

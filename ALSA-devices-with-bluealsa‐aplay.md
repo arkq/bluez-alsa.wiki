@@ -9,7 +9,7 @@ Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-apla
 # 1. Audio Output Device
 
 `bluealsa-aplay` plays the audio stream using ALSA, so the output device must be specified as an ALSA PCM device. If no device is specified on the command line `bluealsa-aplay` will select the ALSA `default` PCM, which on most systems will be the analogue output of the first sound card with automatic conversions, channel mapping and stream mixing enabled (assuming the user's ALSA config has not modified the definition of `default`). The user can use `bluealsa-aplay` command-line options to specify any alternative PCM device to use, and also to fine-tune some of the parameters of that device.
-   
+
 ## Selecting the output device
 
 If the simple `default` ALSA device is not on the correct sound card on your system, you can tell `bluealsa-aplay` to use a different card, but still with all default settings. A card can be specified by index or by name. The `index` of a card is allocated sequentially as it is "discovered" by the kernel, and is therefore dependent on the order in which the kernel probes for devices on boot, and also the order in which removable cards such as USB audio adapters are added or removed by the user. Cards are numbered from 0, and if the card is not specified ALSA will assume card 0. For example, the following will use the default device on card 0:
@@ -19,7 +19,7 @@ bluealsa-aplay --pcm=default
 to use the default device on card number 1, use
 ```
 bluealsa-aplay --pcm=default:CARD=1
-``` 
+```
 
 It may be preferable to use the card name rather than its index number if removable cards such as USB are in use, to avoid the issue of index number varying from one boot to the next. To see a list of connected sound card names, use:
 ```
@@ -83,7 +83,7 @@ card 0: PCH [HDA Intel PCH], device 10: HDMI 4 [HDMI 4]
   Subdevice #0: subdevice #0
 ```
 Here device 0 is the analog output and devices 3,7,8,9 and 10 are HDMI digital outputs.
- 
+
 #### plughw
 
 The `plughw` PCM device applies some conversions to the audio stream where necessary before passing it to the sound card. This PCM can modify:
@@ -93,7 +93,7 @@ The `plughw` PCM device applies some conversions to the audio stream where neces
 
 * sample format - `bluealsa-aplay` outputs audio samples with the same PCM format as sent by the bluetooth client. Typically, this is signed 16-bit integer ("S16_LE"). `plughw` can re-sample to a different format if necessary; this can lead to some loss of fidelity, especially if the number of bits per sample is reduced.
 
-* channels - A2DP streams are generally stereo (2 channels), HSP/HFP streams are always mono (1 channel). If the card supports more channels than the Bluetooth stream, then `plughw` will leave the additional channels of the card unused, except in the case of a mono stream feeding a stereo output device in which case it will copy the mono stream to channels 0 and 1 of the card, each at 50% volume. If the output PCM supports only one channel, then for a stereo stream `plughw` will combine the two channels by averaging. 
+* channels - A2DP streams are generally stereo (2 channels), HSP/HFP streams are always mono (1 channel). If the card supports more channels than the Bluetooth stream, then `plughw` will leave the additional channels of the card unused, except in the case of a mono stream feeding a stereo output device in which case it will copy the mono stream to channels 0 and 1 of the card, each at 50% volume. If the output PCM supports only one channel, then for a stereo stream `plughw` will combine the two channels by averaging.
 
 `plughw` performs only those conversions that are necessary to make the stream compatible with the card. So it is a good general choice when support for only one Bluetooth device at a time is required. It accepts the same arguments, with the same defaults, as the `hw` PCM to select card and device.
 
@@ -187,7 +187,7 @@ For cards that are known to ALSA, the standard configuration also includes some 
 There is also a PCM device called `front` that may be useful with a multi-channel card if the `hw` device directs the audio to the rear or side speakers of a multi-channel card. Like the other multi-channel abstractions if performs no audio conversions.
 
 See the [upmix plugin](#upmix) below for a way to generate a synthetic multi-channel output from a BlueALSA stereo stream.
- 
+
 ### Digital Outputs
 
 If the card has digital audio outputs, and ALSA has a configuration for the card, then PCM devices are available for these outputs. These devices perform no audio conversions or channel mapping.
@@ -234,12 +234,12 @@ This tells us that HDMI device 1 is the connection to the TV. So we can use that
 bluealsa-aplay --pcm=hdmi:CARD=0,DEV=1
 ```
 
-Neither of these digital devices perform any audio conversions, so it may be necessary to use the [plug](#plug) PCM device to make them compatible with `bluealsa-aplay`. 
+Neither of these digital devices perform any audio conversions, so it may be necessary to use the [plug](#plug) PCM device to make them compatible with `bluealsa-aplay`.
 
 ### Wrappers
 
 The standard ALSA PCM device set also includes two PCM devices that can be used in conjunction with the above devices to improve compatibility and allow recording while playing to a device. The actual output device must be specified as an argument, which may need careful quoting.
-  
+
 #### plug
 
 The `plug` PCM device can be used to convert audio format for use with those devices above that do not do this themselves. The conversions it can do are the same as the `plughw` device, please see that device for more details. For example, to use the `dmix` PCM device on card 1 device 2 when the underlying hw device does not support the BlueALSA audio format:
@@ -335,10 +335,10 @@ BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume chan
 With BlueALSA release 4.2.0 and later `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
 ```
 bluealsa-aplay --volume=mixer
-``` 
+```
 
 With BlueALSA release 4.1.1 and earlier `bluealsa-aplay` did not have that option, and so in order to use the ALSA mixer for volume control with those releases it was necessary to have the `bluealsa` daemon set to "native" volume control. For HFP/HSP that was the default, but for A2DP it was necessary to start `bluealsa` with the option `--a2dp-volume`.
- 
+
 
 The BlueALSA service informs `bluealsa-aplay` whenever a volume change request is received from the remote device, and `bluealsa-aplay` then applies the requested change to its configured ALSA mixer control.
 
@@ -372,7 +372,7 @@ The `hw` CTL device passes control requests directly to the sound card. In a sta
 
 ## ALSA controls
 
-ALSA documentation uses the word "control" to refer to different, but related, concepts depending on the abstraction layer being discussed. In this document we use "control" to refer to an object that the ALSA documentation calls "simple control" or "simple mixer control". Possibly the easiest way to see a list of these controls for a connected sound card is to use `alsamixer`. If you have two cards connected, you can select the one you want with the `--card=` option. For example, to see the controls for card 1 
+ALSA documentation uses the word "control" to refer to different, but related, concepts depending on the abstraction layer being discussed. In this document we use "control" to refer to an object that the ALSA documentation calls "simple control" or "simple mixer control". Possibly the easiest way to see a list of these controls for a connected sound card is to use `alsamixer`. If you have two cards connected, you can select the one you want with the `--card=` option. For example, to see the controls for card 1
 ```
 alsamixer --card=1
 ```
