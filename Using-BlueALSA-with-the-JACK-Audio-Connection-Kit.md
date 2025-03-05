@@ -77,7 +77,7 @@ To use a specific bluetooth device rather than the default, specify its MAC
 address in the device name, and give it a unique jack name:
 
 ```shell
-zita-a2j -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -p 4096 -n 3 -c 2 -L
+zita-j2a -j bt_headphones -d bluealsa:XX:XX:XX:XX:XX:XX -p 4096 -n 3 -c 2 -L
 ```
 
 We can now play to the headphones from any jack client. For example:
