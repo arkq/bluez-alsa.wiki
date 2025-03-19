@@ -384,7 +384,7 @@ state_file="${DATADIR}/${state_file//\//_}"
 declare -A pa_format=(
 	[U8]=u8
 	[S16_LE]=s16le
-	[S24_LE]=s24le
+	[S24_LE]=s24-32le
 	[S32_LE]=s32le
 )
 
