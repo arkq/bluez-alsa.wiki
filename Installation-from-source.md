@@ -170,6 +170,10 @@ A number of utility applications are included in the BlueALSA sources. These opt
    `bluealsa-aplay` is built by default - this option removes it from the build.\
    `bluealsa-aplay` requires `libdbus` 1.6 or later development headers and libraries.
 
++ `--with-libsamplerate`&emsp;&emsp;[not yet released]\
+   include libsamplerate adaptive resampling support when building `bluealsa-aplay`.\
+   Requires `libsamplerate` 0.2.0 or later development headers and libraries.
+
 + `--disable-ctl`&emsp;&emsp;[not yet released]\
    disable building of the `bluealsactl` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsactl.1.rst).\
    `bluealsactl` is built by default - this option removes it from the build.\
@@ -268,6 +272,7 @@ In order to compile additional codecs and utilities, one must install additional
 | libfreeaptx (***) | libfreeaptx-dev | libfreeaptx-devel | libfreeaptx |
 | liblc3 | liblc3-dev | liblc3-devel | liblc3 |
 | libopenaptx (***) | libopenaptx-dev | [No Fedora package] | libopenaptx |
+| libsamplerate | libsamplerate0-dev | libsamplerate-devel | libsamplerate |
 | libunwind | libunwind-dev | libunwind-devel | libunwind |
 | mpg123 | libmpg123-dev | mpg123-devel | mpg123 |
 | mp3lame | libmp3lame-dev | lame-devel | lame |
@@ -351,6 +356,7 @@ Debian based distributions require a particular version of runtime a library pac
 | libglib2.0 | libglib2.0-0 | dbus-glib |
 | liblc3 | liblc3-0 | liblc3 |
 | libopenaptx | libopenaptx0 | [No Fedora package] |
+| libsamplerate | libsamplerate0 | libsamplerate |
 | libsbc | libsbc1 | sbc |
 | libunwind | libunwind8 | libunwind |
 | mpg123 | libmpg123-0 | mpg123 |
