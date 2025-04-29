@@ -45,3 +45,5 @@ make && sudo make install
    PCM.
 
 2. The `--sampling` option of the `bluealsactl codec` was renamed to `--rate`.
+
+3. The `--mixer-name` option of `bluealsa-aplay` was renamed to `--mixer-control`.
