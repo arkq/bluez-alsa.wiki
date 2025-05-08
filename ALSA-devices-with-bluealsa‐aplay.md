@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.01or earlier please note that:
+> sources. For release v4.3.1 or earlier please note that:
 > * The `bluealsad` daemon was called `bluealsa`
 > * The `bluealsactl` utility was called `bluealsa-cli`
 
@@ -13,27 +13,27 @@ Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-apla
 ## Selecting the output device
 
 If the simple `default` ALSA device is not on the correct sound card on your system, you can tell `bluealsa-aplay` to use a different card, but still with all default settings. A card can be specified by index or by name. The `index` of a card is allocated sequentially as it is "discovered" by the kernel, and is therefore dependent on the order in which the kernel probes for devices on boot, and also the order in which removable cards such as USB audio adapters are added or removed by the user. Cards are numbered from 0, and if the card is not specified ALSA will assume card 0. For example, the following will use the default device on card 0:
-```
+```console
 bluealsa-aplay --pcm=default
 ```
 to use the default device on card number 1, use
-```
+```console
 bluealsa-aplay --pcm=default:CARD=1
 ```
 
 It may be preferable to use the card name rather than its index number if removable cards such as USB are in use, to avoid the issue of index number varying from one boot to the next. To see a list of connected sound card names, use:
-```
+```console
 cat /proc/asound/cards
 ```
 In the output of that command, the first digit is the card index number, and the string within square brackets `[ ... ]` is the card name. The remaining text helps identify which card is which. So for example:
-```
+```text
  0 [IQaudIODAC     ]: IQaudIODAC - IQaudIODAC
                       IQaudIODAC
  1 [Device         ]: USB-Audio - USB Audio Device
                       C-Media Electronics Inc. USB Audio Device at usb-3f980000.usb-1.2, full speed
 ```
 In the above card 0 is called `IQaudIODAC` and card 1 is called `Device`. So the default PCM device on card 1 can also be specified with:
-```
+```console
 bluealsa-aplay --pcm=default:CARD=Device
 ```
 
@@ -46,22 +46,22 @@ If `default` does not give the desired result, even when a specific card is sele
 The `hw` PCM device gives an application direct access to the sound card; alsa-lib does not apply any additional processing to the stream. Therefore, this PCM gives the highest possible fidelity and efficiency, but is also the least flexible. The stream configurations available are exactly those provided by the hardware so may not always be compatible with the `bluealsa-aplay` audio output streams. `hw` is the best choice when the sound card directly supports the bluetooth audio PCM formats and only one client connection at a time is required. Most sound cards will support only one client connection per PCM device, so with such cards `bluealsa-aplay` will only be able to support one connected bluetooth client at a time when using the `hw` PCM.
 
 `hw` allows to specify the desired sound card and the device on that card as arguments. By default the first card and first device on that card are selected, so `hw` is equivalent to `hw:0,0`. For example, to output audio directly to device number 2 on card number 1, with no conversions:
-```
+```console
 bluealsa-aplay --pcm=hw:1,2
 ```
 or
-```
+```console
 bluealsa-aplay --pcm=hw:CARD=1,DEV=2
 ```
 
 Note that the DEV argument is always a number, only the CARD argument will accept a name, not the DEV argument.
 
 You can obtain a list of all available device numbers using
-```
+```console
 aplay -l
 ```
 Example output:
-```
+```console
 **** List of PLAYBACK Hardware Devices ****
 card 0: PCH [HDA Intel PCH], device 0: ALC236 Analog [ALC236 Analog]
   Subdevices: 1/1
@@ -98,11 +98,11 @@ The `plughw` PCM device applies some conversions to the audio stream where neces
 `plughw` performs only those conversions that are necessary to make the stream compatible with the card. So it is a good general choice when support for only one Bluetooth device at a time is required. It accepts the same arguments, with the same defaults, as the `hw` PCM to select card and device.
 
 For example, to use `plughw` with card 0, device 0:
-```
+```console
 bluealsa-aplay --pcm=plughw
 ```
 ... or with card 1, device 3:
-```
+```console
 bluealsa-aplay --pcm=plughw:CARD=1,DEV=3
 ```
 
@@ -115,14 +115,14 @@ It is common practice to re-define `default` in user configurations to support s
 `default` is the best choice for initial testing, and in production for many budget or low-quality cards (e.g. the Raspberry Pi on-board jack-plug audio output). It is also a good choice in general, unless you require output to a card that has multiple devices (e.g. digital outputs) or multiple channels, and the output you require is not configured as default for the card.
 
 Example:
-```
+```console
 bluealsa-aplay --pcm=default:CARD=1
 ```
 
 #### sysdefault
 
 The `sysdefault` PCM device initially is an alias for `default` in an out-of-the-box ALSA configuration. If `default` has been re-defined in the user configuration then the original definition is still available by using `sysdefault`.
-```
+```console
 bluealsa-aplay --pcm=sysdefault:CARD=1
 ```
 
@@ -138,14 +138,14 @@ Channels, rate and format can be selected by the first client to open the `dmix`
 - format: the default format of the underlying `hw` device
 
 For example, to open the `dmix` device on the default card, but with a rate of 44100 and format S16_LE, use:
-```
+```console
 bluealsa-aplay --pcm=dmix:RATE=44100,FORMAT=S16_LE
 ```
 
 This will only succeed if the underlying `hw` device natively supports those parameters, is not already opened (for example by a client using the `hw` device directly) and this `dmix` device is not already opened using a different set of parameters.
 
 To use a different card (e.g. card 1), or different device on the card (e.g. device 2) the above example would be used as:
-```
+```console
 bluealsa-aplay --pcm=dmix:CARD=1,DEV=2,RATE=44100,FORMAT=S16_LE
 ```
 
@@ -158,15 +158,15 @@ The `dmix` PCM device can be a good choice when the user knows that the all Blue
 #### file
 
 The `file` PCM device stores the output stream to a file or FIFO (it can also create a command pipeline and send the PCM stream to the pipeline standard input). It does not send the audio to any sound card or other audio device. The file path must be provided as a parameter. By default the file will contain raw PCM; if you wish to create a `.wav` file, add `wav` as a second parameter. For example:
-```
+```console
 bluealsa-aplay --pcm=file:/tmp/recording.wav,wav
 ```
 or
-```
+```console
 bluealsa-aplay --pcm=file:FILE=/tmp/recording.wav,FORMAT=wav
 ```
 The filename can contain placeholders which are substituted by the sample format (%f), sample rate (%r) and channels (%c). This can be especially useful when creating a raw PCM file, which otherwise would include no information about its contents. For example:
-```
+```console
 bluealsa-aplay --pcm=file:/tmp/recording-%f-%r-%c.pcm
 ```
 
@@ -198,17 +198,17 @@ There are two types:
 `spdif` may also be called `iec958`. Both types accept the card id and a device number as arguments. Note that some HDMI devices only enable the audio when there is also a video stream. Examples:
 
 Use the S/PDIF output on the default card:
-```
+```console
 bluealsa-aplay --pcm=spdif
 ```
 
 Use the default HDMI output:
-```
+```console
 bluealsa-aplay --pcm=hdmi
 ```
 
 The `hdmi` PCM has its own device numbering scheme. Looking at the example `aplay -l` output above, we see on that particular card `hw` device 3 is HDMI device 0, and `hw` device 7 is HDMI device 1, etc. When using the `hdmi` PCM the DEV argument is the HDMI number. Most HDMI devices will identify themselves when connected, and if so `aplay -l` will indicate that device identity in its output. So for example, if an HDMI socket on the computer is connected to an LG TV, the output from `aplay -l` may be:
-```
+```console
 **** List of PLAYBACK Hardware Devices ****
 card 0: PCH [HDA Intel PCH], device 0: ALC236 Analog [ALC236 Analog]
   Subdevices: 1/1
@@ -230,7 +230,7 @@ card 0: PCH [HDA Intel PCH], device 10: HDMI 4 [HDMI 4]
   Subdevice #0: subdevice #0
 ```
 This tells us that HDMI device 1 is the connection to the TV. So we can use that with:
-```
+```console
 bluealsa-aplay --pcm=hdmi:CARD=0,DEV=1
 ```
 
@@ -243,14 +243,14 @@ The standard ALSA PCM device set also includes two PCM devices that can be used 
 #### plug
 
 The `plug` PCM device can be used to convert audio format for use with those devices above that do not do this themselves. The conversions it can do are the same as the `plughw` device, please see that device for more details. For example, to use the `dmix` PCM device on card 1 device 2 when the underlying hw device does not support the BlueALSA audio format:
-```
+```console
 bluealsa-aplay --pcm="plug:'dmix:CARD=1,DEV=2'"
 ```
 
 #### tee
 
 The `tee` PCM device copies the audio stream to a file (or fifo, or command pipeline) and also sends it to an output PCM device. See the `file` PCM device description above for details of the file naming. It requires the output PCM device, file name, and optional file format as arguments. For example:
-```
+```console
 bluealsa-aplay --pcm="tee:SLAVE='plughw:CARD=1,DEV=2',FILE=/tmp/recording.wav,FORMAT=wav"
 ```
 
@@ -259,15 +259,15 @@ bluealsa-aplay --pcm="tee:SLAVE='plughw:CARD=1,DEV=2',FILE=/tmp/recording.wav,FO
 If the sound card has 4, 6, or 8 output channels, then it is possible to create a *virtual* surround effect from a BlueALSA stereo stream using the ALSA `upmix` plugin. `upmix` is an external plugin, not included within the alsa-lib `libasound2` library, it is part of the ALSA `alsa-plugins` repository. Most distributions include it in a package; some (e.g. Fedora) call the package `alsa-plugins` others (e.g. Debian and derivatives) call the package `libasound2-plugins`.
 
 `upmix` has parameters SLAVE, CHANNELS, and DELAY, with defaults "plug:hw", 6, and 0 respectively. So, for example to create a virtual 5.1 sound effect using a sound card with 6 channels:
-```
+```console
 bluealsa-aplay --pcm=upmix
 ```
 or a virtual 4.0 sound effect using the default device on card 1 (which must have 4 channels for this to work):
-```
+```console
 bluealsa-aplay --pcm="upmix:SLAVE='default:CARD=1',CHANNELS=4"
 ```
 The DELAY parameter adds a delay (in milliseconds) to the rear channels, which can enhance the 3-D effect:
-```
+```console
 bluealsa-aplay --pcm="upmix:SLAVE='default:CARD=1',CHANNELS=4,DELAY=50"
 ```
 
@@ -300,7 +300,7 @@ Defining your own PCMs is an advanced topic which is out of scope for this docum
 ## Output device parameters
 
 `bluealsa-aplay` needs to set the ALSA PCM device buffer time and period time (period time is the interval between interrupts from the device); and `bluealsa-aplay` must ensure that there is always at least one period of audio frames available in the buffer when a device interrupt occurs. By default, `bluealsa-aplay` sets the buffer time to 500000 µs, and the period time to 100000 µs. `bluealsa-aplay` starts the PCM device when BlueALSA has delivered enough audio frames to reduce the space in the buffer to one period or less. Decreasing the buffer time will therefore decrease latency, but will also increase the risk of audio drop-outs. A drop-out occurs either when there is less than one period of audio frames in the buffer when the device requests it, or when the buffer is full and audio needs to be transferred from BlueALSA. The period time should be set such that there is a whole number of periods in the buffer, because some ALSA devices (especially those that involve sample rate changes) may otherwise suffer increased risk of audio drop-outs. Reducing the number of periods in the buffer (the default is five) may slightly reduce latency but will increase CPU load. For example, to set the buffer time to 320000 µs with 4 periods in the buffer:
-```
+```console
 bluealsa-aplay --buffer-time=320000 --period-time=80000
 ```
 To avoid drop-outs when the sound card cannot natively support the BlueALSA audio sample rate, it is advisable to ensure that the period time represents a whole number of audio frames at both the BlueALSA rate and the sound card rate. See the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for more details. In practice this can achieved by ensuring that the period time is a multiple of 10000 µs.
@@ -310,12 +310,12 @@ Note that, for A2DP at least, the default values of buffer time and period time 
 `dmix` is a special case worth mentioning here. As noted above, it ignores the `buffer_time` and `period_time` settings requested by the application and applies its own default values, which are not multiples of 10000µs. This can a problem when the Bluetooth audio is not sampled at the rate set by `dmix` for the card, for example if the Bluetooth client sends audio sampled at 44100Hz.
 
 To overcome this it is necessary to set new defaults for the `dmix` PCM device. This is achieved by setting special configuration keys. The defaults are specific to a card ***name***. So, to set a period time of 100000µs with buffer of 5 periods using the example system above with an i2s card and a USB card, for the IQaudio card we need to define:
-```
+```text
 defaults.dmix.IQaudIODAC.period_time 100000
 defaults.dmix.IQaudIODAC.periods 5
 ```
 and for the USB card:
-```
+```text
 defaults.dmix.Device.period_time 100000
 defaults.dmix.Device.periods 5
 ```
@@ -333,7 +333,7 @@ AVRCP volume control version
 BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume change request from the remote device can be implemented either internally by the `bluealsad` daemon, or `bluealsa-aplay` can operate an ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
 
 With BlueALSA release 4.2.0 and later `bluealsa-aplay` has an option `--volume` to select the method used for volume control. To use the ALSA volume control, start `bluealsa-aplay` with this  option set to `mixer`:
-```
+```console
 bluealsa-aplay --volume=mixer
 ```
 
@@ -353,14 +353,19 @@ In ALSA, a mixer is a CTL device. There are some standard pre-defined CTLs in AL
 #### default
 
 The `default` CTL device is normally defined to refer to the mixer that controls the card used by the `default` PCM device. Like the `default` PCM device it is often redefined in local configurations. This mixer takes its card number as an argument, so if you wish to use `default` card number 1:
-```
+```console
 bluealsa-aplay --mixer-device=default:1
 ```
 or
-```
+```console
 bluealsa-aplay --mixer-device=default:CARD=1
 ```
 If the `--mixer-device=` option is not given, `bluealsa-aplay` assumes `--mixer-device=default`.
+
+> [!Important]
+> The mixer device setting is completely independent of the PCM device setting; in particular `bluealsa-aplay` does not
+> assume that the mixer is on the same card as the PCM. If the PCM is not on the default card (usually card 0) then it
+> is necessary to explicitly specify the mixer device using the `--mixer-device=` option.
 
 #### sysdefault
 
@@ -372,13 +377,70 @@ The `hw` CTL device passes control requests directly to the sound card. In a sta
 
 ## ALSA controls
 
-ALSA documentation uses the word "control" to refer to different, but related, concepts depending on the abstraction layer being discussed. In this document we use "control" to refer to an object that the ALSA documentation calls "simple control" or "simple mixer control". Possibly the easiest way to see a list of these controls for a connected sound card is to use `alsamixer`. If you have two cards connected, you can select the one you want with the `--card=` option. For example, to see the controls for card 1
-```
-alsamixer --card=1
-```
-Controls that show `Item: ... [dB gain: ... ]` in the top left when selected are volume controls of some kind that can be used by `bluealsa-aplay`; however to be certain of which is the correct control for your chosen PCM device you should consult the documentation for your card. If the documentation is missing or unclear, you could try each of the `dB gain` controls until you find one that works.
+ALSA documentation uses the word "control" to refer to different, but related, concepts depending on the abstraction layer being discussed. In common with most ALSA applications, `bluealsa-aplay` uses the ALSA "simple mixer control" API to operate the volume control. In this document we use "control" to refer to an object that the ALSA documentation calls "simple control" or "simple mixer control".
 
-If `Master` is not the correct control for your PCM device, then you can specify the one to use on the command line. For example, to use a control called `Speaker`
+You can see a list of all such controls for a connected sound card using either `amixer` or `alsamixer`, but note that not all controls are volume controls, so you need to be careful to select the correct one. For `amixer` use
+```console
+amixer --card=CARD scontrols
 ```
+or for `alsamixer` use
+```console
+alsamixer --card=CARD
+```
+where `CARD` is either the card name or the card number.
+
+> [!Note]
+> For `bluealsa-aplay` release 4.3.1 or earlier only controls that provide dB
+> scale information could be operated by `bluealsa-play`. In later releases
+> all volume controls are supported.
+>
+> To tell which controls (if any) are playback volume controls with dB scale
+> information, when using `amixer` use instead the command
+> ```console
+> amixer --card=CARD scontents
+> ```
+> A suitable control has `pvolume` in its `Capabilities:` list, and its playback
+> channels include `[-NN.NNdB]` in their values list. For example both the
+> following are volume controls with dB scale information:
+> ```text
+> Simple mixer control 'Master',0
+>   Capabilities: pvolume pvolume-joined pswitch pswitch-joined
+>   Playback channels: Mono
+>   Limits: Playback 0 - 127
+>   Mono: Playback 65 [51%] [-31.00dB] [on]
+> ```
+> and
+> ```text
+> Simple mixer control 'Speaker',0
+>   Capabilities: pvolume pswitch
+>   Playback channels: Front Left - Front Right
+>   Limits: Playback 0 - 127
+>   Mono:
+>   Front Left: Playback 115 [91%] [0.00dB] [on]
+>   Front Right: Playback 115 [91%] [0.00dB] [on]
+> ```
+> When using `alsamixer`, controls that show `Item: ... [dB gain: ... ]` in the
+> top left when selected are volume controls of some kind that can be used by
+> `bluealsa-aplay` version 4.3.1 or earlier.
+
+To be certain of which is the correct control for your chosen PCM device you should consult the documentation for your card. If the documentation is missing or unclear, you could try each of the playback volume (`pvolume` in `amixer`) controls until you find one that works.
+
+If `Master` is not the correct control for your PCM device, then you can specify the one to use on the command line. For example, to use a control called `Speaker`, when using the latest `bluealsa-aplay`:
+```console
+bluealsa-aplay --mixer-control=Speaker
+```
+or when using release 4.3.1 or earlier:
+```console
 bluealsa-aplay --mixer-name=Speaker
 ```
+
+> [!Note]
+> Although it is most common to use sound card PCMs and mixers with
+> `bluealsa-aplay`, it is also possible to use software devices. In that case use
+> the `--device=` option to `amixer` or `alsamixer` instead of the `--card=`
+> option. For example:
+> ```console
+> amixer --device=mymixerdevice scontrols
+> ```
+
+
