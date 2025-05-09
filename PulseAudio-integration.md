@@ -44,7 +44,7 @@ release 0.5.0; so this method depends on the WirePlumber version in use.
    **/etc/wireplumber/wireplumber.conf.d/disable-bluetooth.conf**
 
    with the following contents:
-   ```
+   ```text
    wireplumber.profiles = {
        main = {
            hardware.bluetooth = disabled
@@ -64,7 +64,7 @@ release 0.5.0; so this method depends on the WirePlumber version in use.
 With both methods it is necessary to re-start the `wireplumber` service to
 apply the configuration change.
 
-```shell
+```console
 systemctl --user restart wireplumber
 ```
 
@@ -82,7 +82,7 @@ modules.
    packages, and so for these the simplest solution is to uninstall those
    packages. For example, on Ubuntu
 
-   ```shell
+   ```console
    sudo apt remove pulseaudio-module-bluetooth
    ```
 
@@ -95,7 +95,7 @@ modules.
 
    to comment out the Bluetooth module entries as shown here:
 
-   ```
+   ```text
    ### Automatically load driver modules for Bluetooth hardware
    #.ifexists module-bluetooth-policy.so
    #load-module module-bluetooth-policy
@@ -110,7 +110,7 @@ modules.
    systems this service is configured to automatically restart, so it is
    sufficient to type:
 
-   ```shell
+   ```console
    pulseaudio --kill
    ```
 
@@ -119,7 +119,7 @@ modules.
    It is possible to temporarily remove the modules at runtime with the
    commands:
 
-   ```shell
+   ```console
    pactl unload-module module-bluetooth-policy
    pactl unload-module module-bluetooth-discover
    ```
@@ -173,7 +173,7 @@ with a sufficiently low timeout. Some linux distributions enable this feature,
 others do not. To check if your PulseAudio instance has this module loaded,
 type:
 
-```shell
+```console
 pactl list modules
 ```
 
@@ -201,7 +201,7 @@ file
 **/etc/pulse/default.pa**.
 Add an entry (or edit an existing entry) as:
 
-```
+```text
 ### Automatically suspend sinks/sources that become idle for too long
 load-module module-suspend-on-idle timeout=2
 ```
@@ -250,7 +250,7 @@ For example, to load a playback (sink) device, set its internal name (sink_name
 for sinks, source_name for sources), set its user-friendly
 description and icon, and record its allocated module index, type:
 
-```
+```bash
 MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
@@ -259,14 +259,14 @@ field. Do not leave any space between property settings.)
 
 To remove the device from PulseAudio, type
 
-```shell
+```console
 pactl unload-module $MODULE
 ```
 
 The procedure for a capture (source) device is the same, except to use 'source'
 in place of 'sink' in the commands:
 
-```
+```bash
 MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
 ```
 
@@ -292,13 +292,13 @@ normally works well.
 For example, if you use `bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP` as the
 source_name when loading the BlueALSA PCM, then to record a stream from it use:
 
-```shell
+```console
 pw-record --target bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
 ```
 
 or
 
-```shell
+```console
 parecord --device bluealsa.source.XX_XX_XX_XX_XX_XX.A2DP filename.wav
 ```
 
@@ -315,7 +315,7 @@ use "ProcessLatency" to "fix" the delay reported to the application. For
 example, if `bluealsactl info` reports `Delay: 286.0 ms`, then (assuming we
 set the sink_name to `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`) we can do:
 
-```shell
+```console
 pw-cli set-param 'bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' ProcessLatency '{ ns = 286000000 }'
 ```
 
@@ -520,17 +520,23 @@ WantedBy=default.target
 
 To use the PulseAudio ALSA plugin, or to select a specific output device rather
 than the default, modify the `bluealsa-aplay` command line. For example:
+```ini
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=software
 ```
---pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo
-```
-```
---pcm=pulse:DEVICE=alsa_output.pci-0000_00_1b.0.analog-stereo
+```ini
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=software
 ```
 
-Both the `pipewire` and `pulse` ALSA ctl plugins have one control called
-`Master`, but this control does not provide any dB scale information. So
-`bluealsa-aplay` is unable to use this control to implement remote volume
-control.
+If you wish to allow the remote device to control the pipewire volume then this
+can be enabled on the `bluealsa-aplay` command line. For example:
+```ini
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pipewire --volume=mixer --mixer-device=pipewire --mixer-control=Master
+```
+> [!Note]
+> `bluealsa-aplay` version 4.3.1 and earlier was unable to operate a control
+> that does not have dB scaling information. The `pipewire` and `pulse` ALSA ctl
+> plugins do not provide this information. So for those versions `bluealsa-aplay`
+> is unable to implement remote volume control via pipewire or pulseaudio.
 
 If you wish to allow the remote device to control the volume in hardware then it
 is necessary to by-pass the pipewire/pulse `Master` control and operate the
@@ -539,21 +545,23 @@ necessary to choose a specific output PCM using the `--pcm=` option above and
 then set the `--mixer-device=` and `--mixer-name` options appropriately.
 For example:
 
-```shell
-bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
+```ini
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pipewire:NODE=alsa_output.pci-0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-control=Master
 ```
 
 or when using PulseAudio:
 
-```shell
-bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-name=Master
+```ini
+ExecStart=/usr/bin/bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-control=Master
 ```
+> [!Note]
+> For release v4.3.1 and earlier use `--mixer-name=`, not `--mixer-control=`
 
 To record a Bluetooth stream at the same time as playing it through speakers,
 use the PulseAudio `monitor` of the output device. This also works with
 PipeWire using its PulseAudio compatibility. So if `bluealsa-aplay` is playing a
 stream to `alsa_output.pci-0000_00_1b.0.analog-stereo` then we can record it as
 
-```shell
+```console
 parecord --device alsa_output.pci-0000_00_1b.0.analog-stereo.monitor filename.wav
 ```
