@@ -542,7 +542,7 @@ If you wish to allow the remote device to control the volume in hardware then it
 is necessary to by-pass the pipewire/pulse `Master` control and operate the
 underlying ALSA device control directly. For this to work reliably it is
 necessary to choose a specific output PCM using the `--pcm=` option above and
-then set the `--mixer-device=` and `--mixer-name` options appropriately.
+then set the `--mixer-device=` and `--mixer-control` options appropriately.
 For example:
 
 ```ini
