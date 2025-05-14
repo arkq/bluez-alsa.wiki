@@ -11,6 +11,8 @@ There are many different scenarios in which BlueALSA may be used, and the flexib
 
 ## Installation
 
+BlueALSA includes systemd service unit files for `bluealsad` and `bluealsa-aplay`. These units are designed for use as systemd **system** services; they do not function correctly as **user** services.
+
 The BlueALSA systemd unit files are not installed by default, they must be explicitly enabled when configuring the build by including the configure option `--enable-systemd`. See [Installation from source](./Installation-from-source) for more information on build and install procedure for BlueALSA.
 
 There are also some configure options that can modify the unit files, setting the command-line arguments and setting the user id under which each service should be started. By default both services are run as user `root`. `bluealsad` is started with `bluealsad -p a2dp-source -p a2dp-sink` and `bluealsa-aplay` is started with no arguments. See the respective manual pages for full details of all available command-line arguments [bluealsad manual page](../blob/master/doc/bluealsad.8.rst), [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst).
