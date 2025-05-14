@@ -239,16 +239,16 @@ If you are installing into a sysroot that is not the build system root, then you
    directory in which to install systemd unit files. By default, `configure` will use `pkg-config --variable=systemdsystemunitdir systemd` to find the correct path. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + ` --with-systemdbluealsadargs=ARGS`&emsp;&emsp;[since v4.0.0]\
-   bluealsad arguments to be used in the installed bluealsa.service file, defaults to '-S -p a2dp-source -p a2dp-sink' if not specified
+   bluealsad arguments to be used in the installed bluealsa.service file. ARGS must be a valid list of `bluealsad` command-line options; see the `bluealsad` manual page for details. If this option is not given then the default used is `-S -p a2dp-source -p a2dp-sink`.
 
 + `--with-systemdbluealsaaplayargs=ARGS`&emsp;&emsp;[since v4.0.0]\
-   bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file, defaults to empty if not specified.
+   bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file. ARGS must be a valid list of `bluealsa-aplay` command-line options; see the `bluealsa-aplay` manual page for details. If this option is not given then the default used is `-S`.
 
 + `--with-bluealsaduser=USER`&emsp;&emsp;[since v4.1.0]\
-   set up the installation to run `bluealsad` as user USER, defaults to root if not specified. When used with bluez <= 5.50, USER must be a member of the "bluetooth" group. This option configures the bluealsa.service file and also configures D-Bus to permit USER to own the service name `org.bluealsa`. See [D-Bus Policy](https://github.com/arkq/bluez-alsa/blob/master/INSTALL.md#d-bus-policy) for more information on the BlueALSA D-Bus policy file.
+   set up the installation to run `bluealsad` as user USER, defaults to root if this option is not given. When used with bluez <= 5.50, USER must be a member of the "bluetooth" group. This option configures the bluealsa.service file and also configures D-Bus to permit USER to own the service name `org.bluealsa`. See [D-Bus Policy](https://github.com/arkq/bluez-alsa/blob/master/INSTALL.md#d-bus-policy) for more information on the BlueALSA D-Bus policy file.
 
 + `--with-bluealsaaplayuser=USER`&emsp;&emsp;[since v4.1.0]\
-   configure the systemd `bluealsa-aplay.service` unit file to run `bluealsa-aplay` as user USER, defaults to root if not specified. USER must be a member of the "audio" group.
+   configure the systemd `bluealsa-aplay.service` unit file to run `bluealsa-aplay` as user USER, defaults to root if this option is not given. USER must be a member of the "audio" group.
 
 ### Environment Settings
 
