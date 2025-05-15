@@ -239,7 +239,7 @@ If you are installing into a sysroot that is not the build system root, then you
    directory in which to install systemd unit files. By default, `configure` will use `pkg-config --variable=systemdsystemunitdir systemd` to find the correct path. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
 + ` --with-systemdbluealsadargs=ARGS`&emsp;&emsp;[since v4.0.0]\
-   bluealsad arguments to be used in the installed bluealsa.service file. ARGS must be a valid list of `bluealsad` command-line options; see the `bluealsad` manual page for details. If this option is not given then the default used is `-S -p a2dp-source -p a2dp-sink`.
+   bluealsad arguments to be used in the installed bluealsa.service file. ARGS must be a valid list of `bluealsad` command-line options; see the `bluealsad` manual page for details. If this option is not given then the default used is `-S -p a2dp-source -p a2dp-sink --all-codecs`.
 
 + `--with-systemdbluealsaaplayargs=ARGS`&emsp;&emsp;[since v4.0.0]\
    bluealsa-aplay arguments to be used in the installed bluealsa-aplay.service file. ARGS must be a valid list of `bluealsa-aplay` command-line options; see the `bluealsa-aplay` manual page for details. If this option is not given then the default used is `-S`.
