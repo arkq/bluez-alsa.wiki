@@ -39,7 +39,8 @@ release 0.5.0; so this method depends on the WirePlumber version in use.
 
 * WirePlumber release 0.5.0 and later:
 
-   Override the default configuration by creating the file
+   Override the default configuration by creating the file (you may need to
+   create the directory path):
 
    **/etc/wireplumber/wireplumber.conf.d/disable-bluetooth.conf**
 
