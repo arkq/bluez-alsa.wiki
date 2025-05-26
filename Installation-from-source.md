@@ -233,7 +233,7 @@ If you are installing into a sysroot that is not the build system root, then you
    install a bash completion script in DIR (or in the bash completions default directory if DIR is not specified). This script requires the `bash-completion` 2.0 or later package to be installed on the runtime host.
 
 + `--enable-systemd`&emsp;&emsp;[since v4.0.0]\
-   install default systemd service unit files for `bluealsad` and `bluealsa-aplay`. Requires systemd version 200 or later.
+   install default systemd service unit files for `bluealsad` and `bluealsa-aplay`. Requires `systemd` version 200 or later.
 
 + `--with-systemdsystemunitdir=DIR`&emsp;&emsp;[since v4.0.0]\
    directory in which to install systemd unit files. By default, `configure` will use `pkg-config --variable=systemdsystemunitdir systemd` to find the correct path. If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
@@ -280,7 +280,9 @@ In order to compile additional codecs and utilities, one must install additional
 | opus | libopus-dev | opus-dev | opus |
 | readline | libreadline-dev | readline-devel | readline |
 | rst2man | python3-docutils | python3-docutils | python-docutils |
+| sndfile | libsndfile1-dev | libsndfile-devel | libsndfile |
 | spandsp | libspandsp-dev | spandsp-devel | spandsp |
+| systemd (****) | systemd-dev | systemd-devel | systemd |
 
 (*) - RaspberryPiOS repository does not have any built packages for fdk-aac so this must be built from source for this platform. Upstream sources are maintained on GitHub at https://github.com/mstorsjo/fdk-aac
 
@@ -288,11 +290,22 @@ In order to compile additional codecs and utilities, one must install additional
 
 (***) - Some distributions' repositories include both libopenaptx and libfreeaptx, some have only one of them, some have neither. You should seek advice from your distribution for which to choose. If your distribution does not include either library, you can obtain the original sources from: [pali/libopenaptx](https://github.com/pali/libopenaptx) or [libfreeptx](https://github.com/iamthehorker/libfreeaptx).
 
+(****) - Since debian trixie, ubuntu 24.10 and Fedora 41 the development package is necessary so that the systemd pkg-config support is available to the bluez-alsa `configure` script. Earlier releases of those distributions had the systemd pkg-config support installed by default.
+
 Some dependencies are not available in the distributions' repositories, and must be built from source. See the respective project repository for instructions:
 
 * [openaptx](https://github.com/arkq/openaptx)
 * [ldacBT](https://github.com/EHfive/ldacBT)
-* LC3plus - for more information and software download link see [Fraunhofer IIS LC3/LC3plus](https://www.iis.fraunhofer.de/en/ff/amm/communication/lc3.html) and for build instructions see [issue 479 (comment)](https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445).
+* LC3plus - the lc3plus source code can be built as a shared library from @arkq's [mirror of LC3plus](https://github.com/arkq/LC3plus). Build either the fixed point or floating point source code with
+```console
+make libLC3plus.so
+```
+in the appropriate sub-directory of `src`. The makefile does not include an `install` target, so you must copy the library file and header file to appropriate locations manually. For example:
+```console
+sudo cp libLC3plus.so /usr/local/lib
+sudo cp lc3plus.h /usr/local/include
+```
+For bluez-alsa release 4.1.0 or earlier, please see https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445 for more information.
 
 ### Running configure
 
@@ -354,7 +367,7 @@ Debian based distributions require a particular version of runtime a library pac
 | libbsd | libbsd0 | libbsd |
 | libfreeaptx | libfreeaptx0 | libfreeaptx |
 | libglib2.0 | libglib2.0-0 | dbus-glib |
-| liblc3 | liblc3-0 | liblc3 |
+| liblc3 | liblc3-0 <br/> liblc3-1 | liblc3 |
 | libopenaptx | libopenaptx0 | [No Fedora package] |
 | libsamplerate | libsamplerate0 | libsamplerate |
 | libsbc | libsbc1 | sbc |
