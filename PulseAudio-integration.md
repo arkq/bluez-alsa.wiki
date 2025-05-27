@@ -128,7 +128,21 @@ modules.
    Note that these commands will have to be re-run each time PulseAudio is
    restarted.
 
+***
+
 ## Adding BlueALSA Devices as PipeWire or PulseAudio Sinks / Sources
+
+> [!Important]
+> **All the remaining sections of this wiki page were written and tested for
+> pipewire release 1.0.5**
+> 
+> **Unfortunately pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
+> (release 1.3.81, November 2024) modified the ALSA code such that it is no
+> longer possible to load an ALSA device that is not on a sound card.
+> Therefore it is no longer possible to use a BlueALSA device in pipewire.**
+>
+> **The method described here still works with pulseaudio; and also with
+> pipewire releases from 0.3.79 to 1.2.7 inclusive.**
 
 With the above changes, it is possible to run the BlueALSA service at the same
 time as PipeWire or PulseAudio. Applications will have to connect to ALSA
