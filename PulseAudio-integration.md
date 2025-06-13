@@ -155,21 +155,21 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 > is trying to synchronise the stream.
 
 > [!Warning]
-> **Unfortunately pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
+> **Unfortunately Pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
 > (release 1.2.7, November 2024) modified the ALSA code such that it is not
 > possible to load an ALSA device that is not on a sound card. For
-> distributions using that pipewire release (e.g. Ubuntu 25.04) it is not
-> possible to use a BlueALSA device in pipewire.**
+> distributions using that Pipewire release (e.g. Ubuntu 25.04) it is not
+> possible to use a BlueALSA device in Pipewire.**
 >
 > **That issue was fixed by commit [7bc8430](https://github.com/PipeWire/pipewire/commit/7bc84305e6fba8327e2203b6c65c51c71fb9a396)
 > which was applied to the master branch so that pipewire releases 1.3.x and
 > later (or releases earlier than 1.2.7) are OK.**
 
-The PipeWire native API permits the creation of ALSA PCM nodes only from ALSA
-sound cards; it cannot be used to create PCM nodes that are based on the ALSA
-`ioplug` API (such as BlueALSA). However, from release 0.3.79, PipeWire's
-pulseaudio emulation API does support loading of such ALSA devices, so we can
-use PulseAudio tools with PipeWire to achieve our desired result.
+It is possible to manually add ALSA PCM devices to Pipewire using either
+`pw-cli` or the PulseAudio tool `pactl`, `pw-cli` is more difficult to use in
+scripts because it does not provide any easily automated way of identifying the
+Node id of a newly created Node; so in this article we use `pactl` for both
+Pipewire and PulseAudio.
 
 ### Configure PulseAudio to suspend on idle
 
@@ -245,7 +245,8 @@ Always give the device a unique internal name, so that we can use it to identify
 the correct node when using PulseAudio or PipeWire command line tools such as
 `pactl`, `pacmd` or `pw-cli`. We recommend a name starting with "bluealsa" and
 including the device address and profile to make it easily identifiable. For
-example `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`.
+example `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`. We recommend also setting the
+number of channels, sample rate and sample format.
 
 It is helpful to also give the device a user-friendly description for use in the
 description displayed in graphical tools such as `pavucontrol` or other desktop
@@ -261,11 +262,12 @@ The icons actually available will depend on your desktop distribution.
 The device must first be connected before adding to PulseAudio.
 
 For example, to load a playback (sink) device, set its internal name (sink_name
-for sinks, source_name for sources), set its user-friendly
-description and icon, and record its allocated module index, type:
+for sinks, source_name for sources) to "bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp",
+set its user-friendly description to "Jabra Bluetooth Headphones", set its
+channels, rate, format and icon, and record its allocated module index, type:
 
 ```bash
-MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' sink_name=UniqueInternalName sink_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
+MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' channels=2 format='s16le' rate=48000 sink_name='bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' sink_properties="device.description='Jabra\ Bluetooth\ Headphones'device.icon_name=bluetooth")
 ```
 
 (Note the need to escape space characters with a backslash in the description
@@ -281,8 +283,33 @@ The procedure for a capture (source) device is the same, except to use 'source'
 in place of 'sink' in the commands:
 
 ```bash
-MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' source_name=MyFriendlyName source_properties="device.description='My\ Friendly\ Description'device.icon_name=bluetooth")
+MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' channels=2 format='s16le' rate=44100 source_name=bluealsa.source.XX_XX_XX_XX_XX_XX.a2dp source_properties="device.description='My\ iPhone'device.icon_name=bluetooth")
 ```
+
+> [!Note]
+> The equivalent command using `pw-cli` is
+> ```console
+> pw-cli create-node adapter '{ factory.name=api.alsa.pcm.sink api.alsa.path="bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp" node.name="bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp" node.description="Jabra Bluetooth Headphones" audio.format="S16LE" audio.channels=2 audio.rate=48000 media.icon=bluetooth media.class=Audio/Sink object.linger=true }
+>```
+> (`media.class=Audio/Sink` is necessary so the the Pipewire session manager (e.g. wireplumber) knows that this node can be used to output audio; `object.linger=true` is necessary to ensure that the device remains in Pipewire until explicitly removed)
+>
+> That command does not return the node id for removing the device. You can find the id with the command
+> ```console
+> pw-cli list-objects Node
+> ```
+> and then search through the output looking for the correct BlueALSA node, for example:
+> ```console
+> 	id 102, type PipeWire:Interface:Node/3
+>  		object.serial = "365"
+>  		factory.id = "18"
+>  		node.description = "My Friendly Description"
+>  		node.name = "UniqueInternalName"
+>  		media.class = "Audio/Sink"
+> ```
+> To remove that example node, use the command:
+> ```console
+> pw-cli destroy 102
+> ```
 
 #### Special notes for BlueALSA Capture (PipeWire/PulseAudio source) devices
 
