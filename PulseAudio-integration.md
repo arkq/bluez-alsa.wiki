@@ -302,8 +302,8 @@ MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:X
 > 	id 102, type PipeWire:Interface:Node/3
 >  		object.serial = "365"
 >  		factory.id = "18"
->  		node.description = "My Friendly Description"
->  		node.name = "UniqueInternalName"
+>  		node.description = "Jabra Bluetooth Headphones"
+>  		node.name = "bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp"
 >  		media.class = "Audio/Sink"
 > ```
 > To remove that example node, use the command:
