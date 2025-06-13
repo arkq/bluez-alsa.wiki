@@ -132,18 +132,6 @@ modules.
 
 ## Adding BlueALSA Devices as PipeWire or PulseAudio Sinks / Sources
 
-> [!Important]
-> **All the remaining sections of this wiki page were written and tested for
-> pipewire release 1.0.5**
-> 
-> **Unfortunately pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
-> (release 1.3.81, November 2024) modified the ALSA code such that it is no
-> longer possible to load an ALSA device that is not on a sound card.
-> Therefore it is no longer possible to use a BlueALSA device in pipewire.**
->
-> **The method described here still works with pulseaudio; and also with
-> pipewire releases from 0.3.79 to 1.2.7 inclusive.**
-
 With the above changes, it is possible to run the BlueALSA service at the same
 time as PipeWire or PulseAudio. Applications will have to connect to ALSA
 directly using the ALSA API to use Bluetooth devices; neither PipeWire nor
@@ -165,6 +153,17 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 > using BlueALSA with PulseAudio and difficult with PipeWire. This issue can
 > also cause regular "glitches" in the audio stream if PipeWire or PulseAudio
 > is trying to synchronise the stream.
+
+> [!Warning]
+> **Unfortunately pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
+> (release 1.2.7, November 2024) modified the ALSA code such that it is not
+> possible to load an ALSA device that is not on a sound card. For
+> distributions using that pipewire release (e.g. Ubuntu 25.04) it is not
+> possible to use a BlueALSA device in pipewire.**
+>
+> **That issue was fixed by commit [7bc8430](https://github.com/PipeWire/pipewire/commit/7bc84305e6fba8327e2203b6c65c51c71fb9a396)
+> which was applied to the master branch so that pipewire releases 1.3.x and
+> later (or releases earlier than 1.2.7) are OK.**
 
 The PipeWire native API permits the creation of ALSA PCM nodes only from ALSA
 sound cards; it cannot be used to create PCM nodes that are based on the ALSA
