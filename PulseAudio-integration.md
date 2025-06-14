@@ -166,9 +166,9 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 > later (or releases earlier than 1.2.7) are OK.**
 
 It is possible to manually add ALSA PCM devices to Pipewire using either
-`pw-cli` or the PulseAudio tool `pactl`, `pw-cli` is more difficult to use in
-scripts because it does not provide any easily automated way of identifying the
-Node id of a newly created Node; so in this article we use `pactl` for both
+`pw-cli` or the PulseAudio tool `pactl`. `pw-cli` does not accept ALSA device names
+that have more than one colon (:) making it unusable with a device name such as
+`bluealsa:01:23:45:67:89:AB`; so in this article we use `pactl` for both
 Pipewire and PulseAudio.
 
 ### Configure PulseAudio to suspend on idle
@@ -285,31 +285,6 @@ in place of 'sink' in the commands:
 ```bash
 MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' channels=2 format='s16le' rate=44100 source_name=bluealsa.source.XX_XX_XX_XX_XX_XX.a2dp source_properties="device.description='My\ iPhone'device.icon_name=bluetooth")
 ```
-
-> [!Note]
-> The equivalent command using `pw-cli` is
-> ```console
-> pw-cli create-node adapter '{ factory.name=api.alsa.pcm.sink api.alsa.path="bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp" node.name="bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp" node.description="Jabra Bluetooth Headphones" audio.format="S16LE" audio.channels=2 audio.rate=48000 media.icon=bluetooth media.class=Audio/Sink object.linger=true }
->```
-> (`media.class=Audio/Sink` is necessary so the the Pipewire session manager (e.g. wireplumber) knows that this node can be used to output audio; `object.linger=true` is necessary to ensure that the device remains in Pipewire until explicitly removed)
->
-> That command does not return the node id for removing the device. You can find the id with the command
-> ```console
-> pw-cli list-objects Node
-> ```
-> and then search through the output looking for the correct BlueALSA node, for example:
-> ```console
-> 	id 102, type PipeWire:Interface:Node/3
->  		object.serial = "365"
->  		factory.id = "18"
->  		node.description = "Jabra Bluetooth Headphones"
->  		node.name = "bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp"
->  		media.class = "Audio/Sink"
-> ```
-> To remove that example node, use the command:
-> ```console
-> pw-cli destroy 102
-> ```
 
 #### Special notes for BlueALSA Capture (PipeWire/PulseAudio source) devices
 
