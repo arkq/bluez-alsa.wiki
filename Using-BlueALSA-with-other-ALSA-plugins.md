@@ -168,9 +168,14 @@ pcm.file_demo2 {
 
 The `multi` plugin type permits channels from a single client to be split between multiple slaves. So for example it can be used to play from a single application to two Bluetooth headsets at the same time, or to a Bluetooth speaker and wired speakers at the same time.
 
-When using a BlueALSA device in conjunction with a hardware device, the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not be called correctly, causing failure of the `multi`. This means that other plugins (in particular `dmix`) which also require to be "master slave" cannot be used with BlueALSA within a `multi` plugin device. Note that with many sound cards, the ALSA definition of `default` and `sysdefault` PCMs includes `dmix`, making them also incompatible with BlueALSA in a `multi`.
+When using a BlueALSA device in conjunction with a hardware device, the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not be called correctly, causing failure of the `multi`.
 
-Because a BlueALSA PCM cannot be used by more than one process at a time, this means that the same restriction applies to any `multi` that includes a BlueALSA PCM. So the lack of compatibility with `dmix` is  not as restrictive as it may at first appear.
+> [!Note]
+> For BlueALSA v4.3.1 and earlier PCMs that include `dmix` cannot be used with BlueALSA within a `multi` plugin
+> device; and with many sound cards the ALSA definition of `default` and `sysdefault` PCMs includes `dmix`, making
+> them also incompatible with BlueALSA in a `multi`).
+
+Because a BlueALSA PCM cannot be used by more than one process at a time, this means that the same restriction applies to any `multi` that includes a BlueALSA PCM. (So the lack of compatibility with `dmix` in earlier releases is  not as restrictive as it may at first appear.
 
 Note that `multi` requires all its "slave" devices to be available, so if the BlueALSA device disconnects then the whole of the `multi` will fail.
 
@@ -232,7 +237,6 @@ pcm.bt+hw {
 						channels 2
 					}
 					hw {
-						# This device must not use "dmix"
 						pcm "plughw:0,0"
 						channels 2
 					}
