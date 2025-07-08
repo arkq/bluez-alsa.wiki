@@ -1,8 +1,7 @@
 > [!IMPORTANT]
-> This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.1 or earlier please note that:
-> * The `bluealsad` daemon was called `bluealsa`
-> * The `bluealsactl` utility was called `bluealsa-cli`
+> This document refers to BlueALSA components by the names used in
+> the latest sources. For release v4.3.1 or earlier please note that the
+> `bluealsad` daemon was called `bluealsa`
 
 Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for `bluealsa-aplay` usage instructions. The purpose of this article is to provide some additional context, particularly to help users who may have little previous experience of working directly with the ALSA audio layer.
 
@@ -26,7 +25,7 @@ It may be preferable to use the card name rather than its index number if remova
 cat /proc/asound/cards
 ```
 In the output of that command, the first digit is the card index number, and the string within square brackets `[ ... ]` is the card name. The remaining text helps identify which card is which. So for example:
-```text
+```console
  0 [IQaudIODAC     ]: IQaudIODAC - IQaudIODAC
                       IQaudIODAC
  1 [Device         ]: USB-Audio - USB Audio Device
@@ -91,7 +90,7 @@ The `plughw` PCM device applies some conversions to the audio stream where neces
 
 * sample rate - `bluealsa-aplay` outputs audio at the sample rate sent by the bluetooth client; `plughw` can re-sample the stream to a different rate, however any such conversion will inevitably result in some loss of information and some "artefacts" which may potentially result in a noticeable loss of fidelity. Also the conversion may be approximate in which case there may be dropouts in the sound caused by underruns or overruns of the PCM buffer.
 
-* sample format - `bluealsa-aplay` outputs audio samples with the same PCM format as sent by the bluetooth client. Typically, this is signed 16-bit integer ("S16_LE"). `plughw` can re-sample to a different format if necessary; this can lead to some loss of fidelity, especially if the number of bits per sample is reduced.
+* sample format - `bluealsa-aplay` outputs audio samples with the same PCM format as sent by the bluetooth device. Typically, this is signed 16-bit integer ("S16_LE"). `plughw` can re-sample to a different format if necessary; this can lead to some loss of fidelity, especially if the number of bits per sample is reduced.
 
 * channels - A2DP streams are generally stereo (2 channels), HSP/HFP streams are always mono (1 channel). If the card supports more channels than the Bluetooth stream, then `plughw` will leave the additional channels of the card unused, except in the case of a mono stream feeding a stereo output device in which case it will copy the mono stream to channels 0 and 1 of the card, each at 50% volume. If the output PCM supports only one channel, then for a stereo stream `plughw` will combine the two channels by averaging.
 
@@ -184,7 +183,7 @@ For cards that are known to ALSA, the standard configuration also includes some 
 * surround51
 * surround71
 
-There is also a PCM device called `front` that may be useful with a multi-channel card if the `hw` device directs the audio to the rear or side speakers of a multi-channel card. Like the other multi-channel abstractions if performs no audio conversions.
+There is also a PCM device called `front` that may be useful with a multi-channel card if the `hw` device directs the audio to the rear or side speakers of a multi-channel card. Like the other multi-channel abstractions it performs no audio conversions.
 
 See the [upmix plugin](#upmix) below for a way to generate a synthetic multi-channel output from a BlueALSA stereo stream.
 
@@ -299,13 +298,20 @@ Defining your own PCMs is an advanced topic which is out of scope for this docum
 
 ## Output device parameters
 
-`bluealsa-aplay` needs to set the ALSA PCM device buffer time and period time (period time is the interval between interrupts from the device); and `bluealsa-aplay` must ensure that there is always at least one period of audio frames available in the buffer when a device interrupt occurs. By default, `bluealsa-aplay` sets the buffer time to 500000 µs, and the period time to 100000 µs. `bluealsa-aplay` starts the PCM device when BlueALSA has delivered enough audio frames to reduce the space in the buffer to one period or less. Decreasing the buffer time will therefore decrease latency, but will also increase the risk of audio drop-outs. A drop-out occurs either when there is less than one period of audio frames in the buffer when the device requests it, or when the buffer is full and audio needs to be transferred from BlueALSA. The period time should be set such that there is a whole number of periods in the buffer, because some ALSA devices (especially those that involve sample rate changes) may otherwise suffer increased risk of audio drop-outs. Reducing the number of periods in the buffer (the default is five) may slightly reduce latency but will increase CPU load. For example, to set the buffer time to 320000 µs with 4 periods in the buffer:
+`bluealsa-aplay` needs to set the ALSA PCM device buffer time and period time (period time is the interval between interrupts from the device); and `bluealsa-aplay` must ensure that there is always at least one period of audio frames available in the buffer when a device interrupt occurs. By default, `bluealsa-aplay` sets the period time to 50000 µs, and the buffer time to 200000 µs (for A2DP; the corresponding values for SCO are 20000 µs and 80000 µs). `bluealsa-aplay` starts the PCM device when three periods have been written (or when the buffer is full if it holds less than three requested periods).
+
+Decreasing the period time will therefore decrease latency, but will also increase the risk of audio drop-outs. A drop-out occurs either when there is less than one period of audio frames in the buffer when the device requests it, or when the buffer is full and audio needs to be transferred from BlueALSA. If the period time is set on the command line, then `bluealsa-aplay` will set the ALSA buffer time to four times the given period time. This normally gives the best results, but if necessary it is possible to also manually set the ALSA buffer time. The buffer time should be set such that there is a whole number of periods in the buffer, because some ALSA devices (especially those that involve sample rate changes) may otherwise suffer increased risk of audio drop-outs. For example, to set the period time to 80000 µs with 5 periods in the buffer:
 ```console
-bluealsa-aplay --buffer-time=320000 --period-time=80000
+bluealsa-aplay --period-time=80000 --buffer-time=400000
 ```
 To avoid drop-outs when the sound card cannot natively support the BlueALSA audio sample rate, it is advisable to ensure that the period time represents a whole number of audio frames at both the BlueALSA rate and the sound card rate. See the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for more details. In practice this can achieved by ensuring that the period time is a multiple of 10000 µs.
 
-Note that, for A2DP at least, the default values of buffer time and period time used by `bluealsa-aplay` work well and it is not normally necessary to set them explicitly.
+Note that the default values of period time and buffer time used by `bluealsa-aplay` work well and it is not normally necessary to set them explicitly.
+
+> [!Note]
+> The above describes period and buffer configuration for latest BlueALSA
+> sources. Earlier releases used different values; please consult the appropriate
+> version of the `bluealsa-aplay` manual for details.
 
 `dmix` is a special case worth mentioning here. As noted above, it ignores the `buffer_time` and `period_time` settings requested by the application and applies its own default values, which are not multiples of 10000µs. This can a problem when the Bluetooth audio is not sampled at the rate set by `dmix` for the card, for example if the Bluetooth client sends audio sampled at 44100Hz.
 
@@ -323,12 +329,6 @@ defaults.dmix.Device.periods 5
 # 2. Volume Control
 
 Bluetooth allows an audio source (e.g. phone) to control the playback volume of the audio sink (e.g. headphones, speaker). This requires that both devices support the necessary protocols.
-
-<!--
-AVRCP volume control version
-- dependencies and compliance
-- checking availability on device
--->
 
 BlueALSA supports remote volume control for both A2DP and HSP/HFP. A volume change request from the remote device can be implemented either internally by the `bluealsad` daemon, or `bluealsa-aplay` can operate an ALSA volume control for the output ALSA PCM device. In this article we discuss using the ALSA volume control.
 
@@ -422,6 +422,14 @@ where `CARD` is either the card name or the card number.
 > When using `alsamixer`, controls that show `Item: ... [dB gain: ... ]` in the
 > top left when selected are volume controls of some kind that can be used by
 > `bluealsa-aplay` version 4.3.1 or earlier.
+>
+> Although it is most common to use sound card PCMs and mixers with
+> `bluealsa-aplay`, it is also possible to use software devices. In that case use
+> the `--device=` option to `amixer` or `alsamixer` instead of the `--card=`
+> option. For example:
+> ```console
+> amixer --device=mymixerdevice scontrols
+> ```
 
 To be certain of which is the correct control for your chosen PCM device you should consult the documentation for your card. If the documentation is missing or unclear, you could try each of the playback volume (`pvolume` in `amixer`) controls until you find one that works.
 
@@ -433,14 +441,4 @@ or when using release 4.3.1 or earlier:
 ```console
 bluealsa-aplay --mixer-name=Speaker
 ```
-
-> [!Note]
-> Although it is most common to use sound card PCMs and mixers with
-> `bluealsa-aplay`, it is also possible to use software devices. In that case use
-> the `--device=` option to `amixer` or `alsamixer` instead of the `--card=`
-> option. For example:
-> ```console
-> amixer --device=mymixerdevice scontrols
-> ```
-
 
