@@ -1,3 +1,5 @@
+This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
+
 > [!IMPORTANT]
 > This document refers to BlueALSA components by the names used in the latest
 > sources. For release v4.3.1 or earlier please note that:
@@ -7,13 +9,14 @@
 > [!NOTE]
 This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
 
-This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
-
 BlueALSA uses the GNU autoconf/automake build system. Given BlueALSA's aim of small size and minimum redundancy, it makes many of its features optional and only includes them if explicitly requested when configuring the build. This guide lists all the available options and gives details of any extra dependencies introduced by each option.
 
 For general help with using autoconf, see the GNU autoconf manual [Running configure scripts](https://www.gnu.org/savannah-checkouts/gnu/autoconf/manual/autoconf-2.71/html_node/Running-configure-Scripts.html). There are also many tutorials on the web, just search for `gnu autotools tutorial`. However, this guide aims to provide sufficient instructions so no prior special knowledge of GNU `automake` or `autoconf` is required to complete the task of BlueALSA build and installation.
 
 This installation guide does not cover `bluealsad` daemon automatic startup; for systemd integration please look at the [systemd](./Systemd-integration) wiki page.
+
+> [!IMPORTANT]
+> If some other version of BlueALSA is already installed on the build machine, please consult the document [Migrating from release 4.3.1 or earlier](./Migrating-from-release-4.3.1-or-earlier) before continuing with this procedure. To remove an installation obtained from a Distribution repository, please follow the instructions given by that Distibution.
 
 ## 1. Install Required Tools and Essential Development Libraries
 
@@ -346,12 +349,65 @@ Some examples:
 
 ## 4. Finally, Compile and Install:
 
-In the build directory:
-
-```shell
+It is possible to select additional options passed to the compiler or linker
+by setting some environment variables used by `make` or by setting some
+variables understood by `make` on the command line. This is most often done to
+set diagnostic, optimization or debug options. Options for the compiler can be
+set using the variable `CFLAGS`. In most cases this is not necessary and to
+compile BlueALSA it is sufficient to run, in the build directory:
+```console
 make
+```
+
+In general BlueALSA works well, even on low powered single-board devices. If
+your runtime host is very limited in available storage or memory space, or has
+very limited CPU power, then some optimization by the compiler may be
+beneficial.
+
+For `gcc` and `clang` the relevant options for optimization are (taken from
+the output of `gcc --help=optimizers`):
+```text
+  -O<number> Set optimization level to <number>.
+  -Ofast     Optimize for speed disregarding exact standards compliance.
+  -Og        Optimize for debugging experience rather than speed or size.
+  -Os        Optimize for space rather than speed.
+  -Oz        Optimize for space aggressively rather than speed.
+```
+It is possible to further reduce the size of the binary files by adding the
+flag `-s` which strips out some information used only by the linker and
+debuggers.
+
+As a general guide
+- to optimize for minimum size use `make CFLAGS="-Os -s"`
+- to optimize for maximum speed use `make CFLAGS="-Ofast -s"`
+- to optimize for best compromize between speed and size use `make CFLAGS="-O2 -s"`
+- to optimize for best debugging ability use `make CFLAGS="-Og -g"`
+
+For more specific guidance consult the documentation for your compiler or seek
+help from your distribution.
+
+It is important to note that most of the processor usage of `bluealsad` is
+actually the encoding and decoding of the Bluetooth codecs, which is done by
+the third-party codec libraries. It is therefore more important to use
+optimized builds of those libraries than to optimize BlueALSA itself.
+
+Before BlueALSA can be used its components must be installed into the correct
+locations so that ALSA, D-Bus, and other system services can find them.
+
+To install the built BlueALSA on the build machine, use:
+```console
 sudo make install
 ```
+ 
+To install into a directory tree that can be zipped and transferred to another
+machine, use:
+```console
+make DESTDIR=$(pwd)/BLUEALSA install
+```
+substitute any name you prefer for the directory in place of "BLUEALSA".
+
+To create packages suitable for installation by your distribution package
+manager, seek advice from your distribution.
 
 It is also necessary to install the runtime dependencies for all the libraries included in the build. For some distributions (such as Arch) both development and runtime components are included in a single package. For others (such as Debian and Fedora) separate packages must be installed. The following table gives the relevant package names for some distributions.
 
