@@ -166,7 +166,7 @@ Some examples using the `hwcompat` method:
 ### zita-a2j
 
 ```console
-zita-a2j -j bluealsa:HWCOMPAT=silence -d bluealsa -p 1024 -n 3 -c 2 -L
+zita-a2j -j bluealsa -d bluealsa:HWCOMPAT=silence -p 1024 -n 3 -c 2 -L
 ```
 
 ### alsa-in
