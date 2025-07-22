@@ -1,6 +1,6 @@
 > [!IMPORTANT]
 > This document refers to BlueALSA components by the names used in
-> the latest sources. For release v4.3.1 or earlier please note that the
+> release v5.0.0 and later. For release v4.3.1 or earlier please note that the
 > `bluealsad` daemon was called `bluealsa`
 
 Please consult the [bluealsa-aplay manual page](../blob/master/doc/bluealsa-aplay.1.rst) for `bluealsa-aplay` usage instructions. The purpose of this article is to provide some additional context, particularly to help users who may have little previous experience of working directly with the ALSA audio layer.
@@ -309,9 +309,9 @@ To avoid drop-outs when the sound card cannot natively support the BlueALSA audi
 Note that the default values of period time and buffer time used by `bluealsa-aplay` work well and it is not normally necessary to set them explicitly.
 
 > [!Note]
-> The above describes period and buffer configuration for latest BlueALSA
-> sources. Earlier releases used different values; please consult the appropriate
-> version of the `bluealsa-aplay` manual for details.
+> The above describes period and buffer configuration for BlueALSA v5.0.0 and
+> later. Earlier releases used different values; please consult the appropriate
+> version of the `bluealsa-aplay` manual for details).
 
 `dmix` is a special case worth mentioning here. As noted above, it ignores the `buffer_time` and `period_time` settings requested by the application and applies its own default values, which are not multiples of 10000µs. This can a problem when the Bluetooth audio is not sampled at the rate set by `dmix` for the card, for example if the Bluetooth client sends audio sampled at 44100Hz.
 
@@ -354,11 +354,11 @@ In ALSA, a mixer is a CTL device. There are some standard pre-defined CTLs in AL
 
 The `default` CTL device is normally defined to refer to the mixer that controls the card used by the `default` PCM device. Like the `default` PCM device it is often redefined in local configurations. This mixer takes its card number as an argument, so if you wish to use `default` card number 1:
 ```console
-bluealsa-aplay --mixer-device=default:1
+bluealsa-aplay --volume=mixer --mixer-device=default:1
 ```
 or
 ```console
-bluealsa-aplay --mixer-device=default:CARD=1
+bluealsa-aplay --volume=mixer --mixer-device=default:CARD=1
 ```
 If the `--mixer-device=` option is not given, `bluealsa-aplay` assumes `--mixer-device=default`.
 
@@ -435,10 +435,10 @@ To be certain of which is the correct control for your chosen PCM device you sho
 
 If `Master` is not the correct control for your PCM device, then you can specify the one to use on the command line. For example, to use a control called `Speaker`, when using the latest `bluealsa-aplay`:
 ```console
-bluealsa-aplay --mixer-control=Speaker
+bluealsa-aplay --volume=mixer --mixer-control=Speaker
 ```
 or when using release 4.3.1 or earlier:
 ```console
-bluealsa-aplay --mixer-name=Speaker
+bluealsa-aplay --volume=mixer --mixer-name=Speaker
 ```
 

@@ -19,11 +19,12 @@ In this article we demonstrate the use of the GDBus API which is part of the
 [GIO] library in [GLIB]. In particular we use the utility `gdbus-codegen`
 to generate BlueALSA interface C code from the BlueALSA API XML document.
 
-When using the current source code, that file is installed into the standard
-D-Bus service interface introspection XML directory (so is typically
+When using BlueALSA v5.0.0 or later, the API XML file is installed into the
+standard D-Bus service interface introspection XML directory (so is typically
 `/usr/share/dbus-1/interfaces/org.bluealsa.xml`). For BlueALSA release 4.3.1
-and earlier it is not installed, so copy the file `src/bluealsa-iface.xml`
-from the bluez-alsa source code and name it `org.bluealsa.xml`.
+and earlier it is not installed, so for those versions it is necessary to copy
+the file `src/bluealsa-iface.xml` from the bluez-alsa source code (and name it
+`org.bluealsa.xml` to use the exaamples below).
 
 Note that `glib` and `gdbus-codegen` are subject to the [LGPL-2.1-or-later license]
 and therefore you would need to ensure that your project complies with the

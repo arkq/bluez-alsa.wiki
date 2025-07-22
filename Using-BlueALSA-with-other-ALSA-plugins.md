@@ -166,14 +166,16 @@ pcm.file_demo2 {
 
 ### multi
 
-The `multi` plugin type permits channels from a single client to be split between multiple slaves. So for example it can be used to play from a single application to two Bluetooth headsets at the same time, or to a Bluetooth speaker and wired speakers at the same time.
+The `multi` plugin type permits channels from a single client to be split or shared between multiple slaves. So for example it can be used to play from a single application to two Bluetooth headsets at the same time, or to a Bluetooth speaker and wired speakers at the same time.
 
-When using a BlueALSA device in conjunction with a hardware device, the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not be called correctly, causing failure of the `multi`.
+This device was originally designed for use with slaves all from the same card, or from slaves from two or more cards that are synchronized to the same master timer ("word clock"). One slave is used as the "master" slave and the `multi` plugin uses this one as the timer source. By default, the first given slave is used as master. If the slaves are not from synchronized cards then they will slowly drift so the sound loses synch and often underruns will occur.
+
+When using a BlueALSA device in conjunction with a hardware device, the BlueALSA device must be the first slave (or "master slave") because otherwise the BlueALSA event handling code will not be called correctly, causing failure of the `multi`. This means that BlueALSA is used as the timer source, and it is not possible to synchronize soundcards to the Bluetooth timer, so it is inevitable that the output devices will lose synchronization.
 
 > [!Note]
-> For BlueALSA v4.3.1 and earlier, PCMs that include `dmix` cannot be used with BlueALSA within a `multi` plugin
-> device; and with many sound cards the ALSA definition of `default` and `sysdefault` PCMs includes `dmix`, making
-> them also incompatible with BlueALSA in a `multi`.
+> For BlueALSA v4.3.1 and earlier, PCMs that include `dmix` cannot be used with BlueALSA within a `multi`
+> plugin device; and with many sound cards the ALSA definition of `default` and `sysdefault` PCMs includes
+> `dmix`, making them also incompatible with BlueALSA in a `multi`.
 
 Because a BlueALSA PCM cannot be used by more than one process at a time, this means that the same restriction applies to any `multi` that includes a BlueALSA PCM. (So the lack of compatibility with `dmix` in earlier releases is  not as restrictive as it may at first appear).
 
@@ -261,7 +263,9 @@ The `softvol` plugin type creates a user volume control for its "slave" PCM; the
 The ALSA softvol control is distinct from, and not connected to, the BlueALSA volume controls. The volume scaling is applied by alsa-lib within the application before the stream is sent to BlueALSA. Any volume scaling then applied by BlueALSA will be *in addition to* the scaling already applied by ALSA softvol.
 
 To be useful with BlueALSA the control name must not already exist on the card, otherwise it will control the card and not the BlueALSA PCM. This example creates a volume scale control called "BlueALSA" that controls the default BlueALSA device. The control appears in the mixer for card 0.
-> ***Warning user controls are created in kernel memory and are not removed from memory if the `softvol` definition is removed from the ALSA configuration. Depending on your distribution they will most likely persist even across reboots. If you are using an ALSA release that is older than 1.2.5 you should consult your distribution's documentation regarding removal of `softvol` controls before trying these examples.***
+
+> [!Warning]
+> ***user controls are created in kernel memory and are not removed from memory if the `softvol` definition is removed from the ALSA configuration. Depending on your distribution they will most likely persist even across reboots. If you are using an ALSA release that is older than 1.2.5 you should consult your distribution's documentation regarding removal of `softvol` controls before trying these examples.***
 
 ```
 pcm.bluealsa-vol {
@@ -299,7 +303,7 @@ pcm.bluealsa-vol {
 
 To remove user controls, it is not sufficient to delete the definitions from the ALSA configuration as they will still persist in kernel memory.
 
-With `alsa-utils` release 1.2.5 and later you can use the ALSA `alsactl` utility:
+With `alsa-utils` release 1.2.5 and later, first remove the definitions from your ALSA config then use the ALSA `alsactl` utility to remove the controls. For example:
 
 ```shell
 alsactl clean 0 "name='BlueALSA Playback Volume'" "name='BlueALSA Playback Switch'"

@@ -1,8 +1,8 @@
 # Using BlueALSA Together with PipeWire or PulseAudio
 
 > [!IMPORTANT]
-> This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.1 or earlier please note that:
+> This document refers to BlueALSA components by the names used in
+> release v5.0.0 or later. For release v4.3.1 or earlier please note that:
 > * The `bluealsad` daemon was called `bluealsa`
 > * The `bluealsactl` utility was called `bluealsa-cli`
 
@@ -164,19 +164,20 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 
 > [!Warning]
 > **Unfortunately Pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
-> (release 1.2.7, November 2024) modified the ALSA code such that it is not
-> possible to load an ALSA device that is not on a sound card. For
+> (release 1.2.7, November 2024) modified the ALSA plugin module such that it
+> is not possible to load an ALSA device that is not on a sound card. For
 > distributions using that Pipewire release (e.g. Ubuntu 25.04) it is not
 > possible to use a BlueALSA device in Pipewire.**
 >
 > **That issue was fixed by commit [7bc8430](https://github.com/PipeWire/pipewire/commit/7bc84305e6fba8327e2203b6c65c51c71fb9a396)
-> which was applied to the master branch and also cherry-picked onto branch 1.2 so that pipewire releases 1.2.8 and
-> later (or releases earlier than 1.2.7) are OK.**
+> which was applied to the master branch and also cherry-picked onto branch 1.2
+> so that pipewire releases 1.2.8 and later (or releases earlier than 1.2.7)
+> are OK.**
 
 It is possible to manually add ALSA PCM devices to Pipewire using either
 `pw-cli` or the PulseAudio tool `pactl` (if the `pipewire-pulse` service is
-running). In the remainder of this article the `pactl` examples can be used with
-either Pipewire or PulseAudio, the `pw-cli` examples only with Pipewire.
+running). In the remainder of this article the `pactl` examples can be used
+with either Pipewire or PulseAudio, the `pw-cli` examples only with Pipewire.
 
 ### Configure PulseAudio to suspend on idle
 
@@ -188,11 +189,11 @@ PCMs, the PCM must be "suspended" when not actively transferring audio.
 PipeWire suspends a BlueALSA device immediately that its stream stops, so there
 is no extra configuration required; but for PulseAudio it is necessary to
 explicitly suspend the device. Most PulseAudio GUI tools (including
-`pavucontrol`) do not allow the user to manually suspend and unsuspend sinks and
-sources. The workaround for this is to enable the "suspend-on-idle" feature,
-with a sufficiently low timeout. Some linux distributions enable this feature,
-others do not. To check if your PulseAudio instance has this module loaded,
-type:
+`pavucontrol`) do not allow the user to manually suspend and unsuspend sinks
+and sources. The workaround for this is to enable the "suspend-on-idle"
+feature, with a sufficiently low timeout. Some linux distributions enable this
+feature, others do not. To check if your PulseAudio instance has this module
+loaded, use:
 
 ```console
 pactl list modules
@@ -250,7 +251,7 @@ https://www.freedesktop.org/wiki/Software/PulseAudio/Documentation/User/Modules/
 
 If using `pw-cli` then use the `create-node` command to create an **Adapter**
 node. `pw-cli` commands accept the node name so the allocated node id is not
-needed to be able to later remove the node.  
+needed to be able to later remove the node.
 
 Always give the device a unique internal name, so that we can use it to identify
 the correct node when using PulseAudio or PipeWire command line tools such as
@@ -286,10 +287,11 @@ channels, rate, format and icon, and record its allocated module index:
   ```bash
   MODULE=$(pactl load-module module-alsa-sink device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' channels=2 format='s16le' rate=48000 sink_name='bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp' sink_properties="device.description='Jabra\ Bluetooth\ Headphones'device.icon_name=bluetooth")
   ```
-  (Note the need to escape space characters with a backslash in the description field. Do not leave any space between property settings.)
+  (Note the need to escape space characters with a backslash in the description
+  field. Do not leave any space between property settings.)
 
-  The procedure for a capture (source) device is the same, except to use 'source'
-  in place of 'sink' in the commands:
+  The procedure for a capture (source) device is the same, except to use
+  'source' in place of 'sink' in the commands:
 
   ```bash
   MODULE=$(pactl load-module module-alsa-source device='bluealsa:DEV=XX:XX:XX:XX:XX:XX,PROFILE=a2dp' channels=2 format='s16le' rate=44100 source_name=bluealsa.source.XX_XX_XX_XX_XX_XX.a2dp source_properties="device.description='My\ iPhone'device.icon_name=bluetooth")
@@ -673,7 +675,8 @@ or when using PulseAudio:
 ExecStart=/usr/bin/bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.0.analog-stereo --volume=mixer --mixer-device=hw:PCH --mixer-control=Master
 ```
 > [!Note]
-> For release v4.3.1 and earlier use `--mixer-name=`, not `--mixer-control=`
+> For BlueALSA release v4.3.1 and earlier use `--mixer-name=`,
+> not `--mixer-control=`
 
 To record a Bluetooth stream at the same time as playing it through speakers,
 we can use the "monitor" ports of the output device. When using the Pipewire

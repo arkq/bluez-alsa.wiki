@@ -1,6 +1,6 @@
 > [!IMPORTANT]
-> This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.1 or earlier please note that:
+> This document refers to BlueALSA components by the names used in
+> release 5.0.0 and later. For release v4.3.1 or earlier please note that:
 > * The `bluealsad` daemon was called `bluealsa`
 > * The `bluealsactl` utility was called `bluealsa-cli`, and it was necessary
 >   to build bluez-alsa with the configuration option `--enable-cli`.
@@ -32,11 +32,11 @@ certain limitations:
   is a bug in the application; the only work-around is to quit then re-start
   the application.
 
-- Many applications assume that the volume control for the default PCM is called
-  "Master". Therefore their internal volume controls will be ineffective with a
-  bluetooth default device. The ALSA "remap" ctl plugin, introduced in alsa-lib
-  version 1.2.5, which defines aliases for control elements can sometimes be used
-  to overcome this limitation, see
+- Many applications assume that the volume control for the default PCM is
+  called "Master" or "PCM". Therefore their internal volume controls will be
+  ineffective with a Bluetooth default device. The ALSA "remap" ctl plugin,
+  introduced in alsa-lib version 1.2.5, which defines aliases for control
+  elements can sometimes be used to overcome this limitation, see
   [Using BlueALSA with other ALSA plugins](https://github.com/arkq/bluez-alsa/wiki/Using-BlueALSA-with-other-ALSA-plugins#remap)
   for more information.
 
@@ -49,10 +49,15 @@ only A2DP playback devices here in order to keep the presentation simple; but
 the same principles can also be applied to capture devices and possibly SCO
 profile too.
 
-This article relies on features that were introduced in bluez-alsa 3.1.0.
-The examples will not work with older releases.
+> [!Tip]
+> This article presents only one possible approach. There may be alternative
+> third-party solutions available which should also be considered. An example
+> is the [bluealsa-autoconfig utility](https://github.com/borine/bluealsa-autoconfig)
 
 ## Simple Example
+
+This example relies on features that were introduced in bluez-alsa 3.1.0.
+The examples will not work with older releases.
 
 The simplest possible case is just to override the definition of the default
 device. To have bluealsa as default for playback, but use the soundcard for
@@ -72,10 +77,10 @@ ctl.!default {
 }
 ```
 The above will cause the BlueALSA mixer to be default for both playback _and
-capture_. It is not possible to define separate defaults for `ctl` devices. Omit
-the `ctl.!default` definition if you prefer.
+capture_. It is not possible to define separate defaults for `ctl` devices.
+Omit the `ctl.!default` definition if you prefer.
 
-Now this is fine until the bluetooth device disconnects. Then there will be no
+Now this is fine until the Bluetooth device disconnects. Then there will be no
 default playback device. So next we consider how to introduce a "fallback".
 
 ## Defining a "Fallback" Default
@@ -84,7 +89,7 @@ The ALSA configuration has no concept of "fallback" defaults, it is left to
 each application to implement its own approach. The best we can do within
 libasound is to modify the configuration when a device becomes unavailable.
 
-We can edit our ~/.asoundrc file every time the bluetooth device connects or
+We can edit our ~/.asoundrc file every time the Bluetooth device connects or
 disconnects, but even with some automation this can be unreliable - and if an
 ALSA configuration file is corrupted this can make all devices unusable.
 
@@ -100,7 +105,7 @@ The BlueALSA specific configuration can be stored in a file called
 bluealsa.default {
 	pcm {
 		name pcm.bluealsa
-		description "Bluealsa Bluetooth"
+		description "BlueALSA Bluetooth"
 	}
 	ctl.type bluealsa
 }
@@ -163,8 +168,8 @@ ctl.!default {
 }
 ```
 
-Again, omit the `ctl!.default` definiton if you do not want the BlueALSA mixer to
-become default for both playback and capture.
+Again, omit the `ctl!.default` definiton if you do not want the BlueALSA mixer
+to become default for both playback and capture.
 
 Now the definition of `pcm.default` depends on the contents of a file called
 `~/.asoundrc-default`.
@@ -174,9 +179,9 @@ If we create a symbolic link of this name pointing to
 the symbolic link at `/dev/null` then the default device reverts to the system
 default.
 
-If the symbolic link does not exist, libasound will emit a warning when it reads
-its configuration, but will still correctly load the configuration and use the
-system default.
+If the symbolic link does not exist, libasound will emit a warning when it
+reads its configuration, but will still correctly load the configuration and
+use the system default.
 
 ## Application Considerations
 
@@ -215,7 +220,8 @@ documentation for your system.
 Now every time an application opens the `default` device, libasound will update
 its definition of `pcm.default` and the application will hopefully be given the
 correct device. It is important that the application closes then re-opens the
-`default` device for this to work - as noted above not all applications do this.
+`default` device for this to work - as noted above not all applications do
+this.
 
 ## Automation
 
@@ -265,5 +271,5 @@ done <&$FIFO_FD
 ```
 
 This script should be run in the background (with the user's account,
-_**not as root**_) when the user logs in so that the symbolic link is always kept
-updated and ready for use.
+_**not as root**_) when the user logs in so that the symbolic link is always
+kept updated and ready for use.

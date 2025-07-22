@@ -1,7 +1,7 @@
 > [!IMPORTANT]
-> This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.1 or earlier please note that the `bluealsad` daemon
-> was called `bluealsa`.
+> This document refers to BlueALSA components by the names used in
+> release 5.0.0 and later. For release v4.3.1 or earlier please note that the
+> `bluealsad` daemon was called `bluealsa`.
 
 ## Introduction
 

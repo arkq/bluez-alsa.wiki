@@ -1,7 +1,8 @@
-> This article documents the use of the BlueALSA PCM plugin for BlueALSA release
-3.1.0 and earlier. Newer releases have additional features for the plugin, and also
-include documentation as a manual page
-(https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst).
+> [!Important]
+> This article documents the use of the BlueALSA PCM plugin for BlueALSA
+> release v3.1.0 and earlier. Newer releases have additional features for the
+> plugin, and also include documentation as a manual page
+> (https://github.com/Arkq/bluez-alsa/blob/master/doc/bluealsa-plugins.7.rst).
 
 # Introduction
 

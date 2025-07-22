@@ -1,10 +1,4 @@
-This page shows step by step the installation process of BlueALSA from the source code for various Linux distributions.
-
-> [!IMPORTANT]
-> This document refers to BlueALSA components by the names used in the latest
-> sources. For release v4.3.1 or earlier please note that:
-> * The `bluealsad` daemon was called `bluealsa`
-> * The `bluealsactl` utility was called `bluealsa-cli`
+This page shows step by step the installation process of BlueALSA, for various Linux distributions, using the latest source code from [github](https://github.com/arkq/bluez-alsa).
 
 > [!NOTE]
 This revision contains package information obtained by browsing the repositories of various Linux distributions. Not all the dependencies listed have been tested for correctness or completeness. It would be most helpful if readers of this page could try out the build on their own preferred distribution and correct any errors or omissions here as appropriate.
@@ -35,21 +29,21 @@ Here are some example install instructions for a few linux distributions; in eac
 
 ### Debian/Raspberry Pi OS/Ubuntu
 
-```sh
+```shell
 sudo apt-get install git automake build-essential libtool pkg-config python3-docutils
 sudo apt-get install libasound2-dev libbluetooth-dev libdbus-1-dev libglib2.0-dev libsbc-dev
 ```
 
 ### Fedora
 
-```sh
+```shell
 sudo dnf install git automake libtool pkgconfig gcc python3-docutils
 sudo dnf install alsa-lib-devel bluez-libs-devel dbus-glib-devel sbc-devel
 ```
 
 ### Arch
 
-```sh
+```shell
 sudo pacman -S git base-devel python-docutils
 sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 ```
@@ -58,14 +52,14 @@ sudo pacman -S alsa-lib bluez-libs dbus glib2 sbc
 
 Clone the BlueALSA source code from Github into your workarea:
 
-```sh
+```shell
 git clone https://github.com/arkq/bluez-alsa.git
 cd bluez-alsa
 ```
 
 Prepare the auto configuration tools to use your development environment. It is very important to do this step *after* the essential requirements installation of step 1 above. In the `bluez-alsa` directory run the automatic reconfiguration as follows:
 
-```sh
+```shell
 autoreconf --install --force
 ```
 
@@ -73,7 +67,7 @@ The `--force` option is necessary to ensure that the correct version identifier 
 
 Create a new directory in which to perform the build. This will keep the build products separate from the source code and make it easier to restart afresh if you need to change the configuration. We will call this directory "build", but you can use any unique name. If you are cross-compiling you may wish to create separate build directories, one for each host platform. You may also wish to have separate build directories for a debug build and a release build.
 
-```sh
+```shell
 mkdir build
 cd build
 ```
@@ -121,7 +115,10 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
    enable LC3plus support - requires `LC3plus` development headers and libraries
 
 + `--enable-ldac`&emsp;&emsp;[since v2.0.0]\
-   enable LDAC support - requires `ldacBT` development headers and libraries (ldacBT-abr 1.0.0 or later, ldacBT-dec and ldacBT-enc 2.0.0 or later.
+   enable LDAC support - requires `ldacBT` development headers and libraries (ldacBT-abr 1.0.0 or later, ldacBT-dec and ldacBT-enc 2.0.0 or later).
+
++ `--enable-lhdc`&emsp;&emsp;[since v5.0.0]\
+   enable LHDC v3 support - requires `lhdcBT` (decode 4.0.2 or later, encode 4.0.6 or later) development headers and libraries.
 
 + `--enable-mp3lame`&emsp;&emsp;[since v2.0.0]\
    enable MP3 support - requires `mp3lame` development headers and libraries
@@ -134,7 +131,7 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 
 ### ASHA options
 
-+ `--enable-asha`&emsp;&emsp;[not yet released]\
++ `--enable-asha`&emsp;&emsp;[since v5.0.0]\
    enable ASHA (BLE Audio Streaming for Hearing Aids) support with the G.722 codec - requires `spandsp` 0.0.6 or later development headers and libraries
 
 ### HSP/HFP options
@@ -178,11 +175,11 @@ A number of utility applications are included in the BlueALSA sources. These opt
    `bluealsa-aplay` is built by default - this option removes it from the build.\
    `bluealsa-aplay` requires `libdbus` 1.6 or later development headers and libraries.
 
-+ `--with-libsamplerate`&emsp;&emsp;[not yet released]\
++ `--with-libsamplerate`&emsp;&emsp;[since v5.0.0]\
    include libsamplerate adaptive resampling support when building `bluealsa-aplay`.\
    Requires `libsamplerate` 0.2.0 or later development headers and libraries.
 
-+ `--disable-ctl`&emsp;&emsp;[not yet released]\
++ `--disable-ctl`&emsp;&emsp;[since v5.0.0]\
    disable building of the `bluealsactl` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/bluealsactl.1.rst).\
    `bluealsactl` is built by default - this option removes it from the build.\
    `bluealsactl` requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
@@ -197,11 +194,6 @@ A number of utility applications are included in the BlueALSA sources. These opt
 + `--enable-hcitop`&emsp;&emsp;[since v1.3.0]\
    enable building of hcitop tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/master/doc/hcitop.1.rst).\
    Requires `libbsd` 0.8 or later and `ncurses` development headers and libraries.
-
-+ `--enable-cli`&emsp;&emsp;[from v3.1.0 up to v4.3.1]\
-   enable building of the `bluealsa-cli` tool. See [manual page](https://github.com/arkq/bluez-alsa/blob/v4.3.1/doc/bluealsa-cli.1.rst).\
-   Release v4.3.1 was the last release to include `bluealsa-cli`. After that release it was renamed to `bluealsactl` and included in the bulld by default. See option `--disable-ctl` above.\
-   Requires `libdbus` (dbus-1 1.6 or later) development headers and libraries.
 
 ### Documentation options
 
@@ -231,7 +223,7 @@ From release 4.1.0 BlueALSA includes persistent storage for device volume settin
 
    If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
 
-+ `--with-dbus-iface-xml=dir`&emsp;&emsp;[not yet released]\
++ `--with-dbus-iface-xml=dir`&emsp;&emsp;[since v5.0.0]\
    path where D-Bus interface XML files are stored. BlueALSA installs its D-BUS Object Introspection XML file in this directory. By default, `configure` will use `pkg-config --variable=interfaces_dir dbus-1` to find this directory (typically this is `/usr/share/dbus-1/interfaces/`). Use this option to override that default.
 
 + `--with-alsaplugindir=dir`&emsp;&emsp;[since v1.0.0]\
@@ -308,15 +300,17 @@ Some dependencies are not available in the distributions' repositories, and must
 * [openaptx](https://github.com/arkq/openaptx)
 * [ldacBT](https://github.com/EHfive/ldacBT)
 * LC3plus - the lc3plus source code can be built as a shared library from @arkq's [mirror of LC3plus](https://github.com/arkq/LC3plus). Build either the fixed point or floating point source code with
-```console
-make libLC3plus.so
-```
-in the appropriate sub-directory of `src`. The makefile does not include an `install` target, so you must copy the library file and header file to appropriate locations manually. For example:
-```console
-sudo cp libLC3plus.so /usr/local/lib
-sudo cp lc3plus.h /usr/local/include
-```
-For bluez-alsa release 4.1.0 or earlier, please see https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445 for more information.
+   ```console
+   make libLC3plus.so
+   ```
+   in the appropriate sub-directory of `src`. The makefile does not include an `install` target, so you must copy the library file and header file to appropriate locations manually. For example:
+   ```console
+   sudo cp libLC3plus.so /usr/local/lib
+   sudo cp lc3plus.h /usr/local/include
+   ```
+   For bluez-alsa release 4.1.0 or earlier, please see https://github.com/arkq/bluez-alsa/issues/479#issuecomment-1618857445 for more information.
+
+* lhdcBT - The encoder and decoder libraries for LHDC are currently only available in binary form, supplied by @anonymix. See : [#672 (comment)](https://github.com/arkq/bluez-alsa/pull/672#issuecomment-1817877044).
 
 ### Running configure
 
@@ -355,7 +349,17 @@ Some examples:
     ../configure --enable-ldac
     ```
 
-## 4. Finally, Compile and Install:
+## 4. Finally, Compile and Install
+
+The executables, shared libraries, runtime configuration files and manual pages
+that together constitute BlueALSA can now be constructed. The above configure
+procedure produced a set of "makefiles" which are interpreted by the program
+`make` to drive the compiler, and other tools, to build BlueALSA with all the
+features requested during configuration. The makefiles also contain
+commands to install the BlueALSA components into the correct locations in the
+file system.
+
+### Compile
 
 It is possible to select additional options passed to the compiler or linker
 by setting some environment variables used by `make` or by setting some
@@ -370,7 +374,11 @@ make
 In general BlueALSA works well, even on low powered single-board devices. If
 your runtime host is very limited in available storage or memory space, or has
 very limited CPU power, then some optimization by the compiler may be
-beneficial.
+beneficial. However, it is important to note that most of the processor usage
+of `bluealsad` is actually the encoding and decoding of the Bluetooth codecs,
+which is done by the third-party codec libraries. It is therefore more
+important to use optimized builds of those libraries than to optimize BlueALSA
+itself.
 
 For `gcc` and `clang` the relevant options for optimization are (taken from
 the output of `gcc --help=optimizers`):
@@ -394,10 +402,7 @@ As a general guide
 For more specific guidance consult the documentation for your compiler or seek
 help from your distribution.
 
-It is important to note that most of the processor usage of `bluealsad` is
-actually the encoding and decoding of the Bluetooth codecs, which is done by
-the third-party codec libraries. It is therefore more important to use
-optimized builds of those libraries than to optimize BlueALSA itself.
+### Install
 
 Before BlueALSA can be used its components must be installed into the correct
 locations so that ALSA, D-Bus, and other system services can find them.
@@ -406,7 +411,17 @@ To install the built BlueALSA on the build machine, use:
 ```console
 sudo make install
 ```
- 
+
+To install into a directory tree that can be zipped and transferred to another
+machine, use:
+```console
+make DESTDIR=$(pwd)/BLUEALSA install
+```
+substitute any name you prefer for the directory in place of "BLUEALSA".
+
+To create packages suitable for installation by your distribution package
+manager, seek advice from your distribution.
+
 To install into a directory tree that can be zipped and transferred to another
 machine, use:
 ```console
@@ -444,13 +459,3 @@ Debian based distributions require a particular version of runtime a library pac
 | spandsp | libspandsp2 | spandsp |
 
 (*) Not available in RaspberryPiOS repositories.
-
-The alsa project team changed the default directory structure for config files with release 1.1.7. In order to ease the transition when upgrading to this release, some distributions (e.g. Debian buster) support both structures by placing config files in the old structure, and creating symlinks to the files from the new structure (or vice-versa). The BlueALSA `make install` does not create these sym links. Therefore, to make sure that all applications obtain the correct alsa configuration, it may be advisable to manually create the symlink for the BlueALSA config (`20-bluealsa.conf`) on such distributions.
-
-The "old" directory for alsa config files before 1.1.7 was:
-
-`/usr/share/alsa/alsa.conf.d/`
-
-and the "new" directory in alsa 1.1.7 and later is:
-
-`/etc/alsa/conf.d/`

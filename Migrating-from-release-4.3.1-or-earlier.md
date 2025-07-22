@@ -1,5 +1,5 @@
 This document describes the changes that need to be made to migrate from
-release 4.3.1 or earlier to the current development version.
+release 4.3.1 or earlier to release 5.0.0 or later.
 
 ## Core components renames
 
