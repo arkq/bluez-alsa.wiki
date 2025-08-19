@@ -162,7 +162,7 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 > possible to use a BlueALSA device in Pipewire.**
 >
 > **That issue was fixed by commit [7bc8430](https://github.com/PipeWire/pipewire/commit/7bc84305e6fba8327e2203b6c65c51c71fb9a396)
-> which was applied to the master branch so that pipewire releases 1.3.x and
+> which was applied to the master branch and also cherry-picked onto branch 1.2 so that pipewire releases 1.2.8 and
 > later (or releases earlier than 1.2.7) are OK.**
 
 It is possible to manually add ALSA PCM devices to Pipewire using either
