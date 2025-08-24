@@ -15,11 +15,13 @@ distributions' desktops require either PipeWire or PulseAudio in order to
 provide full functionality.
 
 Both PipeWire and PulseAudio have their own Bluetooth audio implementation which
-is sufficient in many common usage scenarios. If you _**need**_ to use PipeWire
-or PulseAudio for any reason then it is recommended to at least try its internal
-Bluetooth audio implementation before attempting this integration. Conversely,
-if you do not need a general purpose audio server, then it is recommended to use
-BlueALSA for Bluetooth audio and not to run PipeWire or PulseAudio at all.
+works well in most usage scenarios. If you _**need**_ to use PipeWire
+or PulseAudio for any reason then it is recommended to use its internal
+Bluetooth audio implementation; and only attempt this integration if you have
+some very specific use-case that requires it. Conversely, if you do not need a
+general purpose audio server and your system works well using only ALSA
+applications, then it is recommended to use BlueALSA for Bluetooth audio and not
+to run PipeWire or PulseAudio at all.
 
 Of course, there may be rare occasions when you find it necessary to run
 BlueALSA in combination with PipeWire or PulseAudio. This wiki article describes
@@ -145,14 +147,20 @@ relevant if you need to use BlueALSA devices via the PipeWire or PulseAudio API.
 > This approach should be considered as "experimental" and as such suffers many
 > compromises and limitations. It is not suitable for production systems.
 >
-> In particular, both PipeWire and PulseAudio rely on an accurate timer on the
-> associated sound card to achieve stream synchronization, for example with a
-> video stream or for loopback to another audio device. A BlueALSA PCM has no
+> In particular:
+> * both PipeWire and PulseAudio rely on an accurate timer on the associated
+> sound card to achieve stream synchronization, for example with a video
+> stream or for loopback to another audio device. A BlueALSA PCM has no
 > associated sound card, and the ALSA external IO plugin API does not support
 > period time-stamping, so that stream synchronization is not possible when
 > using BlueALSA with PulseAudio and difficult with PipeWire. This issue can
 > also cause regular "glitches" in the audio stream if PipeWire or PulseAudio
 > is trying to synchronise the stream.
+>
+> * there is no way to associate a BlueALSA PCM with its BlueALSA volume
+> control in either PipeWire or PulseAudio. So volume controls in PipeWire and
+> PulseAudio clients operate a software control created internally. It is not
+> possible to operate the BlueALSA hardware volume control using such clients.
 
 > [!Warning]
 > **Unfortunately Pipewire commit [90075b8](https://github.com/PipeWire/pipewire/commit/90075b838c2e75601b63eb26d37be8de6027d207)
