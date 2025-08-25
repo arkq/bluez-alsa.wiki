@@ -657,7 +657,7 @@ ExecStart=/usr/bin/bluealsa-aplay --pcm=pipewire --volume=mixer --mixer-device=p
 > is unable to implement remote volume control via pipewire or pulseaudio.
 
 If you wish to allow the remote device to control the volume in hardware then it
-is necessary to by-pass the pipewire/pulse `Master` control and operate the
+is necessary to by-pass the PipeWire/PulseAudio `Master` control and operate the
 underlying ALSA device control directly. For this to work reliably it is
 necessary to choose a specific output PCM using the `--pcm=` option above and
 then set the `--mixer-device=` and `--mixer-control` options appropriately.
@@ -676,10 +676,22 @@ ExecStart=/usr/bin/bluealsa-aplay --pcm=pulse:DEVICE=alsa_output.pci_0000_00_1b.
 > For release v4.3.1 and earlier use `--mixer-name=`, not `--mixer-control=`
 
 To record a Bluetooth stream at the same time as playing it through speakers,
-use the PulseAudio `monitor` of the output device. This also works with
-PipeWire using its PulseAudio compatibility. So if `bluealsa-aplay` is playing a
-stream to `alsa_output.pci-0000_00_1b.0.analog-stereo` then we can record it as
+we can use the "monitor" ports of the output device. When using the Pipewire
+API it is necessary to explicitly enable the monitor, so for example if
+`bluealsa-aplay` is playing a stream to the output
+`alsa_output.pci-0000_00_1b.0.analog-stereo` then we can record it as:
+```console
+pw-record -P '{stream.capture.sink=true }' --target alsa_output.pci-0000_00_1b.0.analog-stereo filename.wav 
+```
 
+When using the PulseAudio API, the output monitors are automatically enabled,
+so we can use, for example:
 ```console
 parecord --device alsa_output.pci-0000_00_1b.0.analog-stereo.monitor filename.wav
+```
+
+Alternatively, with Pipewire, we can record the `bluealsa-aplay` output
+directly from the application:
+```console
+pw-record -P '{stream.capture.sink=true }' --target bluealsa-aplay filename.wav
 ```
