@@ -350,7 +350,7 @@ For PulseAudio there is no alternative method informing an application of the
 delay, so video synchronization is impossible.
 
 When using PipeWire, there is a node parameter called "ProcessLatency", which
-works much the same way as the BlueALSA "DelayAdjustment" property, and we can
+works much the same way as the BlueALSA "ClientDelay" property, and we can
 use "ProcessLatency" to "fix" the delay reported to the application. For
 example, if `bluealsactl info` reports `Delay: 286.0 ms`, then (assuming we
 set the sink_name to `bluealsa.sink.XX_XX_XX_XX_XX_XX.a2dp`) we can do:
