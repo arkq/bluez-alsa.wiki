@@ -45,6 +45,10 @@ For BlueALSA release 4.2.0 and later the D-Bus API documentation is also in manu
 * [Using ALSA devices with bluealsa-aplay](./ALSA-devices-with-bluealsa‐aplay)
 * [Using bluealsa-aplay with dsnoop](./Using-bluealsa‐aplay-with-dsnoop)
 
+## D-Bus API
+
+* [Using the BlueALSA D-Bus API](./Using-the-BlueALSA-D%E2%80%90Bus-API)
+
 ## Specific Use Case Descriptions
 
 * [Setting up a USB audio device as a Bluetooth speaker under Ubuntu](./Setting-up-a-USB-audio-device-as-a-Bluetooth-speaker-under-Ubuntu)
