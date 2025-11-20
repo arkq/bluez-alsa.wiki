@@ -62,7 +62,7 @@ passed successfully, making it impossible to Open() a PCM.
 The `--annotate` options are required for the Volume and CodecConfiguration
 properties, because otherwise `gdbus-codegen` generates accessor functions that
 return just a pointer to the start of a NUL-terminated array of bytes. As both
-these properties may contain NUL byes within their data, it is not possible
+these properties may contain NUL bytes within their data, it is not possible
 to reliably determine the length of the array. So we use these annotation
 options to have the accessor functions return `gVariant` types, giving both
 the array start and its length.
@@ -386,7 +386,7 @@ static void on_object_removed(
 		g_print("PCM removed:\n");
 		g_print("	object path: %s\n", g_dbus_object_get_object_path(object));
 	}
-	else if ((rfcomm = bluealsa_object_get_rfcomm1(BLUEALSA_OBJECT(object)))) {
+	else if ((rfcomm = bluealsa_object_peek_rfcomm1(BLUEALSA_OBJECT(object)))) {
 		g_print("RFCOMM removed:\n");
 		g_print("	object path: %s\n", g_dbus_object_get_object_path(object));
 	}
