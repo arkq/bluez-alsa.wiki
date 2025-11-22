@@ -224,7 +224,10 @@ From release 4.1.0 BlueALSA includes persistent storage for device volume settin
 + `--with-dbusconfdir=dir`&emsp;&emsp;[since v2.0.0]\
    path to D-Bus system bus configuration files. By default, `configure` will use `pkg-config` to find the D-Bus  configuration root on the build system, then append `/dbus-1/system.d` and install the D-Bus config file there (ignoring any `--prefix` setting). Starting with BlueALSA release 4.2.0 `configure` uses `pkg-config --variable=datadir dbus-1` (as now recommended by the D-Bus project), which typically evaluates to `/usr/share/` giving a default path of `/usr/share/dbus-1/system.d`. BlueALSA releases 4.1.1 and earlier used `pkg-config --variable=sysconfdir dbus-1` giving a typical default path of `/etc/dbus-1/systemd`.
 
-If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
+   If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
+
++ `--with-dbus-iface-xml=dir`&emsp;&emsp;[not yet released]\
+   path where D-Bus interface XML files are stored. BlueALSA installs its D-BUS Object Introspection XML file in this directory. By default, `configure` will use `pkg-config --variable=interfaces_dir dbus-1` to find this directory (typically this is `/usr/share/dbus-1/interfaces/`). Use this option to override that default.
 
 + `--with-alsaplugindir=dir`&emsp;&emsp;[since v1.0.0]\
    path where ALSA plugin files are stored. By default, `configure` will use `pkg-config --variable=libdir alsa` to find the ALSA library install root on the build system, then append `/alsa-lib` and install the ALSA plugin library files there (ignoring any `--prefix` setting). If you are installing into a sysroot that is not the build system root, then you can use this option to override that default.
