@@ -17,17 +17,22 @@ For examples of using libdbus, for see the clients `bluealsactl` and
 
 In this article we demonstrate the use of the GDBus API wich is part of the
 [GIO] library in [GLIB]. In particular we use the utility `gdbus-codegen`
-to generate BlueALSA interface C code from the [BlueALSA API XML] document
-found in the BlueALSA source code. Note that `glib` and `gdbus-codegen` are
-subect to the [LGPL-2.1-or-later license] and therefore you would need to
-ensure that your project complies with the terms of that license before using
-this method.
+to generate BlueALSA interface C code from the BlueALSA API XML document.
+
+When using the current source code, that file is installed into the standard
+D-Bus service interface introspection XML directory (so is typically
+`/usr/share/dbus-1/interfaces/org.bluealsa.xml`). For BlueALSA release 4.3.1
+and earlier it is not installed, so copy the file `src/bluealsa-iface.xml`
+from the bluez-alsa source code and name it `org.bluealsa.xml`.
+
+Note that `glib` and `gdbus-codegen` are subject to the [LGPL-2.1-or-later license]
+and therefore you would need to ensure that your project complies with the
+terms of that license before using this method.
 
 [libdbus low-level public API]: https://dbus.freedesktop.org/doc/api/html/group__DBus.html
 [higher-level language bindings]: https://www.freedesktop.org/wiki/Software/DBusBindings/
 [GIO]: https://docs.gtk.org/gio/
 [GLIB]: https://docs.gtk.org/glib/
-[BlueALSA API XML]: https://github.com/arkq/bluez-alsa/blob/master/src/bluealsa-iface.xml
 [LGPL-2.1-or-later license]: https://spdx.org/licenses/LGPL-2.1-or-later.html
 
 ## gdbus-codegen
@@ -36,13 +41,13 @@ Please read the `gdbus-codegen` manual page for detailed guidance on the use
 of that utility.
 
 We begin by creating the C code to implement the BlueALSA interface as
-defined in the [BlueALSA API XML] file. This example assumes that the XML file
-has been copied to the local working directory.
+defined in the BlueALSA API XML file. This example assumes that the XML file
+has been copied to the local working directory and named `org.bluealsa.xml`.
 
 To create the .h file, use:
 ```console
 	gdbus-codegen --header \
-	--output bluealsa-iface.c \
+	--output org.bluealsa.c \
 	--interface-prefix org.bluealsa \
 	--c-generate-object-manager \
 	--c-generate-autocleanup all \
@@ -50,10 +55,10 @@ To create the .h file, use:
 	--glib-min-required 2.64 \
 	--annotate "org.bluealsa.PCM1:Volume" org.gtk.GDBus.C.ForceGVariant yes \
 	--annotate "org.bluealsa.PCM1:CodecConfiguration" org.gtk.GDBus.C.ForceGVariant yes \
-	bluealsa-iface.xml
+	org.bluealsa.xml
 ```
 To create the .c file use the same options except to replace `--header`
-with `--body` and `--output bluealsa-iface.h` with `--output bluealsa-iface.c`
+with `--body` and `--output org.bluealsa.h` with `--output org.bluealsa.c`
 
 The `--glib-min-required` option is required because earlier versions of glib
 had a bug in `gdbus-codegen` which prevented Unix file descriptors from being
@@ -92,7 +97,7 @@ list of connected PCM object paths (similar to `bluealsactl list-pcms`).
  */
 
 #include <glib.h>
-#include "bluealsa-iface.h"
+#include "org.bluealsa.h"
 
 int main() {
 	GDBusObjectManager *manager;
@@ -142,7 +147,7 @@ needing the ObjectManager, provided that the object path of the PCM is known
  */
 
 #include <glib.h>
-#include "bluealsa-iface.h"
+#include "org.bluealsa.h"
 
 /* Macros to extract loudness and mute component from encoded Volume property */
 #define BA_LOUDNESS(x) (x & 0x7F)
@@ -292,7 +297,7 @@ property changed signals. (similar to `bluealsactl monitor`)
  */
 
 #include <glib.h>
-#include "bluealsa-iface.h"
+#include "org.bluealsa.h"
 
 /* Handler called when an object managed by the BlueALSA object manager is
  * created. */
@@ -501,7 +506,7 @@ input or output (similar to `bluealsactl open`).
 #include <glib.h>
 #include <gio/gunixinputstream.h>
 #include <gio/gunixoutputstream.h>
-#include "bluealsa-iface.h"
+#include "org.bluealsa.h"
 
 int main(int argc, char *argv[]) {
 
@@ -616,16 +621,16 @@ fail:
 
 ### Makefile
 
-All of the above examples, and the bluealsa-iface code, can be compiled using
-the following simple Makefile, assuming that the BlueALSA interface XML file
-is called `bluealsa-iface.xml` and the example source files are called
-bluealsa-list.c, bluealsa-info.c and bluealsa-monitor.c. All the mentioned
-source files must be located in the same directory as the Makefile. It may be
-necessary to modify the variables `GLIB_CFLAGS` and `GLIB_LIBS` for your own
-build system.
+All of the above examples, and the org.bluealsa.[ch] code, can be compiled
+using the following simple Makefile, assuming that the BlueALSA interface
+XML file is called `org.bluealsa.xml` and the example source files are called
+bluealsa-list.c, bluealsa-info.c, bluealsa-monitor.c and bluealsa-open.c. All
+the mentioned source files must be located in the same directory as the
+Makefile. It may be necessary to modify the variables `GLIB_CFLAGS` and
+`GLIB_LIBS` for your own build system.
 
 ```make
-IFACE_XML := bluealsa-iface.xml
+IFACE_XML := org.bluealsa.xml
 
 GLIB_CFLAGS := -I/usr/include/gio-unix-2.0 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/sysprof-6 -pthread
 
@@ -642,43 +647,43 @@ CODEGEN_ARGS := \
 
 all: bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open
 
-bluealsa-list: bluealsa-list.o bluealsa-iface.o
+bluealsa-list: bluealsa-list.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
 
-bluealsa-info: bluealsa-info.o bluealsa-iface.o
+bluealsa-info: bluealsa-info.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
 
-bluealsa-monitor: bluealsa-monitor.o bluealsa-iface.o
+bluealsa-monitor: bluealsa-monitor.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
 
-bluealsa-open: bluealsa-open.o bluealsa-iface.o
+bluealsa-open: bluealsa-open.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
 
-bluealsa-iface.c: $(IFACE_XML)
+org.bluealsa.c: $(IFACE_XML)
 	gdbus-codegen --body \
 		$(CODEGEN_ARGS) \
 		--output $@ $<
 
-bluealsa-iface.h: $(IFACE_XML)
+org.bluealsa.h: $(IFACE_XML)
 	gdbus-codegen --header \
 		$(CODEGEN_ARGS) \
 		--output $@ $<
 
-bluealsa-iface.o: bluealsa-iface.c bluealsa-iface.h
+org.bluealsa.o: org.bluealsa.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
-bluealsa-list.o: bluealsa-list.c bluealsa-iface.h
+bluealsa-list.o: bluealsa-list.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
-bluealsa-info.o: bluealsa-info.c bluealsa-iface.h
+bluealsa-info.o: bluealsa-info.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
-bluealsa-monitor.o: bluealsa-monitor.c bluealsa-iface.h
+bluealsa-monitor.o: bluealsa-monitor.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
-bluealsa-open.o: bluealsa-open.c bluealsa-iface.h
+bluealsa-open.o: bluealsa-open.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
 clean:
-	$(RM) bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open bluealsa-iface.[ch] *.o
+	$(RM) bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open org.bluealsa.[ch] *.o
 ```
