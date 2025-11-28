@@ -621,7 +621,7 @@ fail:
 
 ### Asynchronous method calls.
 
-All of the above examples use the synchronous "*_sync" functions. `dbus-codegen`
+All of the above examples use the synchronous "*_sync" functions. `gdbus-codegen`
 also creates aynchronous versions for all the methods and also for the
 `*proxy_new_*` functions. This example demonstrates how to invoke the PCM1
 `GetCodecs` method asynchronously.
