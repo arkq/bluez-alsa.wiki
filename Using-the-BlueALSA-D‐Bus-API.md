@@ -492,7 +492,7 @@ int main() {
 
 ### Sending and receiving PCM audio streams
 
-This final example shows how to use the PCM Open() method to read and write
+This example shows how to use the PCM Open() method to read and write
 audio streams. It transfers the audio between the BlueALSA PCM and standard
 input or output (similar to `bluealsactl open`).
 
@@ -619,6 +619,145 @@ fail:
 }
 ```
 
+### Asynchronous method calls.
+
+All of the above examples use the synchronous "*_sync" functions. `dbus-codegen`
+also creates aynchronous versions for all the methods and also for the
+`*proxy_new_*` functions. This example demonstrates how to invoke the PCM1
+`GetCodecs` method asynchronously.
+
+```c
+/*
+ * bluealsa-async.c
+ *
+ * Print the supported codecs of a connected BlueALSA PCM, using an
+ * asynchrounous method call.
+ */
+
+
+#include <glib.h>
+#include "org.bluealsa.h"
+
+static GMainLoop *main_loop = NULL;
+
+static void print_channels(GVariant *channels) {
+	const guint8 *val;
+	gsize count;
+	gsize i;
+
+	val = g_variant_get_fixed_array(channels, &count, sizeof(*val));
+	g_print("    channels:");
+	for (i = 0; i < count; i++)
+		g_print(" %hhu", val[i]);
+	g_print("\n");
+}
+
+static void print_rates(GVariant *rates) {
+	const guint32 *val;
+	gsize count;
+	gsize i;
+
+	val = g_variant_get_fixed_array(rates, &count, sizeof(*val));
+	g_print("    rates:");
+	for (i = 0; i < count; i++)
+		g_print(" %u", val[i]);
+	g_print("\n");
+}
+
+static void iterate_caps(GVariantIter *capabilities) {
+	GVariant *value;
+	gchar *key;
+
+	while (g_variant_iter_loop(capabilities, "{sv}", &key, &value)) {
+		if (g_strcmp0(key, "Channels") == 0)
+			print_channels(value);
+		else if (g_strcmp0(key, "Rates") == 0)
+			print_rates(value);
+	}
+}
+
+/**
+ * This function is the call-back invoked by D-Bus when the response to the
+ * GetCodecs request arrives. */
+static void get_codecs_result(GObject* source_object, GAsyncResult* res, gpointer data) {
+	(void) data;
+	BluealsaPCM1 *pcm = BLUEALSA_PCM1(source_object);
+    GVariant *out_codecs; /* type="a{sa{sv}}" */
+	GVariantIter iter;
+	GVariantIter *caps;
+    GError *error = NULL;
+	gchar *codec;
+
+	/* Call the appropriate *_finish() function to retrieve the result data
+	 * from the result message. */
+	if (bluealsa_pcm1_call_get_codecs_finish(pcm, &out_codecs, res, &error)) {
+		g_variant_iter_init(&iter, out_codecs);
+		while (g_variant_iter_loop(&iter, "{sa{sv}}", &codec, &caps)) {
+			g_print("%s\n", codec);
+			iterate_caps(caps);
+		}
+	}
+	else {
+		g_printerr("GetCodecs failed: %s\n", error->message);
+		g_error_free(error);
+	}
+
+	/* In this simple example we quit the main loop after we have processed
+	 * the response message. */
+	g_main_loop_quit(main_loop);
+}
+
+int main(int argc, char *argv[]) {
+
+	BluealsaPCM1 *pcm = NULL;
+	const gchar *object_path;
+	GError *error = NULL;
+	gpointer user_data = NULL;
+
+	if (argc < 2) {
+			g_print("Usage: %s PCM_PATH\n", argv[0]);
+			exit(EXIT_FAILURE);
+	}
+	object_path = argv[1];
+
+	if (!g_variant_is_object_path(object_path)) {
+		g_print("Invalid object path [%s]\n", object_path);
+		return(EXIT_FAILURE);
+	}
+
+	pcm = bluealsa_pcm1_proxy_new_for_bus_sync(
+						G_BUS_TYPE_SYSTEM,
+						G_DBUS_PROXY_FLAGS_NONE,
+						"org.bluealsa",
+						object_path,
+						NULL,
+						&error);
+	if (!pcm) {
+		if (error)
+			g_print("Failed to create D-Bus proxy PCM (%s)\n", error->message);
+		return(EXIT_FAILURE);
+	}
+
+	/* Call the GetCodecs method asynchronously */
+	bluealsa_pcm1_call_get_codecs(
+						pcm,
+						G_DBUS_CALL_FLAGS_NONE,
+						-1,
+						NULL,
+						get_codecs_result,
+						user_data);
+
+	/* Run the glib main loop to collect the method response */
+	main_loop = g_main_loop_new(NULL, TRUE);
+	g_main_loop_run(main_loop);
+
+	g_object_unref(pcm);
+
+	return EXIT_SUCCESS;
+
+}
+```
+
 ### Makefile
 
 All of the above examples, and the org.bluealsa.[ch] code, can be compiled
@@ -645,7 +784,9 @@ CODEGEN_ARGS := \
 	--annotate "org.bluealsa.PCM1:CodecConfiguration" org.gtk.GDBus.C.ForceGVariant yes \
 	--annotate "org.bluealsa.PCM1:Volume" org.gtk.GDBus.C.ForceGVariant yes
 
-all: bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open
+PROGRAMS := bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open bluealsa-async
+
+all: $(PROGRAMS)
 
 bluealsa-list: bluealsa-list.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
@@ -658,6 +799,9 @@ bluealsa-monitor: bluealsa-monitor.o org.bluealsa.o
 
 bluealsa-open: bluealsa-open.o org.bluealsa.o
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(GLIB_LIBS)
+
+bluealsa-async: bluealsa-async.o org.bluealsa.o
+	$(CC) $(CFLAGS) -o $@ $^ $(GLIB_LIBS)
 
 org.bluealsa.c: $(IFACE_XML)
 	gdbus-codegen --body \
@@ -684,6 +828,9 @@ bluealsa-monitor.o: bluealsa-monitor.c org.bluealsa.h
 bluealsa-open.o: bluealsa-open.c org.bluealsa.h
 	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
 
+bluealsa-async.o: bluealsa-async.c org.bluealsa.h
+	$(CC) $(CFLAGS) $(GLIB_CFLAGS) -c -o $@ $<
+
 clean:
-	$(RM) bluealsa-list bluealsa-info bluealsa-monitor bluealsa-open org.bluealsa.[ch] *.o
+	$(RM) $(PROGRAMS) org.bluealsa.[ch] *.o
 ```
