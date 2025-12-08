@@ -305,8 +305,6 @@ static void on_object_added(
 						GDBusObjectManager* self,
 						GDBusObject* object,
 						gpointer user_data) {
-	(void) self;
-	(void) user_data;
 	BluealsaPCM1 *pcm;
 	BluealsaRFCOMM1 *rfcomm;
 	gchar *s;
@@ -382,8 +380,6 @@ static void on_object_removed(
 						GDBusObjectManager* self,
 						GDBusObject* object,
 						gpointer user_data) {
-	(void) self;
-	(void) user_data;
 	BluealsaPCM1 *pcm;
 	BluealsaRFCOMM1 *rfcomm;
 
@@ -411,10 +407,6 @@ static void on_interface_proxy_properties_changed(
 						GVariant                 *changed_properties,
 						const gchar *const       *invalidated_properties,
 						gpointer                  user_data) {
-	(void) manager;
-	(void) interface_proxy;
-	(void) invalidated_properties;
-	(void) user_data;
 	GVariantIter iter;
 	gchar *key;
 	GVariant *value;
@@ -426,14 +418,13 @@ static void on_interface_proxy_properties_changed(
 	 *
 	 * 2. If we need to know which object interface this property relates
 	 *    to, we can do something like:
-
-	 * const gchar *interface = g_dbus_proxy_get_interface_name(interface_proxy);
-	 * if (strcmp(interface, "org.bluealsa.PCM1") == 0) {
-	 *     BluealsaPCM1 *pcm = (BluealsaPCM1*)interface_proxy;
+	 *
+	 * if (BLUEALSA_IS_PCM1(interface_proxy)) {
+	 *     BluealsaPCM1 *pcm = BLUEALSA_PCM1(interface_proxy);
 	 *     ... actions for PCM1 interface
 	 * }
-	 * else if (strcmp(interface, "org.bluealsa.RFCOMM1") == 0) {
-	 *     BluealsaRFCOMM1 *rfcomm = (BluealsaRFCOMM1*)interface_proxy;
+	 * else if (BLUEALSA_IS_RFCOMM1(interface_proxy)) {
+	 *     BluealsaRFCOMM1 *rfcomm = BLUEALSA_RFCOMM1(interface_proxy);
 	 *     ... actions for RFCOMM1 interface
 	 * }
 	 */
@@ -680,7 +671,6 @@ static void iterate_caps(GVariantIter *capabilities) {
  * This function is the call-back invoked by D-Bus when the response to the
  * GetCodecs request arrives. */
 static void get_codecs_result(GObject* source_object, GAsyncResult* res, gpointer data) {
-	(void) data;
 	BluealsaPCM1 *pcm = BLUEALSA_PCM1(source_object);
     GVariant *out_codecs; /* type="a{sa{sv}}" */
 	GVariantIter iter;
