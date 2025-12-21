@@ -132,6 +132,11 @@ By default, the BlueALSA `configure` script builds only the mandated SBC codec s
 + `--enable-opus`&emsp;&emsp;[since v4.3.0]\
    enable Opus support - requires `opus` development headers and libraries
 
+### ASHA options
+
++ `--enable-asha`&emsp;&emsp;[not yet released]\
+   enable ASHA (BLE Audio Streaming for Hearing Aids) support with the G.722 codec - requires `spandsp` 0.0.6 or later development headers and libraries
+
 ### HSP/HFP options
 
 By default, the BlueALSA `configure` script builds only the mandated CVSD codec for the HSP and HFP profiles. It is possible to also add support for the mSBC and LC3-SWB codecs for HFP by explicitly enabling them on the `configure` command line:
