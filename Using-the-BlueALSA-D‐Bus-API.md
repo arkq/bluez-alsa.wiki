@@ -12,10 +12,10 @@ pages:
 To use the D-Bus API you can program to the [libdbus low-level public API] or
 you can use one of the [higher-level language bindings].
 
-For examples of using libdbus, for see the clients `bluealsactl` and
-`bluealsa-aplay` included in the  bluez-alsa project.
+For examples of using libdbus, see the clients `bluealsactl` and `bluealsa-aplay`
+included in the  bluez-alsa project.
 
-In this article we demonstrate the use of the GDBus API wich is part of the
+In this article we demonstrate the use of the GDBus API which is part of the
 [GIO] library in [GLIB]. In particular we use the utility `gdbus-codegen`
 to generate BlueALSA interface C code from the BlueALSA API XML document.
 
@@ -42,12 +42,15 @@ of that utility.
 
 We begin by creating the C code to implement the BlueALSA interface as
 defined in the BlueALSA API XML file. This example assumes that the XML file
-has been copied to the local working directory and named `org.bluealsa.xml`.
+has been copied to the local working directory and named `org.bluealsa.xml`,
+but the file can instead be referenced from any directory by using its full
+path.
+
 
 To create the .h file, use:
 ```console
 	gdbus-codegen --header \
-	--output org.bluealsa.c \
+	--output org.bluealsa.h \
 	--interface-prefix org.bluealsa \
 	--c-generate-object-manager \
 	--c-generate-autocleanup all \
@@ -753,10 +756,10 @@ int main(int argc, char *argv[]) {
 All of the above examples, and the org.bluealsa.[ch] code, can be compiled
 using the following simple Makefile, assuming that the BlueALSA interface
 XML file is called `org.bluealsa.xml` and the example source files are called
-bluealsa-list.c, bluealsa-info.c, bluealsa-monitor.c and bluealsa-open.c. All
-the mentioned source files must be located in the same directory as the
-Makefile. It may be necessary to modify the variables `GLIB_CFLAGS` and
-`GLIB_LIBS` for your own build system.
+bluealsa-list.c, bluealsa-info.c, bluealsa-monitor.c, bluealsa-open.c and
+bluealsa-async.c. All the mentioned source files must be located in the same
+directory as the Makefile. It may be necessary to modify the variables
+`GLIB_CFLAGS` and `GLIB_LIBS` for your own build system.
 
 ```make
 IFACE_XML := org.bluealsa.xml
